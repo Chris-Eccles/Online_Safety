@@ -467,7 +467,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '</style>');
 
 function codeTests(t){return (t||[]).map((x,i)=>Array.isArray(x)?{name:'Check '+(i+1),input:x[0],expect:x[1],contains:true,ignoreCase:true}:Object.assign({name:'Check '+(i+1)},x))}
-let codeboxP=null;
+var codeboxP=null;
 function loadCodeBox(){if(!codeboxP)codeboxP=new Promise((ok,no)=>{if(window.CodeBox)return ok();const sc=document.createElement('script');sc.src='/codebox.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});return codeboxP}
 function buildCodeLab(L,k){const el=document.getElementById('lab'+k);
   el.innerHTML='<h3>'+L.title+'</h3>'+(L.intro||'')+L.challenges.map((c,j)=>{const id='lab'+k+'c'+j;
