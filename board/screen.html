@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class board</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/board/board.css">
+</head>
+<body class="bd-screen">
+<main><div id="app" aria-live="polite"><div class="bd-wait"><h2 style="color:#fff">Connecting…</h2></div></div></main>
+<script src="/api.js"></script>
+<script src="/board/board.js"></script>
+<script>
+/* Class screen (projector). Opened from the teacher laptop with its own read-only key in the address (#k=...).
+   Shows the scene, and only what the teacher chooses to show: the answer chart, a heatmap of every drawing, or one
+   anonymous drawing. Never the teacher's script, never names, and the right answer only once it is revealed. */
+(function () {
+  "use strict";
+  var B = window.Board, esc = B.esc, app = document.getElementById("app");
+  var K = (location.hash.match(/k=([0-9a-f]{20,})/) || [])[1], key = "", last = "", repaint = null, data = null;
+  if (!K) { app.innerHTML = '<div class="bd-wait"><h2 style="color:#fff">Open this screen from the teacher board.</h2></div>'; return; }
+  function tick() {
+    return Abity.rpc("site_board_screen", { p_key: K }).then(function (r) {
+      if (!r || !r.ok) { app.innerHTML = '<div class="bd-wait"><h2 style="color:#fff">This board has ended.</h2></div>'; key = ""; return; }
+      var k = r.idx + "|" + r.overlay + "|" + (r.correct != null), sig = JSON.stringify([r.counts, r.drawings, r.answered]);
+      data = r;
+      if (k !== key) { key = k; last = sig; build(); } else if (sig !== last) { last = sig; update(); }
+    }).catch(function () {});
+  }
+  function build() {
+    var r = data, sc = r.scene, mode = sc.mode;
+    var h = '<h1 class="bd-title">' + esc(sc.title || "") + (r.correct != null ? '<span class="bd-banner">Answer shown</span>' : "") + '</h1>';
+    if (r.overlay === "chart" && (mode === "shapes" || mode === "tf")) {
+      h += (sc.prompt ? '<p class="bd-prompt" style="margin:0 0 12px">' + esc(sc.prompt) + '</p>' : "") + '<div id="chart"></div>';
+    } else {
+      h += B.stage(sc, mode === "draw" && (r.overlay === "heatmap" || r.overlay === "spotlight"));
+      if (sc.prompt) h += '<p class="bd-prompt">' + esc(sc.prompt) + '</p>';
+      if (mode === "shapes" || mode === "tf") h += '<div class="bd-opts">' + B.choices(mode).map(function (c, i) {
+        return '<div class="bd-opt' + (r.correct != null && Number(r.correct) === i ? " right" : "") + '" style="--kc:' + c.c + '"><span class="g" aria-hidden="true">' + c.g + '</span>' + esc((sc.options && sc.options[i]) || c.name) + '</div>'; }).join("") + '</div>';
+    }
+    h += '<div class="bd-foot"><span>Join at <b style="color:#fff">abity.co.uk/board</b></span><span id="foot"></span><span>' + esc(r.group) + ' · slide ' + (r.idx + 1) + ' of ' + r.of + '</span></div>';
+    app.innerHTML = h;
+    var cv = app.querySelector(".bd-cv");
+    repaint = cv ? B.painter(cv, function (ctx, W, H) {
+      (data.drawings || []).forEach(function (d) { B.drawStrokes(ctx, d.strokes, W, H, data.overlay === "heatmap" ? 0.35 : 1, Math.max(3, W * 0.006)); });
+    }) : null;
+    update();
+  }
+  function update() {
+    var r = data, sc = r.scene, el = document.getElementById("chart");
+    if (el) el.innerHTML = B.chart(sc.mode, r.counts, r.correct, sc.options);
+    var f = document.getElementById("foot");
+    if (f) f.textContent = (sc.mode === "display" ? "" : r.answered + (r.answered === 1 ? " answer" : " answers")) + (r.overlay === "spotlight" ? " · one student's drawing" : r.overlay === "heatmap" ? " · every drawing at once" : "");
+    if (repaint) repaint();
+  }
+  function loop() { setTimeout(function () { tick().then(loop); }, 1500); }
+  tick().then(loop);
+  document.addEventListener("keydown", function (e) { if (e.key === "f") { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(function () {}); } });
+})();
+</script>
+</body>
+</html>

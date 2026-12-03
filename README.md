@@ -17,6 +17,16 @@ Each workbook lesson opens only when it is switched on for that group in admin (
 | `site.css`, `ks3/fonts.css`, `fonts/`, `brand/` | Look, self-hosted fonts and MGS logos |
 | `privacy.html` | Privacy notice |
 
+## Teacher board (Dec 2026)
+
+A live lesson board on three screens. Teacher laptop `/board/teach` (admin password to start; then the session's own
+key), class screen `/board/screen` (opened from the laptop, read-only key), students `/board` (signed in as usual).
+Scenes are shown, answered with shapes or true/false, or drawn on (drawings stored as 0-100 percentages of the diagram).
+The teacher chooses what the class screen shows: the question, the answer chart, a heatmap of every drawing, or one
+anonymous drawing, and can close answers, reveal the answer and clear. Students are "Student 1, 2, 3"; answers are deleted
+when the board ends and always within a day. Decks are JSON files uploaded on `/board/teach` (format and a sample in
+`_tools/board_decks/`, built by `_tools/build_board_deck.py`). Database: `supabase/migrations/20261203100000_teacher_board.sql`.
+
 ## Back end
 
 Supabase project "Abity CPD" (London), schema `abity` (not exposed). The browser calls five functions with the publishable key:
