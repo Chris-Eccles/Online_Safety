@@ -1,0 +1,102 @@
+"""Build GCSE worksheets for abity.co.uk: python3 _tools/build_gcse_ws.py [lesson id ...]  (no ids = every file in _tools/gcse_ws/).
+Each _tools/gcse_ws/<lesson id>.py holds TITLE, SPEC, LESSON, MINUTES, CONTEXT (topic notes for the AI marker) and
+WS = {"intro": ..., "sections": [...]} in the Env Sci worksheet format, plus the "code" question type.
+Output: gcse/ws/<lesson id>.html (served as /gcse/ws/<lesson id>). The engine is gcse/ws.js with gcse/ws.css.
+The build stops with a list of problems if a worksheet breaks a rule, so a faulty worksheet never goes live."""
+import sys, os, re, json, html, glob, importlib.util
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+SRC, OUT = os.path.join(HERE, "gcse_ws"), os.path.join(ROOT, "gcse", "ws")
+
+TYPES = ("tfn", "match", "mcq", "quick", "written", "rank", "spot", "examiner", "create", "sort", "cloze", "order", "multi", "odd", "choose", "debate", "fix", "code")
+AI_TYPES = ("written", "rank", "spot", "examiner", "create", "odd", "choose", "debate", "fix", "code")
+BANNED = ["delve", "let's dive", "unlock", "journey", "in today's digital age", "it's important to note", "not just", "embark"]
+
+def qmarks(q):
+    t = q["type"]
+    return (len(q["statements"]) if t == "tfn" else len(q["pairs"]) if t == "match" else len(q["items"]) if t == "sort" else
+            len(re.findall(r"\{\{", q["text"])) if t == "cloze" else len(q["items"]) - 1 if t == "order" else len(q["correct"]) if t == "multi" else
+            q.get("marks", 2) if t == "odd" else q.get("marks", 1))
+
+def text_of(q):
+    return " ".join(str(v) for v in q.values() if isinstance(v, str))
+
+def check(lid, M):
+    errs, ws = [], M.WS
+    for name in ("TITLE", "SPEC", "LESSON", "CONTEXT"):
+        if not getattr(M, name, ""): errs.append(f"missing {name}")
+    stages = [s["stage"] for s in ws["sections"]]
+    if stages[:3] != ["check", "challenge", "apply"]: errs.append("stages should run check, challenge, apply (then create)")
+    for sec in ws["sections"]:
+        for q in sec["qs"]:
+            t, w = q["type"], q.get("q", "")[:40]
+            if t not in TYPES: errs.append(f"{w}: unknown type {t}"); continue
+            if t in AI_TYPES and not q.get("scheme"): errs.append(f"{w}: needs a mark scheme")
+            if t in AI_TYPES + ("quick",) and t != "odd" and not q.get("marks"): errs.append(f"{w}: needs marks")
+            if t == "tfn" and not all(len(x) == 3 and isinstance(x[1], bool) for x in q["statements"]): errs.append(f"{w}: tfn rows need [text, True/False, why]")
+            if t == "match" and not all(len(x) == 2 for x in q["pairs"]): errs.append(f"{w}: match pairs")
+            if t == "mcq" and not (0 <= q["answer"] < len(q["options"]) and q.get("why")): errs.append(f"{w}: mcq answer/why")
+            if t == "quick" and not (q.get("accept") and q.get("why")): errs.append(f"{w}: quick needs accept and why")
+            if t == "cloze" and len(re.findall(r"\{\{", q["text"])) < 3: errs.append(f"{w}: cloze needs 3+ gaps")
+            if t == "order" and len(q["items"]) < 4: errs.append(f"{w}: order needs 4+ items")
+            if t == "odd" and not (0 <= q.get("answer", -1) < len(q["items"]) and q.get("why")): errs.append(f"{w}: odd answer/why")
+            if t == "spot" and not q.get("text"): errs.append(f"{w}: spot needs the text with mistakes")
+            if t == "examiner" and not all(k in q for k in ("original", "origMarks", "candidate", "shown", "exMark", "comment")): errs.append(f"{w}: examiner fields")
+            if t == "examiner" and not (0 <= q["exMark"] <= q["origMarks"] and q["marks"] >= 2): errs.append(f"{w}: examiner marks")
+            if t == "create" and not q.get("criteria"): errs.append(f"{w}: create needs success criteria")
+            if t == "code" and not (q.get("starter") and q.get("tests")): errs.append(f"{w}: code needs starter and tests")
+            # Binary conversions: work the answer out and compare
+            if t == "quick":
+                m = re.search(r"binary number ([01]{1,8})\b.*denary", q["q"])
+                if m and int(m.group(1), 2) not in q["accept"]: errs.append(f"{w}: {m.group(1)} is {int(m.group(1), 2)}, not {q['accept']}")
+                m = re.search(r"denary number (\d+) into 8-bit binary", q["q"])
+                if m and format(int(m.group(1)), "08b") not in q["accept"]: errs.append(f"{w}: {m.group(1)} is {format(int(m.group(1)), '08b')}")
+            if t == "match" and all(re.fullmatch(r"[01]{8}", a) for a, _ in q["pairs"]):
+                for a, b in q["pairs"]:
+                    if str(int(a, 2)) != b: errs.append(f"{w}: {a} is {int(a, 2)}, not {b}")
+            low = text_of(q).lower()
+            for b in BANNED:
+                if b in low: errs.append(f"{w}: AI phrasing '{b}'")
+    if errs: raise SystemExit(lid + ": " + "; ".join(errs))
+
+def build(lid):
+    sp = importlib.util.spec_from_file_location("w", os.path.join(SRC, lid + ".py")); M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
+    check(lid, M)
+    ws = json.loads(json.dumps(M.WS)); ws.update(slug=lid, title=M.TITLE, context=M.CONTEXT)
+    marks = sum(qmarks(q) for sec in ws["sections"] for q in sec["qs"])
+    data = json.dumps(ws, ensure_ascii=False).replace("</", "<\\/")
+    page = f"""<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>{html.escape(M.TITLE)}: Worksheet</title>
+<link rel="stylesheet" href="/gcse/ws.css">
+<style>body{{--tint:#E8EEF6}}</style>
+<script src="/a11y.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><a href="/gcse/{lid}">← Prep: {html.escape(M.TITLE)}</a><b>{html.escape(M.TITLE)}: Worksheet</b><small>{html.escape(M.SPEC)}<span class="lesson">{html.escape(M.LESSON)}</span></small></div>
+  <div class="prog"><span id="pg-t">0 done</span><span class="bar"><i id="pg"></i></span></div>
+</div></header>
+<main>
+  <div class="intro">
+    <p>{ws.get("intro", "")}</p>
+    <p class="note">{marks} marks · about {getattr(M, "MINUTES", 45)} minutes. Quick questions are checked straight away. Written and code answers get one check from an AI examiner, which tells you what to improve. Your answers save in this browser.</p>
+  </div>
+  <div id="ws"></div>
+  <div class="summary" id="summary"></div>
+</main>
+<footer>Answers save in this browser only. <button id="reset" type="button">Start again</button></footer>
+<script>window.WS={data};</script>
+<script src="/api.js"></script>
+<script src="/gcse/ws.js"></script>
+<script src="/answers.js"></script>
+</body>
+</html>"""
+    os.makedirs(OUT, exist_ok=True)
+    open(os.path.join(OUT, lid + ".html"), "w").write(page)
+    print("built", lid, marks, "marks", len(page) // 1024, "KB")
+
+if __name__ == "__main__":
+    for lid in (sys.argv[1:] or [os.path.basename(f)[:-3] for f in sorted(glob.glob(os.path.join(SRC, "*.py")))]): build(lid)
