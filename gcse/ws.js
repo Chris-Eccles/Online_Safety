@@ -7,6 +7,29 @@
    Answers save in this browser only. Nothing is sent anywhere except the answer being marked, with no name. */
 (function () {
   "use strict";
+  // The worksheet opens only when the teacher has opened it for the student's group in admin (This week → Open worksheet).
+  // Demo groups see everything; a teacher signed in to admin in this tab can always preview.
+  function gate() {
+    var admin = false; try { admin = !!sessionStorage.getItem("abity-admin"); } catch (e) {}
+    if (admin) return Promise.resolve(true);
+    var tok = window.Abity && Abity.token();
+    if (!tok) return Promise.resolve("signin");
+    return Abity.rpc("site_course", { p_token: tok }).then(function (r) {
+      if (!r || !r.ok) return "signin";
+      return r.demo || (r.opened || []).some(function (o) { return o.kind === "ws" && o.ref === window.WS.slug; }) ? true : "closed";
+    }).catch(function () { return "offline"; });
+  }
+  var main = document.querySelector("main"); main.style.visibility = "hidden";
+  gate().then(function (ok) {
+    main.style.visibility = "";
+    if (ok === true) return start();
+    var msg = { signin: ["Sign in first", 'Sign in on the <a href="/">front page</a> with your group, then come back to this worksheet.'],
+      closed: ["This worksheet isn't open yet", "Your teacher opens it at the start of the lesson. Come back then, or ask your teacher."],
+      offline: ["Can't connect", "Check your internet connection, then refresh the page."] }[ok];
+    main.innerHTML = '<div class="intro" style="text-align:center;padding:40px 22px"><h2 style="margin-bottom:8px">🔒 ' + msg[0] + '</h2><p>' + msg[1] + '</p><p><a href="/group">Back to my work</a></p></div>';
+    var pg = document.querySelector(".prog"); if (pg) pg.style.display = "none";
+  });
+  function start() {
   var D = window.WS, KEY = "abity-gcse-ws-" + D.slug;
   var API = (window.GCSE_API || "https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/ai-mark") + "/gcse/mark";
   var S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
@@ -443,6 +466,7 @@
       if (r && r.final) { got += r.marks; first += r.first != null ? r.first : r.marks; by[q.stage][0] += r.marks; } });
     var done = all.every(function (q) { return S.r[q.id] && S.r[q.id].final; });
     if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. Each written and code answer gets one check.</p>'; return; }
+    try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
@@ -478,6 +502,7 @@
   progress();
   $("reset").onclick = function (e) {
     if (e.target.dataset.arm !== "1") { e.target.dataset.arm = "1"; e.target.textContent = "Click again to clear every answer"; setTimeout(function () { e.target.dataset.arm = ""; e.target.textContent = "Start again"; }, 3000); return; }
-    try { localStorage.removeItem(KEY); } catch (err) {} location.reload();
+    try { localStorage.removeItem(KEY); localStorage.removeItem("abity-gcse-done-" + D.slug); } catch (err) {} location.reload();
   };
+  }
 })();

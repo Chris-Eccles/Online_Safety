@@ -21,5 +21,7 @@ for y in (10, 11):
         if not (c[0].isdigit() and c[1].isdigit()): continue
         hws.append({"id": f"y{y}-t{c[0]}-w{c[1]}", "term": int(c[0]), "week": int(c[1]), "type": c[2], "new": c[3], "recent": c[4], "distant": c[5], "interleaved": c[6], "notes": c[7]})
     out["years"][str(y)] = {"terms": {str(k): v for k, v in terms.items()}, "lessons": lessons, "homework": hws}
-json.dump(out, open(os.path.join(HERE, "..", "sow", "gcse2.json"), "w"), ensure_ascii=False, indent=0)
+OUTF = os.path.join(HERE, "..", "sow", "gcse2.json")
+if os.path.exists(OUTF): out["built"] = json.load(open(OUTF)).get("built", {})   # keep the list of built preps and worksheets
+json.dump(out, open(OUTF, "w"), ensure_ascii=False, indent=0)
 for y, d in out["years"].items(): print(y, len(d["lessons"]), "lessons", len(d["homework"]), "homeworks", d["terms"])

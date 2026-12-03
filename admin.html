@@ -109,6 +109,13 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
 .pq-track i{display:block;height:100%;background:var(--navy);border-radius:8px}
 .pq-bar.right .pq-track i{background:var(--ok)}
 .pq-n{font-weight:800;font-size:1.2rem;text-align:right}
+.teach-board{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--navy);color:#dbe6f3;border-radius:var(--r);padding:18px 22px;margin:14px 0 26px;text-decoration:none}
+.teach-board b{display:block;font-family:var(--head);font-size:1.35rem;color:#fff}
+.teach-board small{display:block;max-width:640px;font-size:.98rem;margin-top:2px}
+.teach-board .go{background:#fff;color:var(--navy);border-radius:10px;padding:10px 16px;font-weight:800}
+.teach-board:hover .go{background:var(--navy-soft)}
+.setup-nav{margin-bottom:18px}
+.setup-nav button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 </style>
 </head>
 <body>
@@ -116,15 +123,13 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School" data-home="/admin">
   <nav class="tabs hidden" id="tabs" aria-label="Admin sections">
     <div role="tablist" class="tabs" aria-label="Admin sections">
-      <button role="tab" data-tab="week" aria-selected="true">This week</button>
-      <button role="tab" data-tab="library" aria-selected="false">Homework library</button>
-      <button role="tab" data-tab="results" aria-selected="false">Class results</button>
-      <button role="tab" data-tab="questions" aria-selected="false">Class questions</button>
-      <button role="tab" data-tab="settings" aria-selected="false">Groups and settings</button>
+      <button role="tab" data-tab="week" aria-selected="true">My classes</button>
+      <button role="tab" data-tab="questions" aria-selected="false">Teach</button>
+      <button role="tab" data-tab="results" aria-selected="false">Feedback</button>
+      <button role="tab" data-tab="library" aria-selected="false">Setup</button>
     </div>
     <label class="sr" for="who">Show groups for</label>
     <select id="who" title="Show groups for"></select>
-    <a href="/board/teach" target="_blank" rel="noopener" title="Opens the teacher board in a new tab">Teacher board ↗</a>
     <a href="/" target="_blank" rel="noopener" title="Opens the student site in a new tab">Student site ↗</a>
     <button type="button" id="logout">Log out</button>
   </nav>
@@ -153,6 +158,7 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
 
   <!-- Homework library: ready-made homeworks in scheme-of-work order -->
   <section id="p-library" class="hidden">
+    <div class="chips setup-nav" role="group" aria-label="Setup"><button type="button" data-sub="library">Homework library</button><button type="button" data-sub="settings">Groups, teachers and settings</button></div>
     <div class="head2"><div><p class="kick">Ready-made homeworks, in scheme-of-work order</p><h1 class="page-title">Homework library</h1></div></div>
     <div class="chips" id="l-course" role="group" aria-label="Course and year"></div>
     <div class="tiles" id="l-tiles"></div>
@@ -181,7 +187,8 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   </section>
 
   <section id="p-results" class="hidden">
-    <h1 class="page-title">Class results</h1>
+    <h1 class="page-title">Feedback</h1>
+    <p class="lede">GCSE and A Level worksheet and homework results arrive by email, with a file for the <a href="/dashboard" download="abity-homework-dashboard.html">offline dashboard</a>. KS3 workbook answers are below.</p>
     <p class="lede">KS3 workbooks: how a group answered each quiz question (do now, hinge and exit ticket). Anonymous: one answer per device, no names. It updates every 10 seconds while this page is open. Homework results are emailed to each group's teacher.</p>
     <div class="chips" id="r-years" role="group" aria-label="Year"></div>
     <div class="chips" id="r-grps" role="group" aria-label="Group"></div>
@@ -191,7 +198,11 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   </section>
 
   <section id="p-questions" class="hidden">
-    <h1 class="page-title">Class questions</h1>
+    <h1 class="page-title">Teach</h1>
+    <a class="teach-board" href="/board/teach" target="_blank" rel="noopener"><span><b>Teacher board</b>
+      <small>Run a lesson deck on three screens: your laptop, the class screen and students' devices. Shapes, true/false and drawing, with a live chart and heatmap.</small></span>
+      <span class="go">Start a board ↗</span></a>
+    <h2 class="section-h">Quick class question</h2>
     <p class="lede">Years 9 to 13 GCSE and A Level groups. Put the question on the board, start it here, and students answer with the buttons at the top left of their page. Put this screen on the board to show the answers.</p>
     <div class="card stack">
       <div class="acts">
@@ -206,6 +217,7 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   </section>
 
   <section id="p-settings" class="hidden">
+    <div class="chips setup-nav" role="group" aria-label="Setup"><button type="button" data-sub="library">Homework library</button><button type="button" data-sub="settings">Groups, teachers and settings</button></div>
     <h1 class="page-title">Groups and settings</h1>
     <p class="lede">The course decides what a group sees; the year is only a label. Each group's homework results are emailed to its teacher.</p>
 
@@ -341,7 +353,7 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
     if (!gs.some(function (g) { return g.id === WG; })) { WG = gs.length ? gs[0].id : null; VIEW = null; }
     $("w-groups").innerHTML = gs.map(function (g) {
       return '<button type="button" data-wg="' + g.id + '" aria-pressed="' + (g.id === WG) + '">' + esc(gName(g)) + ' <small>' + COURSES[g.course] + '</small></button>';
-    }).join("") || '<p class="lede">No groups for this teacher yet. Add them in Groups and settings.</p>';
+    }).join("") || '<p class="lede">No groups for this teacher yet. Add them in Setup → Groups, teachers and settings.</p>';
     var g = D.groups.find(function (x) { return x.id === WG; });
     if (!g) { $("w-title").textContent = "This week"; $("w-kick").textContent = ""; $("w-body").innerHTML = ""; return; }
     var t = teacher(g.teacher_id);
@@ -419,7 +431,7 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
     html += '</section>';
 
     // 3. Worksheets in class
-    html += '<section class="step' + (stage === 3 ? " now" : "") + '"><div class="step-h"><div>' + num(3, ls.length && wsOpen === ls.length) + '<div><h2>In class: worksheets</h2><p>Open each one at the start of its lesson. Opened worksheets stay open.</p></div></div></div>' +
+    html += '<section class="step' + (stage === 3 ? " now" : "") + '"><div class="step-h"><div>' + num(3, ls.length && wsOpen === ls.length) + '<div><h2>In class: worksheets</h2><p>Open each one at the start of its lesson. Opened worksheets stay open.</p></div></div><a class="small-btn" href="/board/teach" target="_blank" rel="noopener">Start the class board ↗</a></div>' +
       ls.map(function (l) {
         var at = sentAt(g.id, "ws", l.id), b = built(g.course, l.id, "ws");
         if (l.kind !== "lesson") return '<div class="row-i"><div>' + lessonLine(l) + '</div><span class="pill off">' + (l.kind === "assess" ? "Assessment" : "Feedback lesson") + '</span></div>';
@@ -741,7 +753,8 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   // ================= Tabs, login, clicks =================
   function tab(t) {
     TAB = t;
-    document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === t)); });
+    document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === t || (b.dataset.tab === "library" && t === "settings"))); });
+    document.querySelectorAll("[data-sub]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sub === t)); });
     show("p-" + t); clearInterval(timer); timer = null;
     if (t === "results") { results(); timer = setInterval(function () { if (!document.hidden) results(true); }, 10000); }
     if (t === "questions") { pqGroups(); timer = setInterval(function () { if (!document.hidden) pqState(); }, 2000); }
@@ -750,6 +763,7 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
     draw();
   }
   document.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.tab); }); });
+  document.querySelectorAll("[data-sub]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.sub); }); });
   $("who").addEventListener("change", function () { WHO = this.value; try { localStorage.setItem("abity-admin-who", WHO); } catch (e) {} if (TAB === "results") results(); draw(); });
   function start(r) { D = r; $("tabs").classList.remove("hidden"); tab("week"); }
   $("f-login").addEventListener("submit", function (e) {
