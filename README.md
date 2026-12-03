@@ -25,6 +25,14 @@ conversions worked out) and stops if anything is wrong. Engine: `gcse/ws.js` and
 worksheets: Check / Challenge / Apply / Create, coloured stripes by question kind, quick questions checked in the page,
 one AI check per written or code answer (`ai-mark`, route `/gcse/mark`), Python code questions in the CodeBox editor,
 copy and paste off, answers saved in the browser only. Still to wire up: the open/closed lock from admin and hand-in.
+## GCSE prep pages (Dec 2026)
+
+One prep page per lesson at `/gcse/<lesson id>`, built from `_tools/gcse_prep/<lesson id>.py` with `python3 _tools/build_gcse_prep.py [lesson id ...]`.
+Engine `gcse/prep.js` and `gcse/prep.css`: the Env Sci pre-learning missions in navy (watch, ideas, lab, sort, quiz, exam questions marked by
+`ai-mark` at `/gcse/mark`, flip cards). Extras: three-box sorts, an IPO cash-machine lab, CodeBox code labs, a video slot until `VIDEO` is set,
+and a Worksheet button that stays grey until the worksheet is opened for the student's group. Year 9 (three-year course, `sow/gcse3.json`):
+lessons 1 and 2 have a prep, a worksheet and a board deck (`_tools/build_board_y9.py`); the week 2 homework is in `_tools/homework/`.
+
 ## Teacher board (Dec 2026)
 
 A live lesson board on three screens. Teacher laptop `/board/teach` (admin password to start; then the session's own
