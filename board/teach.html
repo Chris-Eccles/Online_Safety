@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher board · Abity admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/board/board.css">
+</head>
+<body class="bd-teach">
+<header class="bar"><div class="bar-in">
+  <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
+  <span class="who"><b>Teacher board</b><a class="btn-line" href="/admin">Admin</a><button type="button" id="home" class="hidden">All decks</button></span>
+</div></header>
+<main><div id="app"></div></main>
+<script src="/api.js"></script>
+<script src="/board/board.js"></script>
+<script>
+/* Teacher laptop. Start: choose a group and a deck (or upload one), then Start. Running: the scene list, the private
+   script, live answer counts and every drawing (anonymous), and the controls for the class screen.
+   Starting uses the admin password (shared with /admin in this browser tab). Once running, this page uses the
+   session's own key, kept in the address (#t=...) so a reload carries on where you were. */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); }, B = window.Board, esc = B.esc, app = $("app");
+  var PW = null; try { PW = sessionStorage.getItem("abity-admin"); } catch (e) {}
+  var T = (location.hash.match(/t=([0-9a-f]{40,})/) || [])[1], S = null, idx = -1, timer = null, sig = "", screenWin = null;
+
+  function admin(action, args) { return Abity.rpc("site_admin", { p_pw: PW, p_action: action, p_args: args || {} }); }
+  function teach(action, args) { return Abity.rpc("site_board_teach", { p_key: T, p_action: action, p_args: args || {} }); }
+
+  // ---------- start screen ----------
+  function login(msg) {
+    app.innerHTML = '<h1 class="page-title">Teacher board</h1><form class="bd-form" id="lf"><label for="pw"><b>Admin password</b></label>' +
+      '<input id="pw" type="password" autocomplete="current-password"><button class="bd-btn main" type="submit">Sign in</button><p class="bd-err" id="le">' + esc(msg || "") + '</p></form>';
+    $("lf").onsubmit = function (e) { e.preventDefault(); PW = $("pw").value; launcher(); };
+  }
+  function launcher() {
+    $("home").classList.add("hidden");
+    if (!PW) return login();
+    admin("board_list").then(function (r) {
+      if (!r || !r.ok) { PW = null; return login(r && r.wait ? "Too many tries. Wait a few minutes." : "That password isn't right."); }
+      try { sessionStorage.setItem("abity-admin", PW); } catch (e) {}
+      var gname = function (g) { return g.year + g.name + (g.demo ? " (demo)" : ""); };
+      var live = r.live.map(function (l) { var g = r.groups.filter(function (x) { return x.id === l.group_id; })[0], d = r.decks.filter(function (x) { return x.id === l.deck_id; })[0];
+        return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button></div></div>'; }).join("");
+      app.innerHTML = '<h1 class="page-title">Teacher board</h1><p class="lede">Choose a group and a deck, then start. Students join at <b>abity.co.uk/board</b> after signing in.</p>' +
+        (live ? '<h2 style="margin-top:20px">Running now</h2><div class="bd-cards">' + live + '</div>' : "") +
+        '<h2 style="margin-top:24px">Start a board</h2><div class="bd-form" style="margin-top:10px"><label for="grp"><b>Group</b></label><select id="grp">' +
+        r.groups.map(function (g) { return '<option value="' + g.id + '">' + esc(gname(g)) + '</option>'; }).join("") + '</select>' +
+        '<label for="deck"><b>Deck</b></label><select id="deck">' + r.decks.map(function (d) { return '<option value="' + d.id + '">' + esc(d.title) + ' (' + d.scenes + ' slides)</option>'; }).join("") + '</select>' +
+        '<button class="bd-btn main" id="go"' + (r.decks.length ? "" : " disabled") + '>Start the board</button><p class="bd-err" id="ge"></p></div>' +
+        '<h2 style="margin-top:28px">Decks</h2><div class="bd-cards">' + r.decks.map(function (d) {
+          return '<div class="bd-card"><h3>' + esc(d.title) + '</h3><p>' + d.scenes + ' slides · added ' + new Date(d.created_at).toLocaleDateString("en-GB") + '</p><div class="bd-row"><button class="bd-btn warn" data-del="' + d.id + '">Delete</button></div></div>'; }).join("") +
+        '<div class="bd-card"><h3>Add a deck</h3><p>Upload a deck file (.json). It is checked before it is saved.</p><div class="bd-row"><label class="bd-btn" for="up">Choose file</label><input id="up" type="file" accept=".json,application/json" class="sr"></div><p class="bd-err" id="ue"></p></div></div>';
+      $("go").onclick = function () {
+        this.disabled = true;
+        admin("board_start", { group_id: $("grp").value, deck_id: $("deck").value }).then(function (x) {
+          if (!x || !x.ok) { $("ge").textContent = "Couldn't start the board."; $("go").disabled = false; return; }
+          run(x.teach_key);
+        });
+      };
+      $("up").onchange = function () {
+        var f = this.files[0]; if (!f) return;
+        f.text().then(function (t) {
+          var d; try { d = JSON.parse(t); } catch (e) { $("ue").textContent = "That file isn't valid JSON."; return; }
+          var errs = B.checkDeck(d); if (errs.length) { $("ue").innerHTML = errs.map(esc).join("<br>"); return; }
+          admin("board_deck_save", { title: d.title, course: d.course || "", scenes: d.scenes }).then(function (x) { if (x && x.ok) launcher(); else $("ue").textContent = "Couldn't save the deck."; });
+        });
+      };
+      app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () {
+        if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to delete"; return; }
+        admin("board_deck_delete", { id: b.dataset.del }).then(launcher); }; });
+      app.querySelectorAll("[data-resume]").forEach(function (b) { b.onclick = function () { run(b.dataset.resume); }; });
+    }).catch(function () { app.innerHTML = '<p class="bd-err">Can\'t reach the server.</p>'; });
+  }
+
+  // ---------- running ----------
+  function run(key) { T = key; history.replaceState(null, "", "#t=" + key); idx = -1; sig = ""; $("home").classList.remove("hidden"); poll(); }
+  function poll() {
+    clearTimeout(timer);
+    return teach("state").then(show).then(function (ok) { if (ok) timer = setTimeout(poll, 1500); }).catch(function () { timer = setTimeout(poll, 3000); });
+  }
+  function act(action, args) { clearTimeout(timer); return teach(action, args).then(function (r) { if (r && r.ended) { T = null; history.replaceState(null, "", "#"); if (screenWin) try { screenWin.close(); } catch (e) {} launcher(); return; } poll(); }); }
+  function show(r) {
+    if (!r || !r.ok) { T = null; history.replaceState(null, "", "#"); launcher(); return false; }
+    S = r;
+    if (r.idx !== idx) { idx = r.idx; sig = ""; build(); }
+    var s2 = JSON.stringify([r.counts, r.drawings, r.answered, r.devices, r.overlay, r.spot, r.reveal, r.locked]);
+    if (s2 !== sig) { sig = s2; update(); }
+    return true;
+  }
+  function build() {
+    var sc = S.scenes[S.idx], mode = sc.mode || "display", n = S.scenes.length;
+    var modeName = { display: "Show", shapes: "Shapes", tf: "True/false", draw: "Draw" };
+    app.innerHTML = '<div class="bd-grid">' +
+      '<nav aria-label="Slides"><p class="bd-meta" style="margin:0 0 8px">' + esc(S.group) + ' · ' + esc(S.deck) + '</p><div class="bd-list">' + S.scenes.map(function (s, i) {
+        return '<button type="button" data-go="' + i + '"' + (i === S.idx ? ' aria-current="true"' : "") + '><span class="n">' + (i + 1) + '</span><span>' + esc(s.title) + '</span><span class="m">' + modeName[s.mode || "display"] + '</span></button>'; }).join("") + '</div></nav>' +
+      '<section><div class="bd-row" style="margin:0 0 10px;align-items:center"><button class="bd-btn" data-go="' + (S.idx - 1) + '"' + (S.idx ? "" : " disabled") + '>← Back</button>' +
+        '<button class="bd-btn main" data-go="' + (S.idx + 1) + '"' + (S.idx < n - 1 ? "" : " disabled") + '>Next →</button><span class="bd-meta">Slide ' + (S.idx + 1) + ' of ' + n + ' · ' + modeName[mode] + '</span>' +
+        '<button class="bd-btn" id="scr" style="margin-left:auto">Open class screen ↗</button></div>' +
+        B.stage(sc, false) + (sc.prompt ? '<p class="bd-prompt">' + esc(sc.prompt) + '</p>' : "") +
+        (mode === "shapes" || mode === "tf" ? '<div class="bd-meta" style="margin-top:8px">' + B.choices(mode).map(function (c, i) {
+          return '<span style="color:' + c.c + '">' + c.g + '</span> ' + esc((sc.options && sc.options[i]) || c.name) + (sc.correct != null && Number(sc.correct) === i ? " ✓" : ""); }).join(" · ") + '</div>' : "") +
+        '<div class="bd-script"><h3>Your script (only on this laptop)</h3>' + esc(sc.script || "No notes for this slide.") + '</div></section>' +
+      '<aside><div class="bd-panel"><h3>Class screen shows</h3><div class="bd-row" id="ov"></div><div class="bd-row" id="ctl"></div></div>' +
+        '<div class="bd-panel"><h3 id="ah">Answers</h3><div id="live"></div></div>' +
+        '<div class="bd-panel"><div class="bd-row" style="margin:0"><button class="bd-btn warn" id="end">End the board</button></div><p class="bd-meta" style="margin:8px 0 0">Ending deletes every answer from this board.</p></div></aside></div>';
+  }
+  function update() {
+    var sc = S.scenes[S.idx], mode = sc.mode || "display", ov = $("ov"), ctl = $("ctl"), live = $("live");
+    var opts = mode === "draw" ? [["none", "The diagram"], ["heatmap", "Heatmap of every drawing"]] : mode === "display" ? [["none", "The slide"]] : [["none", "The question"], ["chart", "The answer chart"]];
+    ov.innerHTML = opts.map(function (o) { return '<button class="bd-btn" data-ov="' + o[0] + '" aria-pressed="' + (S.overlay === o[0]) + '">' + o[1] + '</button>'; }).join("") +
+      (S.overlay === "spotlight" ? '<button class="bd-btn" aria-pressed="true" data-ov="none">Student ' + S.spot + ' (spotlight): stop</button>' : "");
+    ctl.innerHTML = mode === "display" ? "" :
+      '<button class="bd-btn" id="lock">' + (S.locked ? "Reopen answers" : "Close answers") + '</button>' +
+      (mode !== "draw" && sc.correct != null ? '<button class="bd-btn" id="rev" aria-pressed="' + S.reveal + '">' + (S.reveal ? "Answer revealed" : "Reveal the answer") + '</button>' : "") +
+      '<button class="bd-btn warn" id="clr">Clear answers</button>';
+    $("ah").textContent = mode === "display" ? "Answers" : "Answers: " + S.answered + " of " + S.devices + " signed in";
+    if (mode === "shapes" || mode === "tf") live.innerHTML = B.chart(mode, S.counts, sc.correct, sc.options);
+    else if (mode === "draw") {
+      live.innerHTML = S.drawings.length ? '<p class="bd-meta" style="margin:0">Click a drawing to show it on the class screen (no names).</p><div class="bd-thumbs">' + S.drawings.map(function (d) {
+        return '<button type="button" class="bd-thumb" data-spot="' + d.n + '" aria-pressed="' + (S.overlay === "spotlight" && S.spot === d.n) + '" aria-label="Show student ' + d.n + '\'s drawing"><span>' + d.n + '</span><div class="bd-mini">' + B.media(sc.media) + '<canvas></canvas></div></button>'; }).join("") + '</div>'
+        : '<p class="bd-meta" style="margin:0">Drawings appear here as students send them.</p>';
+      live.querySelectorAll(".bd-thumb").forEach(function (t) {
+        var img = t.querySelector("img"), cv = t.querySelector("canvas"), d = S.drawings.filter(function (x) { return String(x.n) === t.dataset.spot; })[0];
+        function go() { var w = img.clientWidth, h = img.clientHeight; cv.width = w * 2; cv.height = h * 2; var c = cv.getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); B.drawStrokes(c, d.strokes, w, h, 1, 2.5); }
+        if (img.complete) go(); else img.addEventListener("load", go);
+      });
+    } else live.innerHTML = '<p class="bd-meta" style="margin:0">' + S.devices + ' devices signed in to ' + esc(S.group) + '. Nothing to answer on this slide.</p>';
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || !T || !S) return;
+    if (b.dataset.go !== undefined) act("goto", { idx: Number(b.dataset.go) });
+    else if (b.dataset.ov) act("overlay", { mode: b.dataset.ov });
+    else if (b.dataset.spot) act("overlay", S.overlay === "spotlight" && String(S.spot) === b.dataset.spot ? { mode: "none" } : { mode: "spotlight", n: Number(b.dataset.spot) });
+    else if (b.id === "lock") act("lock", { on: !S.locked });
+    else if (b.id === "rev") act("reveal", { on: !S.reveal });
+    else if (b.id === "clr") { if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to clear"; return; } act("clear"); }
+    else if (b.id === "end") { if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to end"; return; } act("end"); }
+    else if (b.id === "scr") screenWin = window.open("/board/screen#k=" + S.screen_key, "abity-class-screen");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!T || !S || /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight" && S.idx < S.scenes.length - 1) act("goto", { idx: S.idx + 1 });
+    if (e.key === "ArrowLeft" && S.idx > 0) act("goto", { idx: S.idx - 1 });
+  });
+  $("home").onclick = function () { clearTimeout(timer); T = null; history.replaceState(null, "", "#"); launcher(); };
+  if (T) run(T); else launcher();
+})();
+</script>
+</body>
+</html>

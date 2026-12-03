@@ -49,15 +49,50 @@
     $("title").textContent = code + " · Computing";
     $("lede").textContent = st.group === "DEMO" ? "Demo group: every lesson is open so you can look around. Press Sign out (top right) to leave the demo." : "Your projects for each term. Lessons open when your teacher switches them on.";
 
-    // Years 10 to 13: course pages (topics, prep, worksheets, spec list) arrive with the KS4/5 build; badges and class questions work now
+    // Years 10 to 13: the class board banner at the top, then the worksheets opened for this group, term by term,
+    // newest first. The newest is pinned with a NEW badge; completed ones (on this device) get a tick.
     if (st.year >= 10) {
-      $("lede").textContent = st.group === "DEMO" ? "Demo group (Year " + st.year + "). Start a class question in admin to try the answer buttons. Press Sign out to leave the demo."
-        : "Your topics, prep pages and worksheets will appear here when your teacher opens them.";
-      $("terms").innerHTML = '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">' +
-        '<a class="tile" href="/badges" style="text-decoration:none">My badges<small>See every badge and the ones you have earned</small></a>' +
-        '<div class="tile" style="cursor:default">My specification<small>Coming soon: every spec point, ticked as you cover it</small></div></div>';
+      $("lede").textContent = st.group === "DEMO" ? "Demo group (Year " + st.year + "): every worksheet is open. Press Sign out to leave the demo."
+        : "Your worksheets, newest first. They open when your teacher starts them in the lesson.";
       Abity.badge("hello");
       var sc = document.createElement("script"); sc.src = "/answers.js"; document.body.appendChild(sc);
+      $("terms").innerHTML = '<a class="board-hero" id="board-hero" href="/board" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b>Class board</b><small id="board-sub">Not running right now</small></span><span class="go">Join →</span></a>' +
+        '<div id="feed"><p class="lede">Loading your work…</p></div>' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:26px">' +
+        '<a class="tile" href="/badges" style="text-decoration:none">My badges<small>See every badge and the ones you have earned</small></a>' +
+        '<div class="tile" style="cursor:default">My specification<small>Coming soon: every spec point, ticked as you cover it</small></div></div>';
+      var tok = Abity.token();
+      function boardState(on) {
+        $("board-hero").classList.toggle("live", !!on);
+        $("board-sub").textContent = on ? "Your teacher has started the board. Tap to join." : "Not running right now. It lights up when your teacher starts it.";
+      }
+      function course() { return Abity.rpc("site_course", { p_token: tok }); }
+      course().then(function (c) {
+        if (!c || !c.ok) return;
+        boardState(c.board);
+        setInterval(function () { if (!document.hidden) course().then(function (x) { if (x && x.ok) boardState(x.board); }).catch(function () {}); }, 15000);
+        return fetch("/sow/" + c.course + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (sow) {
+          var lessons = {}, built = (sow && sow.built && sow.built.ws) || [];
+          if (sow) Object.keys(sow.years).forEach(function (y) { sow.years[y].lessons.forEach(function (l) { lessons[l.id] = { l: l, y: Number(y) }; }); });
+          var opened = c.demo ? built.map(function (id) { return { ref: id, at: null }; }) : c.opened.filter(function (o) { return o.kind === "ws" && built.indexOf(o.ref) >= 0; });
+          if (!opened.length) { $("feed").innerHTML = '<div class="term empty">No worksheets are open yet. Your teacher opens each one at the start of its lesson.</div>'; return; }
+          var today = new Date().toDateString(), byTerm = {}, html = "";
+          opened.forEach(function (o, k) { var L = lessons[o.ref]; if (!L) return; var key = L.y + "-" + L.l.term; (byTerm[key] = byTerm[key] || { y: L.y, t: L.l.term, name: sow.years[L.y].terms[L.l.term] || "", list: [] }).list.push({ o: o, l: L.l, first: k === 0 }); });
+          Object.keys(byTerm).sort().reverse().forEach(function (key) {
+            var T = byTerm[key];
+            html += '<section class="term"><div class="term-h"><div><div class="eyebrow">Year ' + T.y + ' · Term ' + T.t + '</div><h2>' + esc(T.name) + '</h2></div></div><div class="ws-list">' +
+              T.list.map(function (x) {
+                var done = null; try { done = localStorage.getItem("abity-gcse-done-" + x.l.id); } catch (e) {}
+                var isNew = x.first && !done, when = x.o.at ? new Date(x.o.at) : null;
+                return '<a class="ws-item' + (isNew ? " new" : "") + (done ? " done" : "") + '" href="/gcse/ws/' + esc(x.l.id) + '">' +
+                  (isNew ? '<span class="badge-new">' + (when && when.toDateString() === today ? "NEW · TODAY" : "NEW") + '</span>' : "") +
+                  '<b>' + esc(x.l.focus) + '</b><small>Lesson ' + x.l.lesson + ' · ' + esc(x.l.topic) + ' · spec ' + esc(x.l.spec) + '</small>' +
+                  '<span class="ws-go">' + (done ? "✓ Done · " + esc(done) : isNew ? "Start worksheet →" : "Open →") + '</span></a>';
+              }).join("") + '</div></section>';
+          });
+          $("feed").innerHTML = html;
+        });
+      }).catch(function () { $("feed").innerHTML = '<p class="err">Can\'t load your work. Check your connection and refresh.</p>'; });
       return;
     }
 

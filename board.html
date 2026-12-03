@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class board · Abity</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/board/board.css">
+<script src="/a11y.js" defer></script>
+</head>
+<body class="bd-student">
+<header class="bar"><div class="bar-in">
+  <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
+  <span class="who"><span id="who"></span><a class="btn-line" href="/group">My work</a></span>
+</div></header>
+
+<main>
+  <div id="app" aria-live="polite"><div class="bd-wait"><h2>Connecting to the class board…</h2></div></div>
+</main>
+
+<footer><div class="in">
+  <span>Your answers are anonymous: your teacher sees "Student 1, 2, 3", never your name.</span>
+  <span><a href="/privacy">Privacy notice</a></span>
+</div></footer>
+
+<script src="/api.js"></script>
+<script src="/board/board.js"></script>
+<script>
+/* Student device: a copy of the class board on top, the answer buttons or drawing tools underneath.
+   Checks for the teacher's changes every 2 seconds. Answers go with this device's sign-in code only. */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); }, B = window.Board, esc = B.esc;
+  var me = Abity.me(), app = $("app");
+  if (!me || !me.token) {
+    app.innerHTML = '<div class="bd-wait"><h2>Sign in first</h2><p>Choose your year and group on the front page, then come back to <b>abity.co.uk/board</b>.</p><p><a class="bd-btn main" href="/">Sign in</a></p></div>';
+    return;
+  }
+  $("who").textContent = (me.name || "") + (me.year ? " · " + me.year + (me.group || "") : "");
+  var cur = null, key = "", strokes = [], pen = B.PENS[0], sending = false, dirty = false, timer = null, repaint = null;
+
+  function tick() {
+    return Abity.rpc("site_board", { p_token: me.token }).then(function (r) {
+      if (!r || !r.ok) { app.innerHTML = '<div class="bd-wait"><h2>Please sign in again</h2><p><a class="bd-btn main" href="/">Sign in</a></p></div>'; return "stop"; }
+      if (!r.live) { cur = null; key = ""; app.innerHTML = '<div class="bd-wait"><h2>Waiting for your teacher</h2><p>The board appears here when your teacher starts it. Leave this page open.</p></div>'; return; }
+      var k = r.sid + ":" + r.idx;
+      if (k !== key) { key = k; cur = r; strokes = r.strokes || []; dirty = false; build(); }
+      else { cur = r; update(); }
+    }).catch(function () {});
+  }
+  function loop() { clearTimeout(timer); timer = setTimeout(function () { (document.hidden ? Promise.resolve() : tick()).then(function (x) { if (x !== "stop") loop(); }); }, document.hidden ? 6000 : 2000); }
+
+  function build() {
+    var sc = cur.scene, mode = sc.mode, h = '<p class="bd-meta">Slide ' + (cur.idx + 1) + ' of ' + cur.of + (sc.title ? " · " + esc(sc.title) : "") + '</p>' + B.stage(sc, mode === "draw");
+    if (sc.prompt) h += '<p class="bd-prompt">' + esc(sc.prompt) + '</p>';
+    if (mode === "shapes" || mode === "tf") {
+      h += '<div class="bd-keys ' + mode + '" role="group" aria-label="Your answer">' + B.choices(mode).map(function (c, i) {
+        return '<button type="button" class="bd-key" data-c="' + i + '" style="--kc:' + c.c + '" aria-pressed="false"><span class="g" aria-hidden="true">' + c.g + '</span><span>' +
+          esc((sc.options && sc.options[i]) || c.name) + '</span></button>'; }).join("") + '</div><p class="bd-status" id="st"></p>';
+    } else if (mode === "draw") {
+      h += '<div class="bd-tools" role="group" aria-label="Drawing tools">' + B.PENS.map(function (c, i) {
+        return '<button type="button" class="bd-pen" data-pen="' + c + '" style="background:' + c + '" aria-label="Pen colour ' + (i + 1) + '" aria-pressed="' + (c === pen) + '"></button>'; }).join("") +
+        '<button type="button" class="bd-btn" id="undo">↶ Undo</button><button type="button" class="bd-btn" id="clear">Clear</button><button type="button" class="bd-btn main" id="send">Send to the board</button></div><p class="bd-status" id="st"></p>';
+    } else {
+      h += '<p class="bd-status">Watch the board and listen. Nothing to answer on this slide.</p>';
+    }
+    app.innerHTML = h;
+    if (mode === "draw") setupDraw();
+    update();
+  }
+  function update() {
+    var sc = cur.scene, st = $("st");
+    if (sc.mode === "shapes" || sc.mode === "tf") {
+      document.querySelectorAll(".bd-key").forEach(function (b) {
+        var i = Number(b.dataset.c); b.setAttribute("aria-pressed", String(cur.choice === i)); b.disabled = !!cur.locked;
+        b.classList.toggle("right", cur.correct != null && Number(cur.correct) === i); b.classList.toggle("wrong", cur.correct != null && Number(cur.correct) !== i);
+      });
+      if (st) { st.className = "bd-status" + (cur.choice != null ? " ok" : "");
+        st.textContent = cur.correct != null ? (cur.choice == null ? "The answer is shown." : Number(cur.correct) === cur.choice ? "Correct!" : "Not this time. The right answer is marked ✓ Answer.")
+          : cur.locked ? (cur.choice == null ? "Answers are closed." : "Answers are closed. Yours is in.") : cur.choice != null ? "Answer sent. You can change it until your teacher closes answers." : "Pick your answer."; }
+    } else if (sc.mode === "draw") {
+      ["undo", "clear", "send"].forEach(function (id) { if ($(id)) $(id).disabled = !!cur.locked; });
+      if (st && !sending) { st.className = "bd-status" + (cur.strokes && !dirty ? " ok" : "");
+        st.textContent = cur.locked ? "Drawing is closed." : dirty ? "Press Send when you're happy with your drawing." : cur.strokes ? "Sent. You can change it and send again." : "Draw on the diagram, then press Send."; }
+    }
+  }
+  function send(choice) {
+    sending = true;
+    return Abity.rpc("site_board_answer", { p_token: me.token, p_sid: cur.sid, p_idx: cur.idx, p_choice: choice == null ? null : choice, p_strokes: choice == null ? strokes : null })
+      .then(function (r) {
+        sending = false;
+        if (r && r.ok) { if (choice != null) cur.choice = choice; else { cur.strokes = strokes; dirty = false; } }
+        else if (r && r.locked) cur.locked = true;
+        else if (r && r.moved) return tick();
+        else if (r && r.error) { var st = $("st"); if (st) st.textContent = "That drawing is too big to send. Clear some of it and try again."; return; }
+        update();
+      }).catch(function () { sending = false; var st = $("st"); if (st) st.textContent = "Couldn't reach the board. Check your connection and try again."; });
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || !cur || cur.locked) return;
+    if (b.dataset.c !== undefined) { cur.choice = Number(b.dataset.c); update(); send(Number(b.dataset.c)); }
+    else if (b.dataset.pen) { pen = b.dataset.pen; document.querySelectorAll(".bd-pen").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }
+    else if (b.id === "undo") { strokes.pop(); dirty = true; repaint(); update(); }
+    else if (b.id === "clear") { strokes = []; dirty = true; repaint(); update(); }
+    else if (b.id === "send") { $("st").textContent = "Sending…"; send(null); }
+  });
+
+  // Drawing: pointer events, points saved as percentages of the diagram, rounded to 0.1
+  function setupDraw() {
+    var cv = document.querySelector(".bd-cv"), live = null;
+    repaint = B.painter(cv, function (ctx, W, H) { B.drawStrokes(ctx, strokes.concat(live ? [live] : []), W, H, 1); });
+    function pt(e) { var r = cv.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) * 10) / 10, Math.round(Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)) * 10) / 10]; }
+    cv.addEventListener("pointerdown", function (e) {
+      if (cur.locked || strokes.length >= 40) return;
+      e.preventDefault(); cv.setPointerCapture(e.pointerId); live = { c: pen, p: [pt(e)] }; repaint();
+    });
+    cv.addEventListener("pointermove", function (e) {
+      if (!live) return; var p = pt(e), q = live.p[live.p.length - 1];
+      if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) >= 0.6 && live.p.length < 300) { live.p.push(p); repaint(); }
+    });
+    function up() { if (!live) return; strokes.push(live); live = null; dirty = true; repaint(); update(); }
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  }
+  tick().then(function (x) { if (x !== "stop") loop(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+})();
+</script>
+</body>
+</html>

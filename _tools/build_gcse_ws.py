@@ -96,6 +96,11 @@ def build(lid):
 </html>"""
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, lid + ".html"), "w").write(page)
+    # Tell the admin and the group page this worksheet exists (sow/<course>.json, "built": {"ws": [...]})
+    sp_ = os.path.join(ROOT, "sow", getattr(M, "COURSE", "gcse2") + ".json")
+    if os.path.exists(sp_):
+        sow = json.load(open(sp_)); b = sow.setdefault("built", {}).setdefault("ws", [])
+        if lid not in b: b.append(lid); b.sort(); json.dump(sow, open(sp_, "w"), ensure_ascii=False, indent=0)
     print("built", lid, marks, "marks", len(page) // 1024, "KB")
 
 if __name__ == "__main__":
