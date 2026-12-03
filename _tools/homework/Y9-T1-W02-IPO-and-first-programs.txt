@@ -1,0 +1,165 @@
+Title: The IPO model, programming constructs, print() and input()
+Spec: OCR J277 · 2.1.2, 2.2.1
+Intro: This homework covers lessons 1 and 2. Answer every question. Name the actual data when you give inputs and outputs, not the device. For the code questions, press Run to test your program, then Check my code.
+
+## Remember
+
+1. What does IPO stand for? [1]
+A) Input, Program, Output
+B) Input, Process, Output
+C) Information, Process, Output
+D) Input, Process, Operate
+Answer: B
+
+2. Which hardware component carries out the process stage of a computer system? [1]
+A) The monitor
+B) The keyboard
+C) The CPU
+D) The printer
+Answer: C
+
+3. input() in Python always returns a string, even if the user types a number. True or false? [1]
+Answer: True
+
+4. Repeating a set of instructions until a condition is met is called selection. True or false? [1]
+Answer: False
+
+5. Name the programming construct where instructions are carried out in order, one after another. [1]
+Type: quick
+Answer: sequence
+
+## Understand
+
+6. A student is deciding whether to take an umbrella depending on whether it is raining. Which programming construct does this show? [1]
+Type: quick
+Answer: selection
+
+7. Explain the difference between selection and iteration. [2]
+Type: written
+Mark scheme:
+- Selection: a condition decides which instructions / path is followed; the chosen path runs once (1)
+- Iteration: instructions are repeated, a set number of times or until a condition is met (1)
+
+8. A student says: "The input to a satnav is the touchscreen." Explain why this answer would not get the mark in an exam, and give a better answer. [2]
+Type: written
+Mark scheme:
+- The touchscreen is an input device / hardware, not the input data (1)
+- A precise input, e.g. the destination postcode / address typed in, the GPS position, the route option chosen (1)
+
+## Apply
+
+9. A school library has a self-service machine. Students scan their library card and the book's barcode, and the machine records the loan. Identify one input, one process and one output for the machine. Label each one. [3]
+Type: written
+Mark scheme:
+- Input: e.g. the library card number / student ID scanned, the book's barcode / ISBN scanned (1)
+- Process: e.g. look up the book and the student, check the student can borrow / has no overdue books, record the loan, work out the due date (1)
+- Output: e.g. the due date shown on screen, a printed receipt, a confirmation message (1)
+- A device on its own (scanner, screen) does not get the mark
+Follow-up: A student wrote "Process: the screen shows the due date". Explain which stage this belongs to and write a correct process for the machine. [2]
+Follow-up answer:
+- Showing the due date is output, not process / the screen is an output device (1)
+- A correct process, e.g. working out the due date / checking the student can borrow / recording the loan (1)
+
+10. What does this line of code store in the variable town if the user types Hawkhurst? [1]
+    town = input("Where do you live? ")
+Type: quick
+Answer: Hawkhurst | "Hawkhurst" | 'Hawkhurst'
+
+11. The user types Sam, then 14. What does this program display? [1]
+    name = input("Name? ")
+    age = input("Age? ")
+    print(name, "is", age)
+Type: quick
+Answer: Sam is 14
+
+12. Identify the error in this line of code and write the corrected line. [2]
+    print("Good morning)
+Type: written
+Mark scheme:
+- The closing quotation mark is missing / the string is not closed (accept SyntaxError) (1)
+- Corrected line: print("Good morning") (1)
+
+13. Identify the error in this line of code and write the corrected line. [2]
+    Print("Good morning")
+Type: written
+Mark scheme:
+- Print has a capital P; Python is case sensitive so Print is not recognised (accept NameError) (1)
+- Corrected line: print("Good morning") (1)
+
+14. Write a program that asks the user for their favourite food and then displays a message such as: Your favourite food is pizza [3]
+Type: code
+Starter:
+    # Your name and date
+Test: pizza -> Your favourite food is pizza
+Test: sushi -> Your favourite food is sushi
+Mark scheme:
+- Uses input() with a suitable prompt to ask for the food (1)
+- Stores the answer in a variable (1)
+- Uses print() to display the message including the food the user typed (1)
+
+15. A cafe wants a program that asks for a customer's name and their table number, then displays a message such as: Order for Priya at table 6 [3]
+Type: code
+Starter:
+    # Your name and date
+Test: Priya;6 -> Order for Priya at table 6
+Test: Tom;12 -> Order for Tom at table 12
+Mark scheme:
+- Uses input() to ask for the name (1)
+- Uses input() to ask for the table number, after the name (1)
+- Displays one message containing both values in the right places (1)
+
+## Analyse
+
+16. Name the two programming constructs used in this program. [2]
+    score = int(input("Enter your score: "))
+    if score >= 50:
+        print("Pass")
+    else:
+        print("Try again")
+Type: written
+Mark scheme:
+- Sequence (1)
+- Selection (1)
+- Reject input, output, variable or print: these are not programming constructs
+- Max 2; no mark for iteration
+
+17. Be the examiner. Mark this answer and explain your mark. [3]
+Type: examiner
+Original: A music streaming app lets users search for songs and add them to a playlist. Identify one input and one output for the app. [2]
+Candidate:
+    Input: a song
+    Output: the playlist is updated
+Shown scheme:
+- Input: e.g. the song title / artist name searched for, the song chosen to add (1)
+- Output: e.g. the list of matching songs shown, the song playing, the updated playlist shown on screen (1)
+Examiner mark: 0
+Examiner comment: "A song" is not precise because the user does not put a song into the app; the input is the title or artist typed in. "The playlist is updated" describes processing (storing the change), not something shown to the user; "the updated playlist shown on screen" would get the mark.
+
+## Evaluate
+
+18. Explain why programmers use the IPO model when they design a new program. [3]
+Type: written
+Mark scheme:
+- Helps decide what inputs / data the program needs (1)
+- Helps decide what processing / calculations / decisions must happen (1)
+- Helps decide what outputs the user should get (1)
+- Accept: breaks the problem into smaller parts / makes sure nothing is missed before coding / shows how data flows through the system
+- Max 3
+Follow-up: Use the IPO model to plan a program that converts a temperature from Celsius to Fahrenheit. [3]
+Follow-up answer:
+- Input: the temperature in Celsius typed by the user (1)
+- Process: multiply by 9/5 (or 1.8) and add 32 (1)
+- Output: the temperature in Fahrenheit displayed (1)
+
+19. Explain why sequence, selection and iteration are all needed in computer programs. Give an example of each in a program you might use. [4]
+Type: written
+Mark scheme:
+- Sequence: instructions must run in the correct order or the result is wrong, with an example (1)
+- Selection: lets a program make decisions / respond differently to different inputs, e.g. checking a password (1)
+- Iteration: lets a program repeat steps without rewriting code, e.g. a game loop / asking again until a valid answer is given (1)
+- Overall: every program is built from these three; without them a program could only do one fixed thing (1)
+- Max 4
+Follow-up: A student wrote that a quiz app "uses selection to ask all ten questions". Explain why this is wrong and name the construct it should be. [2]
+Follow-up answer:
+- Asking ten questions repeats the same steps, so it is iteration (1)
+- Selection only chooses between paths, e.g. checking whether an answer is right (1)

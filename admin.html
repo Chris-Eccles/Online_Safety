@@ -537,12 +537,14 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   function mark(g, kind, ref, on) { return call("mark", { group_id: g.id, kind: kind, ref: ref, on: on }).then(load); }
 
   // ================= Homework library =================
-  var LIB = { course: "gcse2", year: 10 };
+  var LIB = { course: "gcse3", year: 9 };
   function drawLibrary() {
     if (!HWL) { $("l-list").innerHTML = '<p class="lede">Loading…</p>'; return; }
     aiDraw(HWL.ai);
-    sowLoad("gcse2").then(function () {
-      var opts = sowYears("gcse2").map(function (y) { return { course: "gcse2", year: y, label: "GCSE two-year · Year " + y }; });
+    Promise.all([sowLoad("gcse3"), sowLoad("gcse2")]).then(function () {
+      var opts = [];
+      [["gcse3", "GCSE three-year"], ["gcse2", "GCSE two-year"]].forEach(function (c) { sowYears(c[0]).forEach(function (y) { opts.push({ course: c[0], year: y, label: c[1] + " · Year " + y }); }); });
+      if (!opts.some(function (o) { return o.course === LIB.course && o.year === LIB.year; }) && opts.length) { LIB.course = opts[0].course; LIB.year = opts[0].year; }
       $("l-course").innerHTML = opts.map(function (o) { return '<button type="button" data-lib="' + o.course + "|" + o.year + '" aria-pressed="' + (o.course === LIB.course && o.year === LIB.year) + '">' + o.label + '</button>'; }).join("");
       var s = SOW[LIB.course], plan = s ? s.years[LIB.year].homework : [], ready = 0, html = "", lastT = 0;
       var cur = {}; D.groups.forEach(function (g) { if (g.course === LIB.course) { var w = groupWeek(g); if (w) cur[w.key] = (cur[w.key] || []).concat(gName(g)); } });

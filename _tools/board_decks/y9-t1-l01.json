@@ -1,0 +1,125 @@
+{
+ "title": "The IPO model (Y9 T1 L1)",
+ "course": "gcse3",
+ "scenes": [
+  {
+   "title": "The IPO model",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Every computer system: Input → Process → Output.\nToday: apply it precisely, link it to hardware, design with it."
+   },
+   "script": "First GCSE lesson. Students join at abity.co.uk/board. They did the prep, so don't re-teach it: CHECK with the hinge questions, respond to the votes."
+  },
+  {
+   "title": "Check 1",
+   "mode": "shapes",
+   "prompt": "You type 7 × 6 into a calculator and press =. Which part is the PROCESS?",
+   "options": [
+    "The 7, × and 6 keys",
+    "Working out 42",
+    "42 on the screen",
+    "The battery"
+   ],
+   "correct": 1,
+   "media": {
+    "type": "text",
+    "value": "7 × 6 ="
+   },
+   "script": "CHECK. Under 70% right: ask a correct voter to explain the data flow, key press → calculation → screen. Then re-vote with Clear answers."
+  },
+  {
+   "title": "Check 2",
+   "mode": "shapes",
+   "prompt": "Which is the most precise INPUT for a video streaming site?",
+   "options": [
+    "A video",
+    "The keyboard",
+    "The name of the video searched for",
+    "The video playing"
+   ],
+   "correct": 2,
+   "media": {
+    "type": "text",
+    "value": "OCR examiners' report, J277/02 2024"
+   },
+   "script": "Key exam point: 'a video' got no mark because users don't put a video in. 'The keyboard' is a device, not data. Insist on naming the DATA all lesson."
+  },
+  {
+   "title": "Check 3",
+   "mode": "tf",
+   "prompt": "Checking whether the PIN is correct is part of the OUTPUT stage.",
+   "correct": 1,
+   "media": {
+    "type": "text",
+    "value": "Cash machine: 'Incorrect PIN'"
+   },
+   "script": "False. The check is processing; the message it produces is output. This is the most common mix-up: decision vs the message about the decision."
+  },
+  {
+   "title": "Challenge: place the cards",
+   "mode": "draw",
+   "prompt": "Draw a line from each card to the stage it belongs in. Write the card's letter in the right box.",
+   "media": {
+    "type": "svg",
+    "value": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 880 456\" width=\"880\" height=\"456\" font-family=\"Arial, sans-serif\"><rect width=\"880\" height=\"456\" fill=\"#ffffff\"/><text x=\"440\" y=\"40\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#1E3A5F\">Self-checkout</text><text x=\"440\" y=\"74\" text-anchor=\"middle\" font-size=\"20\" fill=\"#0f172a\">A: barcode scanned   B: price looked up   C: total on screen</text><text x=\"440\" y=\"102\" text-anchor=\"middle\" font-size=\"20\" fill=\"#0f172a\">D: bag weight   E: running total updated   F: &#x27;Unexpected item&#x27; spoken</text><rect x=\"30\" y=\"126\" width=\"250\" height=\"300\" rx=\"16\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"4\"/><text x=\"155\" y=\"166\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#2563eb\">INPUT</text><text x=\"297\" y=\"286\" text-anchor=\"middle\" font-size=\"34\" fill=\"#1E3A5F\">→</text><rect x=\"315\" y=\"126\" width=\"250\" height=\"300\" rx=\"16\" fill=\"#ffffff\" stroke=\"#7c3aed\" stroke-width=\"4\"/><text x=\"440\" y=\"166\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#7c3aed\">PROCESS</text><text x=\"582\" y=\"286\" text-anchor=\"middle\" font-size=\"34\" fill=\"#1E3A5F\">→</text><rect x=\"600\" y=\"126\" width=\"250\" height=\"300\" rx=\"16\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"4\"/><text x=\"725\" y=\"166\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#16a34a\">OUTPUT</text></svg>",
+    "alt": "Three empty boxes labelled input, process and output, with six self-checkout events above"
+   },
+   "script": "CHALLENGE (self-checkout). Answers: Input A, D; Process B, E; Output C, F. Show the heatmap: look for D (bag weight, a sensor reading) put in process, and F put in process."
+  },
+  {
+   "title": "Challenge: the CPU",
+   "mode": "shapes",
+   "prompt": "Which hardware carries out the PROCESS stage?",
+   "options": [
+    "Monitor",
+    "Touchscreen",
+    "CPU",
+    "Card reader"
+   ],
+   "correct": 2,
+   "media": {
+    "type": "text",
+    "value": "Input devices · CPU · Output devices"
+   },
+   "script": "Link to the hardware unit (1.1). Then cold call: 'Name an input device and an output device for a cash machine.' Touchscreen is both: a good discussion point."
+  },
+  {
+   "title": "Apply: design it",
+   "mode": "draw",
+   "prompt": "A cinema wants a ticket machine with no staff. Write ONE input, ONE process and ONE output in the boxes.",
+   "media": {
+    "type": "svg",
+    "value": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 880 400\" width=\"880\" height=\"400\" font-family=\"Arial, sans-serif\"><rect width=\"880\" height=\"400\" fill=\"#ffffff\"/><text x=\"440\" y=\"40\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#1E3A5F\">Cinema ticket machine</text><rect x=\"30\" y=\"70\" width=\"250\" height=\"300\" rx=\"16\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"4\"/><text x=\"155\" y=\"110\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#2563eb\">INPUT</text><text x=\"297\" y=\"230\" text-anchor=\"middle\" font-size=\"34\" fill=\"#1E3A5F\">→</text><rect x=\"315\" y=\"70\" width=\"250\" height=\"300\" rx=\"16\" fill=\"#ffffff\" stroke=\"#7c3aed\" stroke-width=\"4\"/><text x=\"440\" y=\"110\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#7c3aed\">PROCESS</text><text x=\"582\" y=\"230\" text-anchor=\"middle\" font-size=\"34\" fill=\"#1E3A5F\">→</text><rect x=\"600\" y=\"70\" width=\"250\" height=\"300\" rx=\"16\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"4\"/><text x=\"725\" y=\"110\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#16a34a\">OUTPUT</text></svg>",
+    "alt": "Three empty boxes labelled input, process and output"
+   },
+   "script": "APPLY. Spotlight one precise answer (input: number of tickets / seat chosen) and one vague one (input: 'a ticket', 'the screen'). Ask the class to improve the vague one."
+  },
+  {
+   "title": "Exit check",
+   "mode": "shapes",
+   "prompt": "A programmer plans a miles-to-kilometres converter. Which is the PROCESS?",
+   "options": [
+    "Typing 26.2",
+    "Multiplying the miles by 1.6",
+    "Showing 41.9 km",
+    "The keyboard"
+   ],
+   "correct": 1,
+   "media": {
+    "type": "text",
+    "value": "Plan with IPO before you code"
+   },
+   "script": "Quick exit hinge. Over 80%: open the worksheet. Fewer: one more worked example (a smart thermostat) first."
+  },
+  {
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: The IPO model.\nCheck → Challenge → Apply → Create."
+   },
+   "script": "Open the worksheet in admin (Worksheets → Year 9 → this lesson). End the board so its answers are deleted."
+  }
+ ]
+}

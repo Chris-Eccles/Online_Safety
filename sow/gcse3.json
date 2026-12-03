@@ -1,0 +1,65 @@
+{
+"course": "gcse3",
+"title": "GCSE Computer Science (OCR J277), three-year",
+"note": "Starter file: only the lessons built so far. Replace with the full three-year scheme of work when it is uploaded.",
+"years": {
+"9": {
+"terms": {
+"1": "Thinking like a programmer"
+},
+"lessons": [
+{
+"id": "y9-t1-l01",
+"term": 1,
+"week": 1,
+"lesson": 1,
+"focus": "The IPO model: input, process, output",
+"spec": "2.1.2, 1.1.1",
+"topic": "2.1 Algorithms",
+"prep": "What the IPO model is",
+"lab": "Run an ATM and watch each stage",
+"feeds": "Identifying precise inputs and outputs",
+"notes": "",
+"kind": "lesson"
+},
+{
+"id": "y9-t1-l02",
+"term": 1,
+"week": 1,
+"lesson": 2,
+"focus": "Sequence, selection and iteration; print() and input()",
+"spec": "2.2.1",
+"topic": "2.2 Programming fundamentals",
+"prep": "The three constructs and first Python programs",
+"lab": "Write, run and fix print() and input() programs",
+"feeds": "Spotting constructs in code; predicting output; L1 retrieval",
+"notes": "",
+"kind": "lesson"
+}
+],
+"homework": [
+{
+"id": "y9-t1-w2",
+"term": 1,
+"week": 2,
+"type": "Test",
+"new": "IPO model; sequence, selection, iteration; print() and input()",
+"recent": "",
+"distant": "",
+"interleaved": "",
+"notes": "Covers lessons 1 and 2"
+}
+]
+}
+},
+"built": {
+"prep": [
+"y9-t1-l01",
+"y9-t1-l02"
+],
+"ws": [
+"y9-t1-l01",
+"y9-t1-l02"
+]
+}
+}
