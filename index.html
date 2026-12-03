@@ -115,6 +115,7 @@
       show("s-group");
       Abity.rpc("site_groups", { p_pw: Abity.pass(), p_year: year }).then(function (list) {
         if (list === null) { Abity.setPass(null); show("s-gate"); return; }
+        if (list.wait) { $("join-err").textContent = WAIT; return; }
         if (!list.length) { $("join-err").textContent = "There are no groups for Year " + year + " yet."; return; }
         list.forEach(function (g) {
           var btn = document.createElement("button");

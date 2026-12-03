@@ -355,7 +355,8 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2400); }
   function call(action, args) {
     return Abity.rpc("site_admin", { p_pw: PW, p_action: action, p_args: args || {} }).then(function (r) {
-      if (r.auth === false || r.wait) { logout(r.wait ? "Too many wrong tries. Wait 15 minutes." : "Please log in again."); throw new Error("auth"); }
+      if (r.wait) { toast("Too many wrong admin passwords from this network. Try again in a few minutes."); throw new Error("wait"); }
+      if (r.auth === false) { logout("Please log in again."); throw new Error("auth"); }
       return r;
     });
   }
