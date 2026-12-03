@@ -1,0 +1,483 @@
+/* GCSE worksheet engine for abity.co.uk (/gcse/ws/<lesson id>). Ported from the Env Sci worksheets (env.abity.co.uk/w/).
+   Reads window.WS (the worksheet data) and builds the page. Stages follow the MGS Check / Challenge / Apply framework,
+   with a Create task at the end. Quick questions (true/false/not sure, matching, multiple choice, numbers, binary) are
+   checked in the page. Written and code answers get ONE check each from the ai-mark function (POST /gcse/mark): a mark,
+   feedback and "To improve" points. Code questions use the CodeBox editor (real Python in the browser) and the marker
+   is told how many of the code checks passed. Copy and paste are off unless assistive tools are on (accessibility panel).
+   Answers save in this browser only. Nothing is sent anywhere except the answer being marked, with no name. */
+(function () {
+  "use strict";
+  var D = window.WS, KEY = "abity-gcse-ws-" + D.slug;
+  var API = (window.GCSE_API || "https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/ai-mark") + "/gcse/mark";
+  var S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
+  S.a = S.a || {}; S.r = S.r || {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  var STAGES = { check: ["Check", "Retrieve what you learnt in the prep. Quick, low stakes."], challenge: ["Challenge", "Use the prep to reason and explain."],
+    apply: ["Apply", "Use what you know in a new situation."], create: ["Create", "Make something new with what you have learnt."], essay: ["Essay", "Bring the whole course together in an extended answer."] };
+  var TAGS = { link: "↺ Links back", calc: "🧮 Calculate", exam: "📝 Exam question", examiner: "🔍 Be the examiner", create: "✏️ Create", spot: "🕵️ Beat the teacher",
+    fix: "🔧 Diagnose and fix", teach: "🧑‍🏫 Teach it", analogy: "💡 Make an analogy", dump: "🧠 Brain dump", choose: "⚖️ Choose the best", debate: "🗣️ Both sides",
+    odd: "🧩 Odd one out", sort: "🗂️ Sort it", order: "🔢 Put in order", cloze: "🔤 Fill the gaps", multi: "☑️ Select all that apply", graph: "📈 Read the graph", essay: "🖋️ 25-mark essay", code: "💻 Code it", binary: "🔢 Convert" };
+  var AI = { code: 1, written: 1, spot: 1, fix: 1, rank: 1, examiner: 1, create: 1, odd: 1, choose: 1, debate: 1, essay: 1 };
+  var OBJ = { rank: 1, examiner: 1, odd: 1, choose: 1, debate: 1, essay: 1 };   // answers kept as an object of fields
+
+  // ---------- build ----------
+  var all = [], html = "", n = 0;
+  D.sections.forEach(function (sec) {
+    var st = STAGES[sec.stage] || [sec.stage, ""];
+    html += '<div class="stage st-' + sec.stage + '"><span class="badge">' + esc(st[0]) + '</span><h2>' + esc(sec.title || "") + '</h2><p>' + esc(sec.intro || st[1]) + '</p></div>';
+    sec.qs.forEach(function (q) {
+      n++; q.num = n; q.id = "q" + n; q.stage = sec.stage; q.marks = marksOf(q); all.push(q);
+      if (!q.tag && TAGS[q.type] && q.type !== "written") q.tag = q.type;
+      html += '<div class="q" id="box-' + q.id + '"' + (q.tag ? ' data-t="' + q.tag + '"' : "") + '>' +
+        (q.tag ? '<span class="qtag">' + esc(q.tagText || TAGS[q.tag]) + '</span>' : "") +
+        '<div class="qh"><span>' + n + '. ' + q.q + '</span><span class="mk">' + q.marks + (q.marks === 1 ? " mark" : " marks") + '</span></div>' +
+        (q.stem ? '<div class="stem">' + q.stem + '</div>' : "") + (q.timer ? timerHTML(q) : "") + body(q) + '<div id="fb-' + q.id + '"></div></div>';
+    });
+  });
+  if (D.exemplars) html = exemplarsHTML(D.exemplars) + html;
+  $("ws").innerHTML = html;
+  function exemplarsHTML(ex) {
+    var KIND = { k: ["Knowledge and explanation", "hk"], e: ["Evaluation", "he"], l: ["Link to another topic", "hl"], w: ["Loses marks", "hw"] };
+    var key = '<div class="exkey">' + Object.keys(KIND).map(function (k) { return '<span class="' + KIND[k][1] + '">' + KIND[k][0] + '</span>'; }).join("") + '</div>';
+    return '<div class="exm"><h2>What 10, 15 and 25 marks look like</h2><p class="note">Three answers to the same title. The highlights show exactly where each answer earns or loses marks; ' +
+      'the numbers match the examiner\'s notes underneath. Notice how the higher answers explain, evaluate and link topics instead of just describing.</p><p><b>Title:</b> ' + esc(ex.title) + '</p>' +
+      ex.items.map(function (e) {
+        var notes = e.notes || [], body = e.text.map(function (p) {
+          var h = esc(p);
+          notes.forEach(function (n, i) { var ph = esc(n[0]); h = h.replace(ph, '<mark class="' + KIND[n[1]][1] + '"><sup>' + (i + 1) + '</sup>' + ph + '</mark>'); });
+          return '<p>' + h + '</p>'; }).join("");
+        return '<details class="exd"><summary><span class="exmk">' + e.mark + '/25</span> ' + esc(e.level) + '</summary>' + key + '<div class="extext">' + body + '</div>' +
+          '<div class="exnotes"><b>Where the marks come from</b><ol>' + notes.map(function (n) { return '<li class="' + KIND[n[1]][1] + '"><b>' + KIND[n[1]][0] + ':</b> ' + esc(n[2]) + '</li>'; }).join("") + '</ol></div>' +
+          '<div class="exwhy"><b>Why it got ' + e.mark + ' overall:</b><ul>' + e.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div></details>';
+      }).join("") + '</div>';
+  }
+  function marksOf(q) {
+    if (q.type === "tfn") return q.statements.length;
+    if (q.type === "match") return q.pairs.length;
+    if (q.type === "sort") return q.items.length;
+    if (q.type === "cloze") return (q.text.match(/\{\{/g) || []).length;
+    if (q.type === "order") return q.items.length - 1;
+    if (q.type === "multi") return q.correct.length;
+    if (q.type === "odd") return q.marks || 2;
+    return q.marks || 1;
+  }
+  function body(q) {
+    var id = q.id, a = S.a[id];
+    if (q.type === "mcq") return '<div class="opts" role="radiogroup">' + q.options.map(function (o, i) {
+      return '<label class="opt" data-i="' + i + '"><input type="radio" name="' + id + '" value="' + i + '"' + (a == i ? " checked" : "") + '>' + o + '</label>'; }).join("") + '</div>' + btn(q, "Check");
+    if (q.type === "tfn") return '<div class="tfn">' + q.statements.map(function (s, i) {
+      var v = (a || {})[i];
+      return '<div class="row" data-i="' + i + '"><span>' + s[0] + '</span><span class="btns" role="group" aria-label="True, false or not sure">' +
+        ["True", "False", "Not sure"].map(function (l, k) { return '<button type="button" data-v="' + k + '" aria-pressed="' + (v === k) + '">' + l + '</button>'; }).join("") + '</span></div>'; }).join("") + '</div>' + btn(q, "Check");
+    if (q.type === "match") {
+      var rights = q.pairs.map(function (p, i) { return { t: p[1], i: i }; });
+      rights = shuffle(rights, q.id);
+      return '<p class="note" style="margin:8px 0 0">Tap a term, then the description that matches it.</p><div class="match"><div class="col">' +
+        q.pairs.map(function (p, i) { return '<button type="button" data-l="' + i + '">' + p[0] + '</button>'; }).join("") + '</div><div class="col">' +
+        rights.map(function (r) { return '<button type="button" data-r="' + r.i + '">' + r.t + '</button>'; }).join("") + '</div></div>';
+    }
+    if (q.type === "quick") return '<input type="text" data-ans="' + id + '" autocomplete="off" spellcheck="false" inputmode="' + (q.numeric ? "decimal" : "text") + '" placeholder="' + esc(q.unit ? "Answer (" + q.unit + ")" : "Answer") + '" value="' + esc(a || "") + '">' + btn(q, "Check");
+    if (q.type === "rank") {
+      var order = a && a.order ? a.order : shuffle(q.items.map(function (_, i) { return i; }), q.id);
+      if (!(a && a.order)) { S.a[id] = Object.assign(a || {}, { order: order }); }
+      return '<ol class="rank" data-rank="' + id + '">' + order.map(function (i, k) { return rankLi(q, i, k); }).join("") + '</ol>' +
+        '<textarea data-ans="' + id + '" placeholder="' + esc(q.prompt || "Explain your order") + '">' + esc((a && a.why) || "") + '</textarea>' + btn(q, "Mark my answer");
+    }
+    if (q.type === "examiner") return '<p style="margin:10px 0 0"><b>Exam question:</b> ' + q.original + ' <span class="mk">[' + q.origMarks + ']</span></p><p style="margin:8px 0 0"><b>The student\'s answer:</b></p><div class="cand">' + esc(q.candidate) + '</div><div class="ms"><b>Mark scheme:</b> ' + q.shown + '</div>' +
+      '<label style="display:block;margin-top:12px;font-weight:700">Your mark for this answer: <select data-exm="' + id + '"><option value="">–</option>' +
+      Array.from({ length: q.origMarks + 1 }, function (_, i) { return '<option' + (a && a.mark === String(i) ? " selected" : "") + '>' + i + '</option>'; }).join("") + '</select> / ' + q.origMarks + '</label>' +
+      '<textarea data-ans="' + id + '" placeholder="Explain your mark, point by point, using the mark scheme">' + esc((a && a.why) || "") + '</textarea>' + btn(q, "Mark my answer");
+    if (q.type === "sort") return '<div class="tfn sortq">' + q.items.map(function (s, i) {
+      var v = (a || {})[i];
+      return '<div class="row" data-i="' + i + '"><span>' + s[0] + '</span><span class="btns" role="group" aria-label="Choose a group">' +
+        q.bins.map(function (l, k) { return '<button type="button" data-bin="' + k + '" aria-pressed="' + (v === k) + '">' + l + '</button>'; }).join("") + '</span></div>'; }).join("") + '</div>' + btn(q, "Check");
+    if (q.type === "cloze") {
+      var gaps = [], bank, gi = 0;
+      q.text.replace(/\{\{(.*?)\}\}/g, function (_, w) { gaps.push(w); return ""; });
+      bank = shuffle(gaps.concat(q.bank || []).filter(function (w, i, arr) { return arr.indexOf(w) === i; }), q.id);
+      return '<p class="note" style="margin:8px 0 0">Choose the right word for each gap.</p><div class="cloze">' + q.text.replace(/\{\{(.*?)\}\}/g, function () {
+        var k = gi++, v = (a || {})[k];
+        return '<select data-gap="' + k + '" aria-label="Gap ' + (k + 1) + '"><option value="">…</option>' + bank.map(function (w) { return '<option' + (v === w ? " selected" : "") + '>' + esc(w) + '</option>'; }).join("") + '</select>';
+      }) + '</div>' + btn(q, "Check");
+    }
+    if (q.type === "order") {
+      var ord = a && a.order ? a.order : shuffle(q.items.map(function (_, i) { return i; }), q.id);
+      if (ord.every(function (x, k) { return x === k; })) ord = ord.slice(1).concat(ord[0]);
+      if (!(a && a.order)) S.a[id] = { order: ord };
+      return '<p class="note" style="margin:8px 0 0">Use the arrows to put these in order' + (q.first ? ", " + esc(q.first) + " first" : "") + '.</p><ol class="rank">' + ord.map(function (i, k) { return rankLi(q, i, k); }).join("") + '</ol>' + btn(q, "Check");
+    }
+    if (q.type === "multi") return '<p class="note" style="margin:8px 0 0">More than one answer is right. A wrong tick cancels a right one.</p><div class="opts">' + q.options.map(function (o, i) {
+      return '<label class="opt" data-i="' + i + '"><input type="checkbox" data-multi="' + id + '" value="' + i + '"' + ((a || []).indexOf(i) >= 0 ? " checked" : "") + '>' + o + '</label>'; }).join("") + '</div>' + btn(q, "Check");
+    if (q.type === "odd" || q.type === "choose") {
+      var opts = q.type === "odd" ? q.items.map(function (x) { return [x]; }) : q.options, pick = (a || {}).pick;
+      return '<div class="opts' + (q.type === "odd" ? " oddg" : "") + '" role="radiogroup">' + opts.map(function (o, i) {
+        return '<label class="opt" data-i="' + i + '"><input type="radio" name="' + id + '" value="' + i + '"' + (pick === i ? " checked" : "") + '><span>' + (o[1] ? "<b>" + o[0] + "</b><br><small>" + o[1] + "</small>" : o[0]) + '</span></label>'; }).join("") + '</div>' +
+        ta(q, "why", q.prompt || (q.type === "odd" ? "Explain why it is the odd one out" : "Justify your choice, and say why you rejected the others")) + btn(q, "Mark my answer");
+    }
+    if (q.type === "debate") return '<div class="two"><div><b>' + esc(q.sideA || "For") + '</b>' + ta(q, "a", "Arguments and evidence") + '</div><div><b>' + esc(q.sideB || "Against") + '</b>' + ta(q, "b", "Arguments and evidence") + '</div></div>' +
+      '<b style="display:block;margin-top:10px">Your judgement</b>' + ta(q, "j", "Weigh up both sides and reach a conclusion") + btn(q, "Mark my answer");
+    if (q.type === "essay") {
+      var ch = (a || {}).pick, hist = (a || {}).history || [];
+      return (hist.length ? '<div class="hist"><b>Your marked essays</b>' + hist.map(function (h) {
+          return '<details><summary>' + esc(h.title) + ' · <b>' + h.marks + '/25</b>' + (h.first != null && h.first !== h.marks ? ' (first try ' + h.first + ')' : '') + '</summary>' +
+            '<p class="note">' + esc(h.feedback || "") + '</p>' + (h.improve && h.improve.length ? '<ul>' + h.improve.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : "") +
+            '<div class="cand" style="font-style:normal">' + esc(h.text) + '</div></details>'; }).join("") + '</div>' : "") +
+        '<p style="margin:10px 0 0;font-weight:700">Choose one essay title:</p><div class="opts" role="radiogroup">' + q.options.map(function (o, i) {
+        return '<label class="opt" data-i="' + i + '"><input type="radio" name="' + id + '" value="' + i + '"' + (ch === i ? " checked" : "") + '><span><b>' + String.fromCharCode(65 + i) + '.</b> ' + o.title + '</span></label>'; }).join("") + '</div>' +
+        '<details class="plan"><summary>Planning space (not marked)</summary>' + ta(q, "plan", "Plan your paragraphs: key processes, examples, evaluation, conclusion", 150) + '</details>' +
+        '<div class="modes" role="group" aria-label="How to write"><button type="button" data-mode="frame" aria-pressed="' + (essayMode(q) === "frame") + '">🧱 Use the writing frame</button>' +
+        '<button type="button" data-mode="free" aria-pressed="' + (essayMode(q) === "free") + '">✍️ Write freely</button></div>' +
+        '<div class="frame"' + (essayMode(q) === "frame" ? "" : " hidden") + '>' + q.frame.map(function (f) {
+          return '<div class="fpart"><div class="fhead"><b>' + esc(f.head) + '</b><span class="note">' + esc(f.words) + '</span></div>' +
+            '<ul class="fdo">' + f.do.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join("") + '</ul>' +
+            '<p class="fhint" data-hint="' + f.key + '">' + hintFor(q, f.key) + '</p>' + ta(q, "f_" + f.key, f.head, f.key.charAt(0) === "p" ? 170 : 110) + '</div>'; }).join("") + '</div>' +
+        '<div class="freew"' + (essayMode(q) === "free" ? "" : " hidden") + '><b style="display:block;margin-top:12px">Your essay</b>' + ta(q, "text", "Write your essay here", 520) + '</div>' + btn(q, "Mark my essay");
+    }
+    if (q.type === "code") return '<label class="sr" for="code-' + id + '">Your code</label><textarea id="code-' + id + '" name="' + id + '" data-code="' + id + '" data-ans="' + id + '" data-tests="' + esc(JSON.stringify((q.tests || []).map(function (t, i) { return { name: "Check " + (i + 1), input: t[0], expect: t[1], contains: true, ignoreCase: true }; }))) + '">' + esc(a != null ? a : (q.starter || "")) + '</textarea>' +
+      '<p class="note" style="margin:8px 0 0">Press Run to try your program, and Check my code to test it. Then mark it: the marker reads your code and sees how many checks passed.</p>' + btn(q, "Mark my code");
+    if (q.type === "spot" || q.type === "fix") return '<div class="spotp">' + q.text + '</div><textarea data-ans="' + id + '" placeholder="List each mistake and write the correct version">' + esc(a || "") + '</textarea>' + btn(q, "Mark my answer");
+    if (q.type === "create") return (q.criteria ? '<p style="margin:10px 0 0;font-weight:700">Your work should:</p><ul class="crit">' + q.criteria.map(function (c) { return '<li>' + c + '</li>'; }).join("") + '</ul>' : "") +
+      '<textarea data-ans="' + id + '" style="min-height:' + (q.rows || 8) * 26 + 'px" placeholder="' + esc(q.placeholder || "") + '">' + esc(a || "") + '</textarea>' + btn(q, "Mark my answer");
+    return '<textarea data-ans="' + id + '" style="min-height:' + Math.max(100, q.marks * 34) + 'px" placeholder="' + esc(q.placeholder || "") + '">' + esc(a || "") + '</textarea>' + btn(q, "Mark my answer");
+  }
+  function essayMode(q) { return (S.a[q.id] || {}).mode || "frame"; }
+  function hintFor(q, key) {
+    var p = (S.a[q.id] || {}).pick; if (p == null) return "<i>Choose a title above to see ideas and a model opening for this part.</i>";
+    var o = q.options[p];
+    return "<b>Ideas for this title:</b> " + esc(o.hints[key]) + (o.examples && o.examples[key] ?
+      '<span class="fex"><b>Example of a strong ' + (key === "intro" ? "introduction" : key === "concl" ? "conclusion" : "start to this part") + ':</b> <i>' + esc(o.examples[key]) + '</i>' +
+      '<small>Use it as a model of the style and level of detail. Write your own version in your own words, with your own examples: that is the practice that helps in the exam.</small></span>' : "");
+  }
+  function essayText(q) {   // the frame's parts joined into one essay, or the free-written text
+    var a = S.a[q.id] || {};
+    if (essayMode(q) === "free") return String(a.text || "");
+    return q.frame.map(function (f) { return String(a["f_" + f.key] || "").trim(); }).filter(Boolean).join("\n\n");
+  }
+  function ta(q, f, ph, h) { var v = (S.a[q.id] || {})[f] || ""; return '<textarea data-ans="' + q.id + '" data-f="' + f + '" placeholder="' + esc(ph) + '"' + (h ? ' style="min-height:' + h + 'px"' : "") + '>' + esc(v) + '</textarea>'; }
+  function timerHTML(q) { return '<div class="timer"><button type="button" class="btn ghost" data-timer="' + q.id + '">⏱ Start the ' + Math.round(q.timer / 60) + '-minute timer</button><span class="tleft" id="tl-' + q.id + '"></span></div>'; }
+  function rankLi(q, i, k) { return '<li data-i="' + i + '"><b>' + (k + 1) + '</b><span>' + q.items[i] + '</span><button type="button" data-up aria-label="Move up">↑</button><button type="button" data-down aria-label="Move down">↓</button></li>'; }
+  function btn(q, label) { return '<div class="row-btns"><button class="btn" type="button" data-go="' + q.id + '">' + label + '</button>' + (q.words || q.type === "essay" ? '<span class="wc" id="wc-' + q.id + '"></span>' : "") + '<span class="note" id="nt-' + q.id + '"></span></div>'; }
+  function shuffle(arr, seed) {   // the same order every visit, so the page doesn't reshuffle on reload
+    var a = arr.slice(), h = 0; for (var c = 0; c < seed.length + D.slug.length; c++) h = (h * 31 + (seed + D.slug).charCodeAt(c)) >>> 0;
+    for (var i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; var j = h % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  // ---------- answers ----------
+  document.addEventListener("input", function (e) {
+    var id = e.target.dataset.ans; if (!id) return;
+    var q = byId(id), f = e.target.dataset.f || "why";
+    if (q.type in OBJ) { S.a[id] = S.a[id] || {}; S.a[id][f] = e.target.value; } else S.a[id] = e.target.value;
+    wordCount(q); save(); progress();
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.type === "radio") { var rq = byId(e.target.name);
+      if (rq && rq.type in OBJ) { S.a[rq.id] = S.a[rq.id] || {}; S.a[rq.id].pick = Number(e.target.value);
+        if (rq.type === "essay") document.querySelectorAll("#box-" + rq.id + " [data-hint]").forEach(function (x) { x.innerHTML = hintFor(rq, x.dataset.hint); }); }
+      else S.a[e.target.name] = Number(e.target.value); save(); progress(); }
+    var mu = e.target.dataset.multi; if (mu) { S.a[mu] = [].map.call(document.querySelectorAll('[data-multi="' + mu + '"]:checked'), function (x) { return Number(x.value); }); save(); }
+    if (e.target.dataset.gap !== undefined) { var gq = e.target.closest(".q").id.slice(4); S.a[gq] = S.a[gq] || {}; S.a[gq][e.target.dataset.gap] = e.target.value; save(); }
+    var ex = e.target.dataset.exm; if (ex) { S.a[ex] = S.a[ex] || {}; S.a[ex].mark = e.target.value; save(); progress(); }
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    var box = t.closest(".q"); if (!box) return;
+    var id = box.id.slice(4), q = byId(id);
+    if (t.closest(".tfn") && t.dataset.v !== undefined) {
+      if (S.r[id]) return;
+      var row = t.closest(".row"), i = Number(row.dataset.i);
+      S.a[id] = S.a[id] || {}; S.a[id][i] = Number(t.dataset.v); save(); progress();
+      row.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === t)); });
+      return;
+    }
+    if (t.closest(".match")) { matchClick(q, t); return; }
+    if (t.dataset.bin !== undefined) {
+      if (S.r[id]) return;
+      var srow = t.closest(".row"); S.a[id] = S.a[id] || {}; S.a[id][Number(srow.dataset.i)] = Number(t.dataset.bin); save();
+      srow.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === t)); });
+      return;
+    }
+    if (t.dataset.timer) { startTimer(q, t); return; }
+    if (t.dataset.mode) {
+      if (S.r[id] && S.r[id].final) return;
+      var ma = S.a[id] = S.a[id] || {}, was = essayMode(q), to = t.dataset.mode;
+      if (was === to) return;
+      if (to === "free" && !String(ma.text || "").trim()) ma.text = essayText(q);   // carry the frame's writing across
+      ma.mode = to; save();
+      $("box-" + id).querySelector('textarea[data-f="text"]').value = ma.text || "";
+      t.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === t)); });
+      $("box-" + id).querySelector(".frame").hidden = to !== "frame"; $("box-" + id).querySelector(".freew").hidden = to !== "free";
+      wordCount(q); return;
+    }
+    if (t.dataset.another !== undefined) {   // file this essay with its mark and start a fresh one
+      var ea = S.a[id] || {}, er = S.r[id] || {};
+      ea.history = (ea.history || []).concat([{ title: q.options[ea.pick].title, marks: er.marks, first: er.first, feedback: er.feedback, improve: er.improve, text: ea.text }]);
+      ea.history[ea.history.length - 1].text = essayText(q);
+      S.a[id] = { history: ea.history, mode: ea.mode }; delete S.r[id]; save(); location.reload(); return;
+    }
+    if (t.dataset.up !== undefined || t.dataset.down !== undefined) {
+      if (S.r[id] && (S.r[id].tries >= 2 || S.r[id].final)) return;
+      var li = t.closest("li"), ol = li.parentNode;
+      if (t.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+      if (t.dataset.down !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+      [].forEach.call(ol.children, function (x, k) { x.querySelector("b").textContent = k + 1; });
+      S.a[id] = S.a[id] || {}; S.a[id].order = [].map.call(ol.children, function (x) { return Number(x.dataset.i); }); save();
+      return;
+    }
+    if (t.dataset.go) check(q, t);
+  });
+  function byId(id) { for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; }
+
+  // Matching: tap a term then a description; a right pair locks in, a wrong one costs a mark
+  var sel = {};
+  function matchClick(q, b) {
+    var id = q.id, st = S.r[id] || { done: [], wrong: 0 };
+    if (b.classList.contains("done")) return;
+    if (b.dataset.l !== undefined) { document.querySelectorAll("#box-" + id + " [data-l]").forEach(function (x) { x.classList.toggle("sel", x === b); }); sel[id] = Number(b.dataset.l); return; }
+    if (sel[id] === undefined) { setNote(id, "Tap a term on the left first."); return; }
+    var L = document.querySelector("#box-" + id + ' [data-l="' + sel[id] + '"]');
+    if (Number(b.dataset.r) === sel[id]) { L.classList.remove("sel"); L.classList.add("done"); b.classList.add("done"); st.done.push(sel[id]); delete sel[id]; setNote(id, ""); }
+    else { st.wrong++; b.classList.add("no"); setTimeout(function () { b.classList.remove("no"); }, 350); setNote(id, "Not that one."); }
+    S.r[id] = st;
+    if (st.done.length === q.pairs.length) { st.marks = Math.max(0, q.pairs.length - st.wrong); st.final = true; showFb(q); }
+    save(); progress();
+  }
+  function setNote(id, t) { var x = $("nt-" + id); if (x) x.textContent = t; else { var b = $("fb-" + id); if (b) b.innerHTML = t ? '<p class="note">' + esc(t) + '</p>' : ""; } }
+
+  // ---------- checking and marking ----------
+  function numOk(given, q) {
+    var g = parseFloat(String(given).replace(/,/g, "").replace(/[^\d.\-eE]/g, ""));
+    return (q.accept || []).some(function (a) {
+      if (typeof a === "number") return isFinite(g) && Math.abs(g - a) <= (q.tol != null ? q.tol : Math.abs(a) * 0.01 + 1e-9);
+      return String(given).replace(/\s+/g, "").toLowerCase() === String(a).replace(/\s+/g, "").toLowerCase();
+    });
+  }
+  function check(q, b) {
+    var id = q.id, a = S.a[id];
+    if (q.type === "mcq") {
+      if (a == null) return setNote(id, "Choose an answer first.");
+      S.r[id] = { marks: a === q.answer ? 1 : 0, final: true }; save(); showFb(q); progress(); return;
+    }
+    if (q.type === "tfn") {
+      var done = q.statements.filter(function (_, i) { return a && a[i] != null; }).length;
+      if (done < q.statements.length) return setNote(id, "Answer every statement (Not sure is fine).");
+      var m = q.statements.filter(function (s, i) { return (s[1] ? 0 : 1) === a[i]; }).length;
+      S.r[id] = { marks: m, final: true }; save(); showFb(q); progress(); return;
+    }
+    if (q.type === "sort") {
+      if (q.items.some(function (_, i) { return !a || a[i] == null; })) return setNote(id, "Put every item in a group first.");
+      S.r[id] = { marks: q.items.filter(function (s, i) { return s[1] === a[i]; }).length, final: true }; save(); showFb(q); progress(); return;
+    }
+    if (q.type === "cloze") {
+      var ans = clozeAns(q);
+      if (ans.some(function (_, i) { return !a || !a[i]; })) return setNote(id, "Fill every gap first.");
+      S.r[id] = { marks: ans.filter(function (w, i) { return a[i] === w; }).length, final: true }; save(); showFb(q); progress(); return;
+    }
+    if (q.type === "order") {
+      var o = (a && a.order) || [], pm = 0; for (var k = 0; k + 1 < o.length; k++) if (o[k + 1] === o[k] + 1) pm++;
+      S.r[id] = { marks: pm, final: true }; save(); showFb(q); progress(); return;
+    }
+    if (q.type === "multi") {
+      if (!a || !a.length) return setNote(id, "Tick at least one answer.");
+      var good = a.filter(function (i) { return q.correct.indexOf(i) >= 0; }).length, bad = a.length - good;
+      S.r[id] = { marks: Math.max(0, good - bad), final: true }; save(); showFb(q); progress(); return;
+    }
+    if (q.type === "quick") {
+      if (!String(a || "").trim()) return setNote(id, "Type an answer first.");
+      S.r[id] = { marks: numOk(a, q) ? q.marks : 0, final: true }; save(); showFb(q); progress(); return;
+    }
+    aiMark(q, b);
+  }
+  function clozeAns(q) { var g = []; q.text.replace(/\{\{(.*?)\}\}/g, function (_, w) { g.push(w); return ""; }); return g; }
+  function answerText(q) {
+    var a = S.a[q.id];
+    if (q.type === "odd") return "Odd one out chosen: " + (a && a.pick != null ? strip(q.items[a.pick]) : "none") + "\nReason: " + ((a && a.why) || "");
+    if (q.type === "choose") return "Option chosen: " + (a && a.pick != null ? strip(q.options[a.pick][0]) : "none") + "\nJustification: " + ((a && a.why) || "");
+    if (q.type === "debate") return (q.sideA || "For") + ": " + ((a && a.a) || "") + "\n" + (q.sideB || "Against") + ": " + ((a && a.b) || "") + "\nJudgement: " + ((a && a.j) || "");
+    if (q.type === "essay") return essayText(q);
+    if (q.type === "rank") { var o = (a && a.order) || []; return "Order chosen: " + o.map(function (i, k) { return (k + 1) + ") " + strip(q.items[i]); }).join("; ") + "\nReasons: " + ((a && a.why) || ""); }
+    if (q.type === "examiner") return "Mark given: " + ((a && a.mark) || "none") + "/" + q.origMarks + "\nReason: " + ((a && a.why) || "");
+    return String(a || "");
+  }
+  function strip(h) { return String(h).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+  function aiMark(q, b) {
+    var id = q.id, r = S.r[id] || { tries: 0 }, text = answerText(q);
+    var words = (q.type === "examiner" || q.type === "rank" || q.type === "odd" || q.type === "choose" ? ((S.a[id] || {}).why || "") : text).trim().split(/\s+/).filter(Boolean).length;
+    if (q.type === "examiner" && !(S.a[id] || {}).mark) return setNote(id, "Choose your mark for the answer first.");
+    if ((q.type === "odd" || q.type === "choose" || q.type === "essay") && (S.a[id] || {}).pick == null) return setNote(id, q.type === "essay" ? "Choose an essay title first." : "Choose an option first.");
+    if (q.type === "essay" && words < 120) return setNote(id, "Write your full essay first. Most 25-mark answers are 700 to 1,000 words.");
+    if (words < 4) return setNote(id, "Write a full answer first.");
+    if (r.tries >= 1) return;
+    var qText = strip(q.q) + (q.stem ? "\n" + strip(q.stem) : "") + (q.type === "spot" ? "\nThe paragraph with mistakes: " + strip(q.text) : "") +
+      (q.type === "examiner" ? "\nBE THE EXAMINER task, not an exam answer: the student was shown a candidate's answer and asked to give it a mark and explain that mark. Mark only how well their explanation judges the candidate's answer against the mark scheme and the real examiner; do not mark it as an answer to the exam question, and in 'improve' never ask them to add topic content. Original question [" + q.origMarks + "]: " + strip(q.original) + "\nCandidate answer: " + q.candidate + "\nMark scheme shown: " + strip(q.shown) + "\nThe real examiner gave " + q.exMark + "/" + q.origMarks + ": " + q.comment : "") +
+      (q.criteria ? "\nSuccess criteria: " + q.criteria.map(strip).join("; ") : "") +
+      (q.type === "odd" ? "\nItems: " + q.items.map(strip).join("; ") + ". Mark only the reason given (the choice itself is checked separately)." : "") +
+      (q.type === "code" ? "\nThis is a Python programming task. Automatic checks: " + ((window.CodeBox && window.CodeBox.status(id)) || "not run by the student") + (q.tests ? " Tests (input -> expected output): " + q.tests.map(function (t) { return t[0] + " -> " + t[1]; }).join("; ") : "") : "") +
+      (q.type === "choose" ? "\nOptions: " + q.options.map(function (o) { return strip(o[0]) + " (" + strip(o[1] || "") + ")"; }).join("; ") : "");
+    var scheme = q.scheme;
+    if (q.type === "essay") { var op = q.options[S.a[id].pick]; qText = "Essay title: " + strip(op.title); scheme = op.scheme; }
+    var max = q.type === "examiner" || q.type === "odd" ? q.marks - 1 : q.marks;
+    b.disabled = true; var old = b.textContent; b.textContent = "Marking…"; var stop = waiting(id, q.type === "essay");
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: D.title, context: D.context, items: [{ id: id, q: qText, max: max, answer: text, scheme: scheme }] }) })
+      .then(function (res) { return res.json().then(function (j) { if (!res.ok || !j.results) throw new Error(j.error || "Marking failed"); return j.results[0]; }); })
+      .then(function (x) {
+        var auto = 0; stop();
+        if (q.type === "examiner") auto = Number((S.a[id] || {}).mark) === q.exMark ? 1 : 0;
+        if (q.type === "odd") auto = (S.a[id] || {}).pick === q.answer ? 1 : 0;
+        var m = Math.min(q.marks, x.marks + auto);
+        r.tries = (r.tries || 0) + 1; if (r.tries === 1) r.first = m; r.marks = m; r.feedback = x.feedback; r.improve = x.improve || [];
+        r.final = true; S.r[id] = r; save(); showFb(q); progress();
+        b.textContent = "Marked"; b.disabled = true;
+      })
+      .catch(function (err) { stop(); setNote(id, err && err.message && !/fetch/i.test(err.message) ? err.message : "The marker couldn't be reached. Check your connection and try again."); b.textContent = old; b.disabled = false; });
+  }
+
+  // While the AI examiner works (10 to 30 seconds, longer for an essay), show that something is happening
+  function waiting(id, long) {
+    var el = $("nt-" + id), s = 0, msgs = ["Sending your answer to the AI examiner", "Reading your answer", "Checking it against the mark scheme", "Writing your feedback", "Nearly there"];
+    if (!el) return function () {};
+    el.innerHTML = '<span class="mk-wait" role="status"><i></i><span></span></span>'; var sp = el.querySelector(".mk-wait span");
+    function tick() { sp.textContent = msgs[Math.min(msgs.length - 1, Math.floor(s / (long ? 12 : 6)))] + "… " + s + "s. " + (long ? "An essay can take up to a minute." : "This usually takes 10 to 30 seconds."); s++; }
+    tick(); var t = setInterval(tick, 1000);
+    return function () { clearInterval(t); el.textContent = ""; };
+  }
+  function wordCount(q) {
+    var el = $("wc-" + q.id); if (!el) return;
+    var t = q.type === "essay" ? essayText(q) : String(S.a[q.id] || ""), n = t.trim() ? t.trim().split(/\s+/).length : 0;
+    el.textContent = n + " words" + (q.words ? " (aim for " + q.words + ")" : q.type === "essay" ? " (aim for 700 to 1,000)" : "");
+  }
+  // Timer: start, pause and resume (time left is kept while paused)
+  var timers = {};
+  function startTimer(q, b) {
+    var T = timers[q.id] = timers[q.id] || { left: q.timer, run: null }, el = $("tl-" + q.id);
+    function show() { el.textContent = T.left ? Math.floor(T.left / 60) + ":" + String(T.left % 60).padStart(2, "0") + " left" + (T.run ? "" : " (paused)") : "Time's up. Finish your sentence, then mark it."; el.classList.toggle("low", T.left <= 30); }
+    if (T.run) { clearInterval(T.run); T.run = null; b.textContent = "▶ Resume"; show(); return; }   // pause
+    if (!T.left) return;
+    var end = Date.now() + T.left * 1000;
+    T.run = setInterval(function () {
+      T.left = Math.max(0, Math.round((end - Date.now()) / 1000)); show();
+      if (!T.left) { clearInterval(T.run); T.run = null; b.textContent = "⏱ Timer finished"; b.disabled = true; }
+    }, 250);
+    b.textContent = "⏸ Pause"; show();
+  }
+
+  // ---------- feedback ----------
+  function showFb(q) {
+    var id = q.id, r = S.r[id], el = $("fb-" + id); if (!r || !el) return;
+    var cls = r.marks >= q.marks ? "" : r.marks > 0 ? "part" : "no", h = '<div class="fb ' + cls + '"><span class="score">' + r.marks + ' / ' + q.marks + '</span> ';
+    if (q.type === "mcq") {
+      h += r.marks ? "Correct. " : "Not quite. The answer is " + String.fromCharCode(65 + q.answer) + ". ";
+      h += q.why || "";
+      document.querySelectorAll("#box-" + id + " .opt").forEach(function (o) { var i = Number(o.dataset.i); o.classList.toggle("right", i === q.answer); o.classList.toggle("wrong", i === S.a[id] && i !== q.answer); o.querySelector("input").disabled = true; });
+    } else if (q.type === "tfn") {
+      h += "Check the explanations under each statement.";
+      document.querySelectorAll("#box-" + id + " .row").forEach(function (row) {
+        var i = Number(row.dataset.i), s = q.statements[i], ok = (s[1] ? 0 : 1) === S.a[id][i];
+        row.classList.add(ok ? "right" : "wrong");
+        if (!row.querySelector(".why")) row.insertAdjacentHTML("beforeend", '<span class="why"><b>' + (s[1] ? "True" : "False") + ".</b> " + s[2] + '</span>');
+        row.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+      });
+    } else if (q.type === "quick") {
+      h += (r.marks ? "Correct. " : "Not quite. ") + (q.why || "");
+    } else if (q.type === "sort") {
+      h += "Each wrong item shows the group it belongs in.";
+      document.querySelectorAll("#box-" + id + " .row").forEach(function (row) {
+        var i = Number(row.dataset.i), it = q.items[i], ok = it[1] === S.a[id][i];
+        row.classList.add(ok ? "right" : "wrong");
+        if (!row.querySelector(".why")) row.insertAdjacentHTML("beforeend", '<span class="why"><b>' + esc(q.bins[it[1]]) + ".</b> " + (it[2] || "") + '</span>');
+        row.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+      });
+    } else if (q.type === "cloze") {
+      var ca = clozeAns(q);
+      h += r.marks === q.marks ? "Every gap is right." : "The right words are shown in green under each wrong gap.";
+      document.querySelectorAll("#box-" + id + " select").forEach(function (x, i) {
+        x.disabled = true; x.classList.add(x.value === ca[i] ? "right" : "wrong");
+        if (x.value !== ca[i] && !(x.nextElementSibling && x.nextElementSibling.classList.contains("fix"))) x.insertAdjacentHTML("afterend", '<span class="fix">' + esc(ca[i]) + '</span>');
+      });
+      if (q.why) h += " " + q.why;
+    } else if (q.type === "order") {
+      h += r.marks === q.marks ? "All in the right order. " : "The right order is: " + q.items.map(function (x, k) { return (k + 1) + ") " + strip(x); }).join("; ") + ". ";
+      h += q.why || "";
+      document.querySelectorAll("#box-" + id + " .rank button").forEach(function (x) { x.disabled = true; });
+    } else if (q.type === "multi") {
+      h += (r.marks === q.marks ? "All correct. " : "The right answers are highlighted. ") + (q.why || "");
+      document.querySelectorAll("#box-" + id + " .opt").forEach(function (o) { var i = Number(o.dataset.i), c = q.correct.indexOf(i) >= 0, t = (S.a[id] || []).indexOf(i) >= 0;
+        o.classList.toggle("right", c); o.classList.toggle("wrong", t && !c); o.querySelector("input").disabled = true; });
+    } else if (q.type === "match") {
+      h += r.marks === q.marks ? "All matched first time." : "All matched, with " + (q.marks - r.marks) + " wrong " + (q.marks - r.marks === 1 ? "try" : "tries") + ".";
+    } else {
+      h += esc(r.feedback || "");
+      if (r.improve && r.improve.length) h += '<p style="margin:8px 0 2px"><b>To improve:</b></p><ul>' + r.improve.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+      if (q.type === "examiner") h += '<p style="margin:8px 0 0"><b>The examiner gave ' + q.exMark + '/' + q.origMarks + '.</b> ' + esc(q.comment) + '</p>';
+      if (q.type === "odd") h += '<p style="margin:8px 0 0"><b>The odd one out is ' + strip(q.items[q.answer]) + '.</b> ' + esc(q.why || "") + '</p>';
+      h += '<div class="tries">' + (r.marks >= q.marks ? "Full marks." : "Use the points above to improve your answer before you hand the worksheet in.") + "</div>";
+      if (q.type === "essay") h += '<div class="row-btns"><button type="button" class="btn ghost" data-another>🖋️ Write another essay</button><span class="note">' +
+        (r.final ? "Try a different title." : "Or keep this mark and try a different title.") + '</span></div>';
+    }
+    el.innerHTML = h + "</div>";
+    if (r.final) {
+      var b = document.querySelector('[data-go="' + id + '"]'); if (b) { b.disabled = true; b.textContent = q.type in AI ? "Marked" : "Checked"; }
+      if (!(q.type in AI)) document.querySelectorAll("#box-" + id + " input[type=text], #box-" + id + " textarea").forEach(function (x) { x.readOnly = true; });
+      document.querySelectorAll("#box-" + id + " select, #box-" + id + " .rank button, #box-" + id + " input[type=radio], #box-" + id + " input[type=checkbox]").forEach(function (x) { x.disabled = true; });
+    }
+  }
+  all.forEach(function (q) {
+    wordCount(q);
+    if (S.r[q.id]) showFb(q);
+    if (q.type === "match" && S.r[q.id]) S.r[q.id].done.forEach(function (i) {
+      document.querySelectorAll("#box-" + q.id + ' [data-l="' + i + '"], #box-' + q.id + ' [data-r="' + i + '"]').forEach(function (x) { x.classList.add("done"); }); });
+  });
+
+  // ---------- progress and summary ----------
+  function progress() {
+    var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
+    $("pg-t").textContent = done + " of " + all.length + " done"; $("pg").style.width = (100 * done / all.length) + "%";
+    summary();
+  }
+  function summary() {
+    var el = $("summary"), got = 0, first = 0, tot = 0, by = {};
+    all.forEach(function (q) { var r = S.r[q.id]; tot += q.marks; by[q.stage] = by[q.stage] || [0, 0]; by[q.stage][1] += q.marks;
+      if (r && r.final) { got += r.marks; first += r.first != null ? r.first : r.marks; by[q.stage][0] += r.marks; } });
+    var done = all.every(function (q) { return S.r[q.id] && S.r[q.id].final; });
+    if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. Each written and code answer gets one check.</p>'; return; }
+    el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
+      '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
+      '<p class="note">Your teacher sees your work when you hand it in.</p>';
+  }
+  // Code questions use the CodeBox editor (real Python, run in this browser)
+  var codeTas = document.querySelectorAll("textarea[data-code]");
+  if (codeTas.length) {
+    var sc = document.createElement("script"); sc.src = "/codebox.js";
+    sc.onload = function () {
+      codeTas.forEach(function (ta) {
+        var q = byId(ta.dataset.code);
+        window.CodeBox.build(ta, q.starter || "", { key: "abity-gcse-ws-" + D.slug, lang: "py" });
+        ta.addEventListener("input", function () { S.a[q.id] = ta.value; save(); });
+      });
+    };
+    document.head.appendChild(sc);
+  }
+  // Copy and paste are switched off (the accessibility panel's assistive tools mode allows them)
+  var nocpT;
+  function noCP(e, msg) {
+    if (document.documentElement.classList.contains("a11y-assist")) return;
+    e.preventDefault();
+    var t = $("nocp"); if (!t) { t = document.createElement("div"); t.id = "nocp"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("on"); clearTimeout(nocpT); nocpT = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  var inField = function (e) { return e.target.closest && e.target.closest("textarea, input"); };
+  ["copy", "cut"].forEach(function (ev) { document.addEventListener(ev, function (e) { noCP(e, "Copying is switched off for this work."); }, true); });
+  document.addEventListener("paste", function (e) { noCP(e, "Pasting is switched off: type your answer."); }, true);
+  document.addEventListener("drop", function (e) { if (inField(e)) noCP(e, "Pasting is switched off: type your answer."); }, true);
+  document.addEventListener("dragstart", function (e) { if (!inField(e)) noCP(e, "Copying is switched off for this work."); }, true);
+  document.addEventListener("beforeinput", function (e) { if (/^insertFrom(Paste|Drop|PasteAsQuotation)$/.test(e.inputType)) noCP(e, "Pasting is switched off: type your answer."); }, true);
+  document.addEventListener("contextmenu", function (e) { if (!inField(e)) noCP(e, "Copying is switched off for this work."); }, true);
+  progress();
+  $("reset").onclick = function (e) {
+    if (e.target.dataset.arm !== "1") { e.target.dataset.arm = "1"; e.target.textContent = "Click again to clear every answer"; setTimeout(function () { e.target.dataset.arm = ""; e.target.textContent = "Start again"; }, 3000); return; }
+    try { localStorage.removeItem(KEY); } catch (err) {} location.reload();
+  };
+})();

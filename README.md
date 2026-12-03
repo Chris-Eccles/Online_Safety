@@ -17,6 +17,15 @@ Each workbook lesson opens only when it is switched on for that group in admin (
 | `site.css`, `ks3/fonts.css`, `fonts/`, `brand/` | Look, self-hosted fonts and MGS logos |
 | `privacy.html` | Privacy notice |
 
+## GCSE worksheets (trial, Dec 2026)
+
+One worksheet per lesson at `/gcse/ws/<lesson id>` (lesson ids from `sow/`), built from `_tools/gcse_ws/<lesson id>.py`
+with `python3 _tools/build_gcse_ws.py [lesson id ...]`. The build checks every question (types, mark schemes, binary
+conversions worked out) and stops if anything is wrong. Engine: `gcse/ws.js` and `gcse/ws.css`, ported from the Env Sci
+worksheets: Check / Challenge / Apply / Create, coloured stripes by question kind, quick questions checked in the page,
+one AI check per written or code answer (`ai-mark`, route `/gcse/mark`), Python code questions in the CodeBox editor,
+copy and paste off, answers saved in the browser only. Still to wire up: the open/closed lock from admin and hand-in.
+
 ## Back end
 
 Supabase project "Abity CPD" (London), schema `abity` (not exposed). The browser calls five functions with the publishable key:
