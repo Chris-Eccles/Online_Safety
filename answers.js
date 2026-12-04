@@ -5,7 +5,7 @@
   "use strict";
   if (!window.Abity) return;
   var me = (function () { try { return JSON.parse(localStorage.getItem("abity-me") || "null"); } catch (e) { return null; } })();
-  if (!me || !me.token || !(me.year >= 10)) return;
+  if (!me || !me.token || me.course === "ks3" || (!me.course && !(me.year >= 10))) return;
   var SEEN = "abity-badges-seen-" + me.token.slice(0, 12), names = null, poll = null, mine = null, busy = false, timer = null;
 
   var css = document.createElement("style");

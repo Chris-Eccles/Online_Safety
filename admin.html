@@ -8,180 +8,128 @@
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/site.css">
 <style>
+main{max-width:1100px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tabs button,.tabs a{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:15px;text-decoration:none}
+.tabs button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:15px}
 .tabs button[aria-selected=true]{background:#fff;color:var(--navy);border-color:#fff}
 .tabs select{font:inherit;font-size:15px;font-weight:700;border-radius:8px;padding:6px 10px;border:1px solid rgba(255,255,255,.6);background:var(--navy);color:#fff}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-.chips button{background:#fff;border:1px solid var(--field);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:44px;font-size:16px;color:var(--navy)}
-.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.chips .all{border-style:dashed}
-.chips small{font-weight:600;opacity:.8}
-.head2{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:0 0 14px}
-.head2 .page-title{margin:0}
-.kick{color:var(--muted);font-weight:700;margin:0 0 4px}
-.weekbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
-.weekbar .now{background:var(--navy-soft);color:var(--navy);border-radius:8px;padding:8px 14px;font-weight:800}
-.small-btn{background:#fff;border:1px solid var(--field);border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
-.small-btn:hover{border-color:var(--navy);color:var(--navy)}
-.small-btn.danger{color:var(--bad)}
-.small-btn.main{background:var(--navy);border-color:var(--navy);color:#fff}
-.small-btn.main:hover{background:var(--navy-dark);color:#fff}
-.small-btn:disabled{opacity:.5;cursor:not-allowed}
-.wk{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
-.wk-main{flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:14px}
-.wk-side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:14px}
-.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.step.now{border:2px solid var(--navy)}
-.step-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
-.step-h>div{display:flex;align-items:center;gap:12px}
-.step-h h2{font-size:1.2rem}
-.step-h p{margin:0;color:var(--muted);font-size:15px}
-.num{width:34px;height:34px;border-radius:50%;background:var(--navy-soft);color:var(--navy);display:grid;place-items:center;font-weight:800;flex:none}
-.step.now .num{background:var(--navy);color:#fff}
-.num.done{background:var(--ok);color:#fff}
-.pill{font-size:13px;font-weight:800;border-radius:999px;padding:3px 11px;white-space:nowrap}
-.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.todo{background:var(--amber-soft);color:#92400e}.pill.off{background:var(--lock-soft);color:var(--lock)}
-.row-i{border:1px solid var(--line);border-radius:10px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
-.row-i>div:first-child{min-width:0;flex:1 1 300px}
-.row-i b{display:block}
-.row-i .m{color:var(--muted);font-size:14px}
+
+/* Sliding panels: closed = no height, open = natural height */
+.slide{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1),opacity .3s ease,margin .38s ease;margin:0}
+.slide.open{grid-template-rows:1fr;opacity:1;margin:14px 0 0}
+.slide>.in{overflow:hidden;min-height:0}
+@media (prefers-reduced-motion:reduce){.slide,.slide.open{transition:none}}
+
+.ks{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:0 0 20px}
+.ks>h2{font-size:1.5rem;color:var(--navy);margin:0 0 4px}
+.ks>p{color:var(--muted);margin:0 0 14px;font-size:15px}
+.yrs{display:flex;gap:10px;flex-wrap:wrap}
+.yr-btn{font-family:var(--head);font-weight:600;font-size:1.25rem;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:14px;padding:12px 22px;min-width:130px;cursor:pointer;text-align:left;transition:all .2s}
+.yr-btn small{display:block;font-family:var(--body);font-size:13px;font-weight:700;color:var(--muted)}
+.yr-btn:hover{border-color:var(--navy)}
+.yr-btn[aria-expanded=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.yr-btn[aria-expanded=true] small{color:rgba(255,255,255,.8)}
+
+.grps{display:flex;gap:8px;flex-wrap:wrap;padding:4px 2px}
+.g-btn{width:64px;height:64px;border-radius:50%;border:2px solid var(--field);background:#fff;color:var(--navy);font-family:var(--head);font-weight:600;font-size:1.5rem;cursor:pointer;position:relative;transition:transform .2s,background .2s,border-color .2s}
+.g-btn small{position:absolute;bottom:-2px;right:-4px;font-family:var(--body);font-size:11px;font-weight:800;background:var(--lock-soft);color:var(--lock);border-radius:999px;padding:1px 6px}
+.g-btn:hover{transform:translateY(-2px);border-color:var(--navy)}
+.g-btn[aria-expanded=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.slide.open .g-btn{animation:pop .35s both;animation-delay:calc(var(--i) * 35ms)}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.open .g-btn{animation:none}}
+
+.gp{border-top:3px solid var(--navy);background:var(--navy-soft);border-radius:0 0 14px 14px;padding:16px 18px}
+.gp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.gp-h h3{font-size:1.3rem;color:var(--navy)}
+.gp-h .meta{font-size:14px;color:var(--muted);font-weight:700}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.note{color:var(--muted);font-size:15px;margin:8px 0 0}
-.side{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.side h2{font-size:1.05rem;margin:0 0 8px}
-.side.warn{background:var(--amber-soft);border-color:#fde68a}
-.bar2{height:8px;background:var(--lock-soft);border-radius:999px;overflow:hidden;margin:4px 0 2px}.bar2 i{display:block;height:100%;background:var(--navy)}
-.toggles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.tog{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;min-height:104px;font:inherit}
-.tog b{font-size:16px}.tog small{color:var(--muted);font-size:14px;line-height:1.3}
-.tog .st{margin-top:auto;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--lock-soft);color:var(--lock)}
-.tog[aria-pressed=true]{border-color:var(--ok);background:var(--ok-soft)}
-.tog[aria-pressed=true] .st{background:var(--ok);color:#fff}
-.tog:disabled{opacity:.6;cursor:wait}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
-.item h2{font-size:1.25rem}.item .meta{color:var(--muted);font-size:15px;margin:2px 0 14px}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.small-btn{background:#fff;border:1px solid var(--field);border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;font-family:var(--body)}
+.small-btn:hover{border-color:var(--navy);color:var(--navy)}
+.small-btn.main{background:var(--navy);border-color:var(--navy);color:#fff}
+.small-btn.danger{color:var(--bad)}
+.small-btn:disabled{opacity:.5;cursor:not-allowed}
+
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.term{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.term .tno{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.term h4{font-family:var(--head);font-weight:600;font-size:1.15rem;margin:2px 0 8px;color:var(--ink)}
+.term.empty{background:transparent;border-style:dashed;color:var(--muted);font-size:14px}
+.term.empty h4{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{min-width:0}
+.row .t b{display:block;font-size:15px}
+.row .t span{display:block;font-size:13px;color:var(--muted)}
+.row .ctl{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.lbl{font-size:12px;font-weight:800;color:var(--muted);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.term .foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+.tbtns{display:flex;gap:6px;flex-wrap:wrap}
+.t-btn{border:1px solid var(--field);background:#fff;border-radius:10px;padding:8px 14px;font-weight:800;font-size:15px;cursor:pointer;color:var(--navy);text-align:left}
+.t-btn small{display:block;font-weight:600;font-size:12px;color:var(--muted);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-btn[aria-expanded=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.t-btn[aria-expanded=true] small{color:rgba(255,255,255,.8)}
+.llist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.llist .wk{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 2px}
+.llist .row .t b{font-size:16px}
+.none{color:var(--muted);font-size:15px;padding:10px 0;margin:0}
+.pill{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--lock-soft);color:var(--lock);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+
+.sw{position:relative;display:inline-block;width:50px;height:28px;border-radius:999px;border:0;background:#cbd5e1;cursor:pointer;transition:background .2s;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{transform:translateX(22px)}
+.sw:disabled{opacity:.4;cursor:not-allowed}
+
+.card h2{font-size:1.25rem;color:var(--navy);margin:0 0 12px}
+.set{margin:0 0 20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td select,td input[type=text]{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--field);border-radius:8px;background:#fff;width:100%}
 .scroll{overflow-x:auto}
-.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-items:end}
-.form>div{display:flex;flex-direction:column;gap:6px;min-width:0}
-.form label{font-weight:700;font-size:15px}
-.form input,.form select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--field);width:100%}
-.posbox{display:flex;gap:6px}
-.posbox select{flex:1;min-width:0}
-.lib-t{font-size:1.15rem;color:var(--navy);margin:22px 0 4px}
-.lib .row-i{background:#fff}
-.lib .row-i.this{border:2px solid var(--navy)}
-.wkl{width:72px;flex:none;color:var(--muted);font-weight:800;font-size:14px}
-.tiles{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
-.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px}
-.tile b{font-family:var(--head);font-size:1.5rem;color:var(--navy)}
-details.more{margin-top:26px}
-details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
-.links{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.links a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none}
-.links a small{display:block;color:var(--muted);font-weight:400}
-.rq{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
-.rq h3{font-family:var(--body);font-size:17px;margin:0 0 4px}
-.rq .score{font-size:14px;color:var(--muted);margin:0 0 10px}.rq .score b{color:var(--ink)}
-.opt{display:grid;grid-template-columns:minmax(0,1fr) 140px 44px;gap:10px;align-items:center;padding:6px 0;font-size:15px}
-.opt .meter{height:14px;background:var(--lock-soft);border-radius:7px;overflow:hidden}
+code.lnk{font-size:14px;background:var(--lock-soft);border-radius:6px;padding:3px 7px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.form select{width:100%;font-size:16px;padding:10px;border:1px solid var(--field);border-radius:10px;background:#fff}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.links a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none}
+.links a small{display:block;color:var(--muted);font-weight:600}
+
+/* Results, homework preview */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:20;display:flex;justify-content:flex-end}
+.overlay .panel{background:#fff;width:min(720px,100%);height:100%;overflow:auto;padding:24px;animation:slidein .3s ease}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{background:#fff;border:1px solid var(--field);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;color:var(--navy)}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rq{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.rq h3{font-family:var(--body);font-size:16px;margin:0 0 4px}
+.rq .score{font-size:14px;color:var(--muted);margin:0 0 8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 120px 36px;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.opt .meter{height:12px;background:var(--lock-soft);border-radius:6px;overflow:hidden}
 .opt .meter i{display:block;height:100%;background:var(--field)}
 .opt.right{font-weight:700;color:var(--ok)}.opt.right .meter i{background:var(--ok)}
 .opt.common .meter i{background:#C27C0E}
-.opt .n{text-align:right;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;background:#FBF3E2;color:#7A4E00;vertical-align:1px}
-.kind-h{font-family:var(--body);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
-.r-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
-@media (max-width:600px){.opt{grid-template-columns:minmax(0,1fr) 80px 36px}}
+.opt .n{text-align:right}
+.kind-h{font-family:var(--body);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .pv-q{border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
 .pv-q pre{white-space:pre-wrap;font:inherit;margin:4px 0 0;color:var(--ok)}
 .badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;background:var(--lock-soft);color:var(--lock);margin-left:6px}
-.warnbox{background:var(--amber-soft);border-radius:10px;padding:10px 14px;color:#78350f;margin:6px 0}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;z-index:9}
-.pv-fu{margin:8px 0 0 18px;padding:6px 10px;border-left:3px solid var(--navy);background:var(--navy-soft);border-radius:6px;font-size:14px}
-.pq-bars{display:grid;gap:8px}
-.pq-bar{display:grid;grid-template-columns:60px 1fr 44px auto;gap:10px;align-items:center}
-.pq-l{font-family:var(--head);font-weight:600;font-size:1.4rem;color:var(--navy)}
-.pq-track{height:30px;background:var(--lock-soft);border-radius:8px;overflow:hidden}
-.pq-track i{display:block;height:100%;background:var(--navy);border-radius:8px}
-.pq-bar.right .pq-track i{background:var(--ok)}
-.pq-n{font-weight:800;font-size:1.2rem;text-align:right}
-.teach-board{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--navy);color:#dbe6f3;border-radius:var(--r);padding:18px 22px;margin:14px 0 26px;text-decoration:none}
-.teach-board b{display:block;font-family:var(--head);font-size:1.35rem;color:#fff}
-.teach-board small{display:block;max-width:640px;font-size:.98rem;margin-top:2px}
-.teach-board .go{background:#fff;color:var(--navy);border-radius:10px;padding:10px 16px;font-weight:800}
-.teach-board:hover .go{background:var(--navy-soft)}
-.setup-nav{margin-bottom:18px}
-.pg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px}
-.pg-head .lede{margin:6px 0 0}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:5px 12px;white-space:nowrap}
-.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:blink 2s infinite}
-.live.off{color:var(--muted);background:var(--lock-soft)}.live.off::before{background:var(--lock);animation:none}
-@keyframes blink{50%{opacity:.25}}
-.yr{display:flex;gap:6px;background:var(--lock-soft);border-radius:14px;padding:6px;width:max-content;max-width:100%;overflow-x:auto;margin:18px 0 22px}
-.yr button{border:0;background:transparent;border-radius:10px;padding:10px 18px;font:700 16px var(--body);color:var(--muted);cursor:pointer;white-space:nowrap}
-.yr button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.15)}
-.course-h{font-size:.85rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
-.tm{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 12px;overflow:hidden}
-.tm>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer}
-.tm>summary::-webkit-details-marker{display:none}
-.tm>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-left:auto;transition:transform .2s}
-.tm[open]>summary::after{transform:rotate(-135deg)}
-.tm .tno{background:var(--navy);color:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
-.tm .tname{font-family:var(--head);font-weight:600;font-size:1.15rem}
-.tm .tsum{color:var(--muted);font-size:14px;font-weight:700;margin-left:8px}
-.tm .tbody{padding:0 20px 18px;overflow-x:auto}
-.grid-ws{border-collapse:separate;border-spacing:0;width:100%;min-width:520px}
-.grid-ws th{font-size:13px;color:var(--muted);font-weight:800;text-align:center;padding:6px 8px;white-space:nowrap}
-.grid-ws th:first-child{text-align:left}
-.grid-ws td{border-top:1px solid var(--line);padding:10px 8px;text-align:center;vertical-align:middle}
-.grid-ws td:first-child{text-align:left;width:60%}
-.grid-ws .ln{font-weight:700}.grid-ws .lm{display:block;color:var(--muted);font-size:13px}
-.grid-ws .lm a{font-weight:700}
-.sw{position:relative;display:inline-block;width:52px;height:30px;border-radius:999px;border:0;background:#cbd5e1;cursor:pointer;transition:background .2s;vertical-align:middle}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{transform:translateX(22px)}
-.sw:disabled{opacity:.5;cursor:wait}
-.sw-at{display:block;font-size:11px;color:var(--muted);margin-top:3px;min-height:14px}
-.allbtn{border:0;background:none;color:var(--navy);font:700 13px var(--body);cursor:pointer;text-decoration:underline;padding:4px}
-.unbuilt{color:var(--muted);font-size:14px;margin:12px 0 0}
-.unbuilt summary{cursor:pointer;font-weight:700}
-.unbuilt ul{margin:6px 0 0;padding-left:20px;columns:2;column-gap:28px}
-.wkrow{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:90px 1fr;gap:12px}
-.wkrow:first-child{border-top:0}
-.wkno{font-weight:800;color:var(--navy)}
-.lk{display:flex;align-items:center;gap:10px;padding:5px 0;flex-wrap:wrap}
-.lk .k{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--navy-soft);color:var(--navy)}
-.lk .k.hw{background:#fef3c7;color:#92400e}
-.lk .t{font-weight:600}
-.lk.off .t{color:var(--muted);font-weight:500}
-.lk .nb{font-size:12px;color:var(--muted);font-style:italic}
-.cp{border:1px solid var(--field);background:#fff;border-radius:8px;padding:4px 10px;font:700 13px var(--body);color:var(--navy);cursor:pointer}
-.cp:hover{border-color:var(--navy)}
-.send{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-.send>span{font-size:13px;color:var(--muted);font-weight:700;margin-right:2px}
-.cls{border:1px solid var(--field);background:#fff;border-radius:999px;padding:5px 12px;font:700 14px var(--body);cursor:pointer;color:var(--ink)}
-.cls.sent{background:var(--ok-soft);border-color:#86efac;color:var(--ok)}
-.cls:hover{border-color:var(--navy)}
-.setup-nav button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.warnbox{background:#fffbeb;border-radius:10px;padding:10px 14px;color:#78350f;margin:6px 0}
+.bar2{height:8px;background:var(--lock-soft);border-radius:999px;overflow:hidden;margin:6px 0}.bar2 i{display:block;height:100%;background:var(--navy)}
+textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12px;border:1px solid var(--field);border-radius:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;z-index:30}
 </style>
 </head>
 <body>
 <header class="bar"><div class="bar-in">
-  <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School" data-home="/admin">
-  <nav class="tabs hidden" id="tabs" aria-label="Admin sections">
-    <div role="tablist" class="tabs" aria-label="Admin sections">
-      <button role="tab" data-tab="ws" aria-selected="true">Worksheets</button>
-      <button role="tab" data-tab="links" aria-selected="false">Prep and homework</button>
-      <button role="tab" data-tab="questions" aria-selected="false">Teach</button>
-      <button role="tab" data-tab="library" aria-selected="false">Setup</button>
-    </div>
-    <label class="sr" for="who">Show groups for</label>
-    <select id="who" title="Show groups for"></select>
-    <a href="/" target="_blank" rel="noopener" title="Opens the student site in a new tab">Student site ↗</a>
+  <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
+  <nav class="tabs hidden" id="tabs" aria-label="Admin">
+    <button type="button" data-tab="lessons">Lessons</button>
+    <button type="button" data-tab="homework">Homework</button>
+    <button type="button" data-tab="settings">Settings</button>
+    <select id="who" aria-label="Whose groups"></select>
     <button type="button" id="logout">Log out</button>
   </nav>
 </div></header>
@@ -198,143 +146,48 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
     </form>
   </section>
 
-  <!-- This week: one group, its fortnight in the order it happens -->
-  <section id="p-week" class="hidden">
-    <div class="head2">
-      <div><p class="kick" id="w-kick"></p><h1 class="page-title" id="w-title">This week</h1></div>
-    </div>
-    <div class="chips" id="w-groups" role="group" aria-label="Group"></div>
-    <div id="w-body"></div>
-  </section>
-
-  <!-- Worksheets: which classes have which worksheets open, by year and term -->
-  <section id="p-ws" class="hidden">
-    <div class="pg-head"><div><h1 class="page-title">Worksheets</h1><p class="lede">Flick a switch to open a worksheet for a class. It opens for them straight away. This page keeps itself up to date.</p></div><span class="live" id="ws-live">Live</span></div>
-    <div class="yr" id="ws-years" role="group" aria-label="Year"></div>
-    <div id="ws-body"></div>
-  </section>
-
-  <!-- Prep and homework links, by year and term -->
-  <section id="p-links" class="hidden">
-    <div class="pg-head"><div><h1 class="page-title">Prep and homework</h1><p class="lede">Links to share in Teams. Copy one link, or a whole week's message for a class; the class gets a tick once it's sent.</p></div><span class="live" id="ln-live">Live</span></div>
-    <div class="yr" id="ln-years" role="group" aria-label="Year"></div>
-    <div id="ln-body"></div>
-  </section>
-
-  <!-- Homework library: ready-made homeworks in scheme-of-work order -->
-  <section id="p-library" class="hidden">
-    <div class="chips setup-nav" role="group" aria-label="Setup"><button type="button" data-sub="library">Homework library</button><button type="button" data-sub="settings">Classes, teachers and settings</button><button type="button" data-sub="results">KS3 quiz results</button></div>
-    <div class="head2"><div><p class="kick">Ready-made homeworks, in scheme-of-work order</p><h1 class="page-title">Homework library</h1></div></div>
-    <div class="chips" id="l-course" role="group" aria-label="Course and year"></div>
-    <div class="tiles" id="l-tiles"></div>
-    <div class="lib" id="l-list"></div>
-    <div id="l-other"></div>
-    <div class="side" id="hw-ai" style="margin-top:22px"></div>
-    <p style="margin:14px 0 0"><a class="small-btn" href="/dashboard" download="abity-homework-dashboard.html">Download the offline dashboard</a>
-      <span class="hint" style="margin-left:8px">Open it on your computer and drop the JSON files from the results emails onto it.</span></p>
-    <details class="more" id="hw-more">
-      <summary>Add or replace a homework yourself</summary>
-      <div class="card stack" style="margin-top:12px" id="hw-form">
-        <h2 class="section-h" id="hw-form-h" style="margin:0">New homework</h2>
-        <div class="form">
-          <div><label for="hw-course">Course</label><select id="hw-course"><option value="gcse2">GCSE two-year</option><option value="gcse3">GCSE three-year</option><option value="alevel">A Level</option><option value="">One year only (no course)</option></select></div>
-          <div><label for="hw-year">Year</label><select id="hw-year"><option>9</option><option selected>10</option><option>11</option><option>12</option><option>13</option></select></div>
-          <div><label for="hw-sow">Scheme-of-work week</label><select id="hw-sow"></select></div>
-          <div><label for="hw-file">Homework file (.txt)</label><input id="hw-file" type="file" accept=".txt,text/plain"></div>
-        </div>
-        <label for="hw-text">Or paste the homework text</label>
-        <textarea id="hw-text" rows="10" style="width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12px;border:1px solid var(--field);border-radius:10px" placeholder="Title: …"></textarea>
-        <div class="acts"><button class="btn ghost" type="button" id="hw-preview">Check and preview</button><button class="btn" type="button" id="hw-publish" disabled>Publish</button><button class="small-btn hidden" type="button" id="hw-cancel">Cancel editing</button></div>
-        <p class="err" id="hw-err" role="alert"></p>
-        <div id="hw-out"></div>
-      </div>
-    </details>
-  </section>
-
-  <section id="p-results" class="hidden">
-    <div class="chips setup-nav" role="group" aria-label="Setup"><button type="button" data-sub="library">Homework library</button><button type="button" data-sub="settings">Classes, teachers and settings</button><button type="button" data-sub="results">KS3 quiz results</button></div>
-    <h1 class="page-title">KS3 quiz results</h1>
-    <p class="lede">GCSE and A Level worksheet and homework results arrive by email, with a file for the <a href="/dashboard" download="abity-homework-dashboard.html">offline dashboard</a>. KS3 workbook answers are below.</p>
-    <p class="lede">KS3 workbooks: how a group answered each quiz question (do now, hinge and exit ticket). Anonymous: one answer per device, no names. It updates every 10 seconds while this page is open. Homework results are emailed to each group's teacher.</p>
-    <div class="chips" id="r-years" role="group" aria-label="Year"></div>
-    <div class="chips" id="r-grps" role="group" aria-label="Group"></div>
-    <div class="chips" id="r-items" role="group" aria-label="Workbook"></div>
-    <div class="chips" id="r-lessons" role="group" aria-label="Lesson"></div>
-    <div id="r-body"></div>
-  </section>
-
-  <section id="p-questions" class="hidden">
-    <h1 class="page-title">Teach</h1>
-    <a class="teach-board" href="/board/teach" target="_blank" rel="noopener"><span><b>Teacher board</b>
-      <small>Run a lesson deck on three screens: your laptop, the class screen and students' devices. Shapes, true/false and drawing, with a live chart and heatmap.</small></span>
-      <span class="go">Start a board ↗</span></a>
-    <h2 class="section-h">Quick class question</h2>
-    <p class="lede">Years 9 to 13 GCSE and A Level groups. Put the question on the board, start it here, and students answer with the buttons at the top left of their page. Put this screen on the board to show the answers.</p>
-    <div class="card stack">
-      <div class="acts">
-        <label for="pq-group" style="margin:0;font-weight:700">Group</label>
-        <select id="pq-group" style="font-size:17px;padding:8px 10px;border-radius:8px;border:1px solid var(--field)"></select>
-        <button class="btn" type="button" id="pq-abcd">New A–D question</button>
-        <button class="btn ghost" type="button" id="pq-tf">New True/False question</button>
-      </div>
-      <p class="hint" id="pq-devices" style="margin:0"></p>
-      <div id="pq-out" aria-live="polite"></div>
-    </div>
-  </section>
+  <section id="p-lessons" class="hidden"></section>
+  <section id="p-homework" class="hidden"></section>
 
   <section id="p-settings" class="hidden">
-    <div class="chips setup-nav" role="group" aria-label="Setup"><button type="button" data-sub="library">Homework library</button><button type="button" data-sub="settings">Classes, teachers and settings</button><button type="button" data-sub="results">KS3 quiz results</button></div>
-    <h1 class="page-title">Groups and settings</h1>
-    <p class="lede">The course decides what a group sees; the year is only a label. Each group's homework results are emailed to its teacher.</p>
+    <h1 class="page-title">Settings</h1>
+    <p class="lede">Teachers, which teacher has which group, and each group's class link. Results go to the group's teacher.</p>
 
-    <h2 class="section-h">Groups</h2>
-    <div class="scroll" id="g-table"></div>
-    <div class="card stack" id="g-form" style="margin-top:14px">
-      <h2 style="font-size:1.2rem" id="g-form-h">Add a group</h2>
-      <div class="form">
-        <div><label for="g-year">Year</label><select id="g-year"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option></select></div>
-        <div><label for="g-name">Group name</label><input id="g-name" type="text" maxlength="12" placeholder="e.g. X" autocomplete="off"></div>
-        <div><label for="g-teacher">Teacher</label><select id="g-teacher"></select></div>
-        <div><label for="g-course">Course</label><select id="g-course"><option value="ks3">KS3</option><option value="gcse3">GCSE three-year</option><option value="gcse2">GCSE two-year</option><option value="alevel">A Level</option></select></div>
-        <div id="g-pos-w" style="grid-column:span 2"><label for="g-pos-y">Where they are now</label><div class="posbox"><select id="g-pos-y" aria-label="Scheme-of-work year"></select><select id="g-pos-t" aria-label="Term"></select><select id="g-pos-wk" aria-label="Week"></select></div></div>
-        <div><label for="g-pw">Group password</label><input id="g-pw" type="text" maxlength="40" autocomplete="off"></div>
-      </div>
-      <p class="hint" style="margin:0">Changing a group's password signs out every device in that group, so its students will need the new one.</p>
-      <div class="acts"><button class="btn" type="button" id="g-save">Add group</button><button class="small-btn hidden" type="button" id="g-cancel">Cancel</button></div>
-      <p class="err" id="g-err" role="alert"></p>
-    </div>
-
-    <h2 class="section-h">Teachers</h2>
-    <div class="scroll" id="t-table"></div>
-    <form class="card" id="f-teacher" novalidate style="margin-top:14px">
-      <div class="form">
+    <div class="card set"><h2>Teachers</h2><div class="scroll" id="t-table"></div>
+      <form id="f-teacher" novalidate style="margin-top:12px"><div class="form">
         <div><label for="t-name">Name</label><input id="t-name" type="text" maxlength="40" placeholder="e.g. Ms Patel" autocomplete="off"></div>
         <div><label for="t-email">School email</label><input id="t-email" type="text" placeholder="…@mgs.kent.sch.uk" autocomplete="off"></div>
-        <div><button class="btn" type="submit" id="t-save">Add teacher</button></div>
+        <div><button class="btn" type="submit">Add teacher</button></div>
+      </div><p class="err" id="t-err" role="alert"></p></form>
+    </div>
+
+    <div class="card set"><h2>Groups and class links</h2>
+      <p class="hint" style="margin:0 0 10px">Share a group's link in its Teams channel. Opening it signs the device in to that group. <b>New link</b> stops the old link working (devices already in stay in). <b>Sign out devices</b> sends everyone in that group back through the link.</p>
+      <div class="scroll" id="g-table"></div>
+    </div>
+
+    <div class="card set"><h2>Admin password</h2>
+      <form id="f-admin" novalidate><div class="form">
+        <div><label for="admin-new">New admin password (10 or more characters)</label><input id="admin-new" type="password" autocomplete="new-password"></div>
+        <div><button class="btn" type="submit">Change</button></div>
       </div>
-      <p class="err" id="t-err" role="alert"></p>
-    </form>
-
-    <h2 class="section-h">Passwords</h2>
-    <form class="card" id="f-site" novalidate>
-      <div class="form"><div><label for="site-new">New site password (all students)</label><input id="site-new" type="text" autocomplete="off" minlength="4"></div><div><button class="btn" type="submit">Change</button></div></div>
-      <p class="err" id="site-err" role="alert"></p>
-    </form>
-    <form class="card" id="f-admin" novalidate style="margin-top:12px">
-      <div class="form"><div><label for="admin-new">New admin password (10 or more characters)</label><input id="admin-new" type="password" autocomplete="new-password"></div><div><button class="btn" type="submit">Change</button></div></div>
       <p class="hint" style="margin:6px 0 0">The master password always works as well, and it can't be changed here.</p>
-      <p class="err" id="admin-err" role="alert"></p>
-    </form>
+      <p class="err" id="admin-err" role="alert"></p></form>
+    </div>
 
-    <h2 class="section-h">Showing someone the student view</h2>
-    <div class="card"><p style="margin:0 0 12px">The demo buttons open the student site as a hidden demo group (it never appears in students' group lists). The Year 7 demo has every Level Up and Pitch It! lesson open. Press <b>Sign out</b> on the student page to leave it.</p>
-      <div class="acts"><button class="small-btn" type="button" id="demo">Demo as a Year 7 student ↗</button><button class="small-btn" type="button" id="demo10">Demo as a Year 10 student ↗</button></div></div>
-    <h2 class="section-h">Other sites</h2>
-    <div class="links">
-      <a href="https://cpd.abity.co.uk/admin">Staff CPD admin<small>cpd.abity.co.uk</small></a>
-      <a href="https://cpd.abity.co.uk/">Staff CPD<small>Courses for staff</small></a>
-      <a href="https://tools.abity.co.uk/">Teach Tools<small>tools.abity.co.uk</small></a>
-      <a href="https://env.abity.co.uk/">Env Sci<small>env.abity.co.uk</small></a>
+    <div class="card set"><h2>See what students see</h2>
+      <p style="margin:0 0 12px">Opens the student site as a hidden demo group with everything open.</p>
+      <div class="acts"><button class="small-btn" type="button" data-demo="7">Demo as Year 7 ↗</button><button class="small-btn" type="button" data-demo="10">Demo as GCSE ↗</button></div>
+    </div>
+
+    <div class="card set"><h2>Results and other sites</h2>
+      <div class="links">
+        <a href="/dashboard" download="abity-homework-dashboard.html">Offline results dashboard<small>Drop the JSON files from results emails onto it</small></a>
+        <a href="/board/teach" target="_blank" rel="noopener">Class board<small>Teacher laptop, class screen, students</small></a>
+        <a href="https://cpd.abity.co.uk/admin">Staff CPD admin<small>cpd.abity.co.uk</small></a>
+        <a href="https://tools.abity.co.uk/">Teach Tools<small>tools.abity.co.uk</small></a>
+        <a href="https://env.abity.co.uk/">Env Sci<small>env.abity.co.uk</small></a>
+      </div>
     </div>
   </section>
 </main>
@@ -347,759 +200,511 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--navy)}
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var SITE = location.origin;
-  var COURSES = { ks3: "KS3", gcse3: "GCSE three-year", gcse2: "GCSE two-year", alevel: "A Level" };
-  var PW = null, D = null, HWL = null, SOW = {}, timer = null;
-  var WHO = "", WG = null, VIEW = null;          // teacher filter, group shown on This week, week being viewed
-  try { PW = sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; WG = localStorage.getItem("abity-admin-group"); } catch (e) {}
+  var KS3_YEARS = [7, 8, 9], KS4_YEARS = [9, 10, 11];
+  // KS3 homework that isn't a hand-in homework: a page students practise on. Set per group and term.
+  var KS3_HW = [{ id: "typing", title: "Touch typing trainer", sub: "Home row up to full sentences, with speed and accuracy", href: "/ks3/typing" }];
+  var COURSE = { ks3: "Key Stage 3", gcse3: "GCSE three-year", gcse2: "GCSE two-year", alevel: "A Level" };
+
+  var PW = null, D = null, HWL = null, SOW = {}, TAB = "lessons", WHO = "";
+  try { PW = sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; } catch (e) {}
+  // What's slid open, per tab: { lessons: {ks3: {year, group}, ks4: {year, group, term}}, homework: {...} }
+  var OPEN = { lessons: { ks3: {}, ks4: {} }, homework: { ks3: {}, ks4: {} } };
+  try { var o = JSON.parse(localStorage.getItem("abity-admin-open") || "null"); if (o && o.lessons && o.homework) OPEN = o; } catch (e) {}
+  function saveOpen() { try { localStorage.setItem("abity-admin-open", JSON.stringify(OPEN)); } catch (e) {} }
 
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2400); }
   function call(action, args) {
     return Abity.rpc("site_admin", { p_pw: PW, p_action: action, p_args: args || {} }).then(function (r) {
-      if (r.wait) { toast("Too many wrong admin passwords from this network. Try again in a few minutes."); throw new Error("wait"); }
-      if (r.auth === false) { logout("Please log in again."); throw new Error("auth"); }
+      if (r && r.auth === false) { logout("Your session has ended. Log in again."); throw new Error("auth"); }
+      if (r && r.wait) { toast("Too many wrong tries. Wait 15 minutes."); throw new Error("wait"); }
       return r;
     });
   }
-  function load() { return call("list").then(function (r) { D = r; draw(); }); }
-  function hwLoad() { return call("hw_list").then(function (r) { HWL = r; draw(); }); }
-  function logout(msg) { PW = null; try { sessionStorage.removeItem("abity-admin"); } catch (e) {} $("tabs").classList.add("hidden"); show("login"); $("login-err").textContent = msg || ""; }
-  var PAGES = ["login", "p-week", "p-ws", "p-links", "p-library", "p-results", "p-questions", "p-settings"], TAB = "ws";
-  function show(id) { PAGES.forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); }
+  function fail(e) { if (!e || (e.message !== "auth" && e.message !== "wait")) toast("Couldn't save. Check your connection."); }
   function copy(text, done) {
     var ok = function () { toast(done || "Copied"); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { prompt("Copy this:", text); });
     else prompt("Copy this:", text);
   }
+  function load() { return call("list").then(function (r) { D = r; draw(); }); }
+  function hwLoad() { return call("hw_list").then(function (r) { HWL = r; if (TAB === "homework") draw(); }); }
+  function sowLoad(c) {
+    if (SOW[c] !== undefined) return Promise.resolve(SOW[c]);
+    return fetch("/sow/" + c + ".json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { SOW[c] = j; return j; });
+  }
+  function logout(msg) { PW = null; try { sessionStorage.removeItem("abity-admin"); } catch (e) {} $("tabs").classList.add("hidden"); show("login"); $("login-err").textContent = msg || ""; }
+  function show(id) { ["login", "p-lessons", "p-homework", "p-settings"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); }
 
-  // ---- Scheme of work (static files in /sow) ----
-  function sowLoad(course) {
-    if (SOW[course] !== undefined) return Promise.resolve(SOW[course]);
-    return fetch("/sow/" + course + ".json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (j) { SOW[course] = j; return j; });
-  }
-  function sowYears(course) { var s = SOW[course]; return s ? Object.keys(s.years).map(Number) : []; }
-  function weeksOf(course, y) {          // ordered list of {term, week, key} for a scheme-of-work year
-    var s = SOW[course]; if (!s || !s.years[y]) return [];
-    var seen = {}, out = [];
-    s.years[y].lessons.forEach(function (l) { var k = "y" + y + "-t" + l.term + "-w" + l.week; if (!seen[k]) { seen[k] = 1; out.push({ year: +y, term: l.term, week: l.week, key: k }); } });
-    return out;
-  }
-  function lessonsOf(course, w) { var s = SOW[course]; return s && w ? s.years[w.year].lessons.filter(function (l) { return l.term === w.term && l.week === w.week; }) : []; }
-  function hwPlan(course, w) { var s = SOW[course]; return s && w ? (s.years[w.year].homework || []).find(function (h) { return h.term === w.term && h.week === w.week; }) : null; }
-  function termName(course, w) { var s = SOW[course]; return s && w ? s.years[w.year].terms[w.term] || "" : ""; }
-  function built(course, id, kind) { var s = SOW[course]; return !!(s && s.built && s.built[kind] && s.built[kind].indexOf(id) >= 0); }
-  function weekLabel(w) { return "Term " + w.term + ", Week " + w.week; }
-  function groupWeek(g) {               // the group's current scheme-of-work week
-    var ws = weeksOf(g.course, g.pos_year || g.year); if (!ws.length) ws = weeksOf(g.course, sowYears(g.course)[0]);
-    return ws.find(function (w) { return w.term === g.pos_term && w.week === g.pos_week && w.year === (g.pos_year || g.year); }) || ws[0] || null;
-  }
-  function shift(course, w, by) {        // next or previous week, across terms and years
-    var all = []; sowYears(course).forEach(function (y) { all = all.concat(weeksOf(course, y)); });
-    var i = all.findIndex(function (x) { return x.key === w.key; });
-    return all[i + by] || null;
-  }
-
-  // ---- Who's groups ----
+  // ---------- Data helpers ----------
   function teacher(id) { return (D.teachers || []).find(function (t) { return t.id === id; }); }
-  function groupsShown() { return D.groups.filter(function (g) { return !WHO || g.teacher_id === WHO; }); }
+  function initials(id) { var t = teacher(id); return t ? t.name.replace(/^(Mr|Mrs|Ms|Miss|Dr)\.?\s+/i, "").slice(0, 2) : "–"; }
+  function mine(g) { return !WHO || g.teacher_id === WHO; }
+  function groupsOf(year, ks) { return D.groups.filter(function (g) { return g.year === year && (ks === "ks3" ? g.course === "ks3" : g.course === "gcse3" || g.course === "gcse2"); }); }
+  function gById(id) { return D.groups.find(function (g) { return g.id === id; }); }
   function gName(g) { return g.year + g.name; }
-  function sentAt(gid, kind, ref) { var s = (D.sent || []).find(function (x) { return x.group_id === gid && x.kind === kind && x.ref === ref; }); return s ? s.at : null; }
-  function day(t) { return new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); }
+  function classLink(g) { return SITE + "/c/" + g.link; }
+  function sentAt(gid, kind, ref) { var s = D.sent.find(function (x) { return x.group_id === gid && x.kind === kind && x.ref === ref; }); return s ? s.at : null; }
+  function switchOn(gid, item, lesson) { return D.switches.some(function (s) { return s.group_id === gid && s.item === item && s.lesson === lesson; }); }
+  function sowYear(g) { var s = SOW[g.course]; return s && s.years[g.year] ? s.years[g.year] : null; }
+  function built(g, id, kind) { var s = SOW[g.course]; return !!(s && s.built && s.built[kind] && s.built[kind].indexOf(id) >= 0); }
+  function ago(at) { if (!at) return ""; var d = (Date.now() - Date.parse(at)) / 864e5; return d < 1 ? "today" : d < 2 ? "yesterday" : Math.floor(d) + " days ago"; }
+  function sw(on, data, label, disabled) {
+    return '<button type="button" class="sw" role="switch" aria-checked="' + !!on + '" aria-label="' + esc(label) + '" ' + data + (disabled ? " disabled" : "") + '></button>';
+  }
+  function slide(open, inner, key) { return '<div class="slide' + (open ? " open" : "") + '"' + (key ? ' data-slide="' + key + '"' : "") + '><div class="in">' + inner + '</div></div>'; }
 
+  // ---------- Lessons and Homework tabs: key stage → year → group → terms ----------
   function draw() {
     if (!D) return;
     $("who").innerHTML = '<option value="">Everyone\'s groups</option>' + D.teachers.map(function (t) { return '<option value="' + t.id + '"' + (t.id === WHO ? " selected" : "") + '>' + esc(t.name) + "'s groups</option>"; }).join("");
-    if (TAB === "week") drawWeek();
-    if (TAB === "ws") drawWS();
-    if (TAB === "links") drawLinks();
-    if (TAB === "library") drawLibrary();
-    if (TAB === "settings") drawSettings();
+    if (TAB === "settings") return drawSettings();
+    var hw = TAB === "homework";
+    var html = '<h1 class="page-title">' + (hw ? "Homework" : "Lessons") + '</h1><p class="lede">' +
+      (hw ? "Pick a year and a group to set homework and copy its link for Teams." : "Pick a year and a group, then switch lessons on for that class.") + '</p>';
+    html += ksBlock("ks3", "Key Stage 3", hw ? "Years 7 to 9. Touch typing and any other KS3 homework, term by term." : "Years 7 to 9. Each term's workbook, with its lessons switched on one at a time.", KS3_YEARS, function (y) { return "Groups Q to X"; });
+    html += ksBlock("ks4", "Key Stage 4 · GCSE", hw ? "Ready-made homeworks from the scheme of work. Students reach them only through the link." : "Preps students can see, and worksheets you open in the lesson.", KS4_YEARS, function (y) { return y === 9 ? "Three-year GCSE" : "GCSE"; });
+    if (hw) html += hwExtras();
+    $(hw ? "p-homework" : "p-lessons").innerHTML = html;
+    if (hw) hwBind();
   }
 
-  // ================= This week =================
-  function drawWeek() {
-    var gs = groupsShown();
-    if (!gs.some(function (g) { return g.id === WG; })) { WG = gs.length ? gs[0].id : null; VIEW = null; }
-    $("w-groups").innerHTML = gs.map(function (g) {
-      return '<button type="button" data-wg="' + g.id + '" aria-pressed="' + (g.id === WG) + '">' + esc(gName(g)) + ' <small>' + COURSES[g.course] + '</small></button>';
-    }).join("") || '<p class="lede">No groups for this teacher yet. Add them in Setup → Groups, teachers and settings.</p>';
-    var g = D.groups.find(function (x) { return x.id === WG; });
-    if (!g) { $("w-title").textContent = "This week"; $("w-kick").textContent = ""; $("w-body").innerHTML = ""; return; }
+  function ksBlock(ks, title, sub, years, ysub) {
+    var st = OPEN[TAB][ks];
+    var html = '<section class="ks"><h2>' + title + '</h2><p>' + sub + '</p><div class="yrs">' + years.map(function (y) {
+      return '<button type="button" class="yr-btn" data-year="' + ks + '|' + y + '" aria-expanded="' + (st.year === y) + '">Year ' + y + '<small>' + ysub(y) + '</small></button>';
+    }).join("") + '</div>';
+    years.forEach(function (y) {
+      var gs = groupsOf(y, ks);
+      var inner = gs.length ? '<div class="grps">' + gs.map(function (g, i) {
+        return '<button type="button" class="g-btn" style="--i:' + i + (mine(g) ? "" : ";opacity:.45") + '" data-group="' + ks + '|' + g.id + '" aria-expanded="' + (st.group === g.id) + '" title="' + esc((teacher(g.teacher_id) || {}).name || "No teacher") + '">' + esc(g.name) + '<small>' + esc(initials(g.teacher_id)) + '</small></button>';
+      }).join("") + '</div>' : '<p class="none">No Year ' + y + ' groups.</p>';
+      gs.forEach(function (g) { inner += slide(st.group === g.id, groupPanel(ks, g), "g-" + g.id); });
+      html += slide(st.year === y, inner, ks + "-" + y);
+    });
+    return html + '</section>';
+  }
+
+  function groupHead(g, extra) {
     var t = teacher(g.teacher_id);
-    if (g.course === "ks3") return drawKS3(g, t);
-    sowLoad(g.course).then(function (s) {
-      if (WG !== g.id) return;
-      if (!s) {
-        $("w-kick").textContent = COURSES[g.course] + " · " + (t ? t.name : "no teacher");
-        $("w-title").textContent = gName(g);
-        $("w-body").innerHTML = '<div class="step"><p style="margin:0">There is no scheme of work loaded for the <b>' + COURSES[g.course] + '</b> course yet, so this group has no week-by-week plan. ' +
-          'Its homeworks are in the Homework library. To use the two-year plan, change the group\'s course in Groups and settings.</p></div>';
-        return;
-      }
-      drawGcse(g, t);
-    });
+    return '<div class="gp-h"><div><h3>' + esc(gName(g)) + '</h3><span class="meta">' + COURSE[g.course] + ' · ' + esc(t ? t.name : "No teacher") + '</span></div>' +
+      '<div class="acts"><button type="button" class="small-btn main" data-copy="' + esc(classLink(g)) + '" data-msg="Class link for ' + esc(gName(g)) + ' copied">Copy class link</button>' + (extra || "") + '</div></div>';
   }
 
-  function drawKS3(g, t) {
-    $("w-kick").textContent = "KS3 · " + (t ? t.name : "no teacher") + " · tap a lesson to open or close it for this group";
-    $("w-title").textContent = gName(g) + ": workbooks";
-    var items = D.items.filter(function (i) { return i.year === g.year; });
-    var isOn = function (item, lesson) { return D.switches.some(function (s) { return s.group_id === g.id && s.item === item && s.lesson === lesson; }); };
-    var same = D.groups.filter(function (x) { return x.year === g.year && x.course === "ks3"; }).length;
-    $("w-body").innerHTML = (same > 1 ? '<label class="note" style="display:flex;gap:8px;align-items:center;margin:0 0 14px"><input type="checkbox" id="ks3-all"> Change every Year ' + g.year + ' KS3 group at once (' + same + ' groups)</label>' : '') +
-      (!items.length ? '<p class="lede">Nothing set up for Year ' + g.year + ' yet.</p>' : items.map(function (it) {
-      return '<div class="item"><h2>' + esc(it.title) + '</h2><p class="meta">Term ' + it.term + '</p><div class="toggles">' +
-        it.lessons.map(function (l) {
-          var on = isOn(it.item, l.lesson), label = l.lesson === "WS" ? "Workshop" : "Lesson " + l.lesson.slice(1);
-          return '<button type="button" class="tog" aria-pressed="' + on + '" data-item="' + it.item + '" data-lesson="' + l.lesson + '">' +
-            '<b>' + label + '</b><small>' + esc(l.lesson === "WS" ? "Extra quests" : l.title) + '</small><span class="st">' + (on ? "Open" : "Closed") + '</span></button>';
-        }).join("") + '</div></div>';
-    }).join(""));
+  function groupPanel(ks, g) {
+    if (ks === "ks3") return TAB === "homework" ? ks3Homework(g) : ks3Lessons(g);
+    return ks4Panel(g);
   }
 
-  function prepLink(l) { return SITE + "/gcse/" + l.id; }
-  function hwFor(g, w) { return HWL && w ? HWL.homeworks.find(function (h) { return h.course === g.course && h.sow_id === w.key; }) : null; }
-
-  function drawGcse(g, t) {
-    var cur = groupWeek(g); if (!cur) { $("w-body").innerHTML = '<p class="lede">The scheme of work has no weeks.</p>'; return; }
-    if (!VIEW || VIEW.course !== g.course || !weeksOf(g.course, VIEW.year).some(function (x) { return x.key === VIEW.key; })) VIEW = Object.assign({ course: g.course }, cur);
-    var w = VIEW, isCur = w.key === cur.key, ls = lessonsOf(g.course, w), next = shift(g.course, w, 1), prev = shift(g.course, w, -1);
-    var nls = lessonsOf(g.course, next), hw = hwFor(g, w), plan = hwPlan(g.course, w);
-    $("w-kick").textContent = COURSES[g.course] + " · Year " + w.year + " plan · " + (t ? t.name : "no teacher") + " · " + ls.length + " lesson" + (ls.length === 1 ? "" : "s") + " this week";
-    $("w-title").textContent = gName(g) + ": " + (termName(g.course, w) || weekLabel(w));
-
-    var prepSent = sentAt(g.id, "prep", w.key), hwSent = hw && sentAt(g.id, "hw", hw.id), nextSent = next && sentAt(g.id, "prep", next.key);
-    var wsOpen = ls.filter(function (l) { return sentAt(g.id, "ws", l.id); }).length;
-    var stage = !prepSent ? 1 : (hw && !hwSent) ? 2 : wsOpen < ls.filter(function (l) { return l.kind === "lesson"; }).length ? 3 : 4;
-    var num = function (n, done) { return '<span class="num' + (done ? " done" : "") + '">' + (done ? "✓" : n) + '</span>'; };
-    var lessonLine = function (l) { return '<b>Lesson ' + l.lesson + ' · ' + esc(l.focus) + '</b><span class="m">' + esc(l.spec ? "Spec " + l.spec + " · " : "") + esc(l.topic) + '</span>'; };
-
-    var html = '<div class="weekbar">' +
-      '<button class="small-btn" type="button" data-view="-1"' + (prev ? "" : " disabled") + '>← ' + (prev ? weekLabel(prev) : "Start") + '</button>' +
-      '<span class="now">' + weekLabel(w) + (isCur ? " · this week" : "") + '</span>' +
-      '<button class="small-btn" type="button" data-view="1"' + (next ? "" : " disabled") + '>' + (next ? weekLabel(next) : "End") + ' →</button>' +
-      (isCur ? '' : '<button class="small-btn" type="button" data-view="0">Back to this week</button><button class="small-btn main" type="button" data-setpos="' + w.key + '">Make this ' + esc(gName(g)) + '\'s current week</button>') +
-      '</div><div class="wk"><div class="wk-main">';
-
-    // 1. Preps for this week (sent the Friday before)
-    html += '<section class="step' + (stage === 1 ? " now" : "") + '"><div class="step-h"><div>' + num(1, prepSent) + '<div><h2>Preps for this week</h2><p>' +
-      (prepSent ? "Sent " + day(prepSent) : "Send these the Friday before") + '</p></div></div>' +
-      (prepSent ? '<button class="small-btn" type="button" data-unmark="prep|' + w.key + '">Mark as not sent</button>' : '<button class="small-btn main" type="button" data-prep="' + w.key + '">Copy Teams message</button>') + '</div>' +
-      ls.map(function (l) { return '<div class="row-i"><div>' + lessonLine(l) + '</div><span class="pill ' + (built(g.course, l.id, "prep") ? "ok\">Prep ready" : "off\">Prep not built yet") + '</span></div>'; }).join("") + '</section>';
-
-    // 2. Homework (set Monday, due Friday after school)
-    html += '<section class="step' + (stage === 2 ? " now" : "") + '"><div class="step-h"><div>' + num(2, hwSent) + '<div><h2>Monday: homework</h2><p>' +
-      (hwSent ? "Sent " + day(hwSent) + " · due Friday after school" : "Due Friday after school") + '</p></div></div>' +
-      (hw ? '<span class="pill ' + (hwSent ? 'ok">Sent' : 'todo">To send') + '</span>' : '<span class="pill off">Not built yet</span>') + '</div>';
-    if (hw) html += '<div class="row-i"><div><b>' + esc(hw.title) + '</b><span class="m">' + hw.total + ' marks · ' + hw.submitted + ' handed in' + (hw.awaiting ? ' · ' + hw.awaiting + ' on a follow-up' : '') + (hw.open ? '' : ' · closed') + '</span></div><div class="acts">' +
-      '<a class="small-btn" href="' + esc(SITE + "/hw/" + hw.code) + '?preview=1" target="_blank" rel="noopener">Preview</a>' +
-      (hwSent ? '<button class="small-btn" type="button" data-hwmsg="' + hw.id + '">Copy again</button><button class="small-btn" type="button" data-unmark="hw|' + hw.id + '">Mark as not sent</button>'
-              : '<button class="small-btn main" type="button" data-hwmsg="' + hw.id + '">Copy Teams message</button>') + '</div></div>';
-    else if (plan) html += '<p class="note">Planned: <b>' + esc(plan.new) + '</b>' + (plan.recent && plan.recent !== "–" ? '; recent: ' + esc(plan.recent) : '') + (plan.distant && plan.distant !== "–" ? '; distant: ' + esc(plan.distant) : '') + '. It appears here once it is in the library.</p>';
-    else html += '<p class="note">No homework is planned for this week.</p>';
-    html += '</section>';
-
-    // 3. Worksheets in class
-    html += '<section class="step' + (stage === 3 ? " now" : "") + '"><div class="step-h"><div>' + num(3, ls.length && wsOpen === ls.length) + '<div><h2>In class: worksheets</h2><p>Open each one at the start of its lesson. Opened worksheets stay open.</p></div></div><a class="small-btn" href="/board/teach" target="_blank" rel="noopener">Start the class board ↗</a></div>' +
-      ls.map(function (l) {
-        var at = sentAt(g.id, "ws", l.id), b = built(g.course, l.id, "ws");
-        if (l.kind !== "lesson") return '<div class="row-i"><div>' + lessonLine(l) + '</div><span class="pill off">' + (l.kind === "assess" ? "Assessment" : "Feedback lesson") + '</span></div>';
-        return '<div class="row-i"' + (at ? '' : ' style="border-color:var(--navy)"') + '><div>' + lessonLine(l) + (at ? '<span class="m">Opened ' + day(at) + '</span>' : '') + '</div><div class="acts">' +
-          (b ? '' : '<span class="pill off">Not built yet</span>') +
-          (at ? '<span class="pill ok">Open</span><button class="small-btn" type="button" data-ws="' + l.id + '" data-on="false">Close</button>'
-              : '<button class="small-btn main" type="button" data-ws="' + l.id + '" data-on="true">Open worksheet</button>') + '</div></div>';
-      }).join("") + '</section>';
-
-    // 4. Preps for next week, then move on
-    html += '<section class="step' + (stage === 4 ? " now" : "") + '"><div class="step-h"><div>' + num(4, nextSent) + '<div><h2>Friday: preps for next week</h2><p>' +
-      (next ? weekLabel(next) + " has " + nls.length + " lesson" + (nls.length === 1 ? "" : "s") + (nextSent ? " · sent " + day(nextSent) : "") : "This is the last week of the plan") + '</p></div></div>' +
-      (next ? (nextSent ? '<button class="small-btn" type="button" data-prep="' + next.key + '">Copy again</button>' : '<button class="small-btn main" type="button" data-prep="' + next.key + '">Copy Teams message</button>') : '') + '</div>' +
-      nls.map(function (l) { return '<div class="row-i"><div>' + lessonLine(l) + '</div><span class="pill ' + (built(g.course, l.id, "prep") ? "ok\">Prep ready" : "off\">Prep not built yet") + '</span></div>'; }).join("") +
-      (next && isCur ? '<div class="acts" style="margin-top:12px"><button class="small-btn main" type="button" data-setpos="' + next.key + '">Week done: move ' + esc(gName(g)) + ' on to ' + weekLabel(next) + '</button></div>' : '') + '</section>';
-
-    // Side: what's come in, and what needs you
-    var recent = HWL ? HWL.homeworks.filter(function (h) { return h.course === g.course && h.sow_id; }).filter(function (h) { return sentAt(g.id, "hw", h.id); }).slice(0, 3) : [];
-    html += '</div><aside class="wk-side"><div class="side"><h2>Homework coming in</h2>' + (recent.length ? recent.map(function (h) {
-      return '<div style="margin:0 0 10px"><div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(h.title) + '</span><b>' + h.submitted + '</b></div>' +
-        '<span class="hint" style="margin:0">handed in, all groups' + (h.awaiting ? ' · ' + h.awaiting + ' on a follow-up' : '') + '</span></div>';
-    }).join("") : '<p class="hint" style="margin:0">Nothing sent to this group yet.</p>') +
-      '<p class="hint" style="margin:6px 0 0">Each hand-in is emailed to ' + esc(t ? t.name + " (" + t.email + ")" : (HWL && HWL.email) || "the main school address") + '.</p></div>' +
-      '<div class="side"><h2>Moving at a different pace?</h2><p class="hint" style="margin:0">Use the arrows to look at any week, then <b>Make this ' + esc(gName(g)) + '\'s current week</b> to move the group back or forward.</p></div></aside></div>';
-    $("w-body").innerHTML = html;
-  }
-
-  function prepMessage(g, key) {
-    var w = null; sowYears(g.course).some(function (y) { w = weeksOf(g.course, y).find(function (x) { return x.key === key; }); return !!w; });
-    var ls = lessonsOf(g.course, w).filter(function (l) { return l.kind === "lesson"; });
-    return "Computer Science prep for " + weekLabel(w) + ". Please work through each page before its lesson:\n" +
-      ls.map(function (l) { return "• Lesson " + l.lesson + ": " + l.focus + " " + prepLink(l); }).join("\n");
-  }
-  function mark(g, kind, ref, on) { return call("mark", { group_id: g.id, kind: kind, ref: ref, on: on }).then(load); }
-
-  // ================= Homework library =================
-  var LIB = { course: "gcse3", year: 9 };
-  function drawLibrary() {
-    if (!HWL) { $("l-list").innerHTML = '<p class="lede">Loading…</p>'; return; }
-    aiDraw(HWL.ai);
-    Promise.all([sowLoad("gcse3"), sowLoad("gcse2")]).then(function () {
-      var opts = [];
-      [["gcse3", "GCSE three-year"], ["gcse2", "GCSE two-year"]].forEach(function (c) { sowYears(c[0]).forEach(function (y) { opts.push({ course: c[0], year: y, label: c[1] + " · Year " + y }); }); });
-      if (!opts.some(function (o) { return o.course === LIB.course && o.year === LIB.year; }) && opts.length) { LIB.course = opts[0].course; LIB.year = opts[0].year; }
-      $("l-course").innerHTML = opts.map(function (o) { return '<button type="button" data-lib="' + o.course + "|" + o.year + '" aria-pressed="' + (o.course === LIB.course && o.year === LIB.year) + '">' + o.label + '</button>'; }).join("");
-      var s = SOW[LIB.course], plan = s ? s.years[LIB.year].homework : [], ready = 0, html = "", lastT = 0;
-      var cur = {}; D.groups.forEach(function (g) { if (g.course === LIB.course) { var w = groupWeek(g); if (w) cur[w.key] = (cur[w.key] || []).concat(gName(g)); } });
-      plan.forEach(function (p) {
-        var key = p.id, h = HWL.homeworks.find(function (x) { return x.course === LIB.course && x.sow_id === key; });
-        if (h) ready++;
-        if (p.term !== lastT) { html += '<h2 class="lib-t">Term ' + p.term + ': ' + esc(s.years[LIB.year].terms[p.term] || "") + '</h2>'; lastT = p.term; }
-        var sentTo = h ? D.groups.filter(function (g) { return sentAt(g.id, "hw", h.id); }).map(gName) : [];
-        html += '<div class="row-i' + (cur[key] ? " this" : "") + '"><span class="wkl">T' + p.term + ' · W' + p.week + '</span><div><b>' + esc(h ? h.title : p.new) + ' <span class="m" style="display:inline">· ' + esc(p.type) + '</span></b>' +
-          '<span class="m">' + (p.recent && p.recent !== "–" ? "Recent: " + esc(p.recent) : "") + (p.distant && p.distant !== "–" ? " · Distant: " + esc(p.distant) : "") + '</span>' +
-          (cur[key] ? '<span class="m" style="color:var(--navy);font-weight:800">This week for ' + esc(cur[key].join(", ")) + '</span>' : '') +
-          (sentTo.length ? '<span class="m">Sent to ' + esc(sentTo.join(", ")) + ' · ' + h.submitted + ' handed in</span>' : '') + '</div><div class="acts">' +
-          (h ? (h.open ? '<span class="pill ok">Ready</span>' : '<span class="pill off">Closed</span>') + hwButtons(h) : '<span class="pill off">Not built yet</span>') + '</div></div>';
+  // KS3 lessons: all six terms at once, each with its workbook and lesson switches
+  function ks3Lessons(g) {
+    var html = '<div class="gp">' + groupHead(g) + '<div class="terms">';
+    for (var t = 1; t <= 6; t++) {
+      var items = D.items.filter(function (i) { return i.year === g.year && i.term === t; });
+      if (!items.length) { html += '<div class="term empty"><span class="tno">Term ' + t + '</span><h4>Nothing set yet</h4></div>'; continue; }
+      items.forEach(function (it) {
+        var on = it.lessons.filter(function (l) { return switchOn(g.id, it.item, l.lesson); }).length;
+        html += '<div class="term"><span class="tno">Term ' + t + ' · ' + on + ' of ' + it.lessons.length + ' open</span><h4>' + esc(it.title) + '</h4>' +
+          it.lessons.map(function (l) {
+            var label = l.lesson === "WS" ? "Workshop" : "Lesson " + l.lesson.slice(1);
+            return '<div class="row"><div class="t"><b>' + label + '</b><span>' + esc(l.lesson === "WS" ? "Extra quests" : l.title) + '</span></div><div class="ctl">' +
+              sw(switchOn(g.id, it.item, l.lesson), 'data-k3="' + g.id + '|' + it.item + '|' + l.lesson + '"', gName(g) + " " + it.title + " " + label) + '</div></div>';
+          }).join("") +
+          '<div class="foot"><button type="button" class="small-btn" data-results="' + g.id + '|' + it.item + '">Class results</button>' +
+          '<button type="button" class="small-btn" data-copyall="' + g.id + '|' + it.item + '">Same for all Year ' + g.year + '</button>' +
+          (it.href ? '<a class="small-btn" href="' + esc(it.href) + '" target="_blank" rel="noopener">View ↗</a>' : "") + '</div></div>';
       });
-      $("l-tiles").innerHTML = '<div class="tile"><b>' + ready + '</b> ready</div><div class="tile"><b>' + (plan.length - ready) + '</b> still to build for Year ' + LIB.year + '</div>';
-      $("l-list").innerHTML = html;
-      var other = HWL.homeworks.filter(function (h) { return !h.sow_id; });
-      $("l-other").innerHTML = other.length ? '<h2 class="lib-t">Other homeworks</h2>' + other.map(function (h) {
-        return '<div class="row-i"><div><b>' + esc(h.title) + '</b><span class="m">' + (h.course ? COURSES[h.course] : "Year " + h.year) + ' · ' + h.total + ' marks · ' + h.submitted + ' handed in · added ' + new Date(h.created_at).toLocaleDateString("en-GB") + '</span></div><div class="acts">' +
-          (h.open ? '<span class="pill ok">Open</span>' : '<span class="pill off">Closed</span>') + hwButtons(h) + '</div></div>';
-      }).join("") : "";
-      sowOptions();
+    }
+    return html + '</div></div>';
+  }
+
+  // KS3 homework: every term lists the KS3 homeworks, each set for this group with a switch
+  function ks3Homework(g) {
+    var html = '<div class="gp">' + groupHead(g) + '<div class="terms">';
+    for (var t = 1; t <= 6; t++) {
+      html += '<div class="term"><span class="tno">Term ' + t + '</span><h4>Homework</h4>' + KS3_HW.map(function (h) {
+        var ref = h.id + "-t" + t, at = sentAt(g.id, "hw", ref);
+        return '<div class="row"><div class="t"><b>' + esc(h.title) + '</b><span>' + (at ? "Set " + ago(at) : esc(h.sub)) + '</span></div><div class="ctl">' +
+          '<span class="lbl">Set' + sw(at, 'data-mark="' + g.id + '|hw|' + ref + '"', gName(g) + " " + h.title + " term " + t) + '</span></div></div>' +
+          '<div class="foot"><button type="button" class="small-btn" data-copy="' + esc(SITE + h.href) + '" data-msg="Link copied">Copy link</button><a class="small-btn" href="' + esc(h.href) + '" target="_blank" rel="noopener">Try it ↗</a></div>';
+      }).join("") + '</div>';
+    }
+    return html + '</div></div>';
+  }
+
+  // KS4: term buttons slide out that term's lessons (or homeworks)
+  function ks4Panel(g) {
+    var st = OPEN[TAB].ks4, Y = sowYear(g), hw = TAB === "homework";
+    var extra = hw ? "" : '<a class="small-btn" href="/board/teach" target="_blank" rel="noopener">Class board ↗</a>';
+    var html = '<div class="gp">' + groupHead(g, extra);
+    if (!SOW[g.course]) return html + '<p class="none">Loading the scheme of work…</p></div>';
+    if (!Y) return html + '<p class="none">The ' + COURSE[g.course] + ' scheme of work has no Year ' + g.year + ' lessons on the site yet. You can switch this group to another course in Settings.</p></div>';
+    html += '<div class="tbtns">';
+    for (var t = 1; t <= 6; t++) {
+      var n = hw ? (Y.homework || []).filter(function (h) { return h.term === t; }).length : Y.lessons.filter(function (l) { return l.term === t && l.kind === "lesson"; }).length;
+      html += '<button type="button" class="t-btn" data-term="' + g.id + '|' + t + '" aria-expanded="' + (st.group === g.id && st.term === t) + '">Term ' + t + '<small>' + esc(Y.terms[t] || (n ? "" : "Not planned yet")) + '</small></button>';
+    }
+    html += '</div>';
+    for (var t2 = 1; t2 <= 6; t2++) html += slide(st.group === g.id && st.term === t2, hw ? ks4HwTerm(g, Y, t2) : ks4LessonTerm(g, Y, t2), "t-" + g.id + "-" + t2);
+    return html + '</div>';
+  }
+
+  function ks4LessonTerm(g, Y, t) {
+    var ls = Y.lessons.filter(function (l) { return l.term === t && l.kind === "lesson"; });
+    if (!ls.length) return '<div class="llist"><p class="none">No lessons planned for Term ' + t + ' yet.</p></div>';
+    var html = '<div class="llist">', wk = null;
+    ls.forEach(function (l) {
+      if (l.week !== wk) { wk = l.week; html += '<div class="wk">Week ' + wk + '</div>'; }
+      var bp = built(g, l.id, "prep"), bw = built(g, l.id, "ws"), p = sentAt(g.id, "prep", l.id), w = sentAt(g.id, "ws", l.id);
+      html += '<div class="row"><div class="t"><b>Lesson ' + l.lesson + ' · ' + esc(l.focus) + '</b><span>' + esc(l.topic) + (l.spec ? " · spec " + esc(l.spec) : "") +
+        (bp ? ' · <a href="/gcse/' + esc(l.id) + '" target="_blank" rel="noopener">prep ↗</a>' : "") + (bw ? ' · <a href="/gcse/ws/' + esc(l.id) + '" target="_blank" rel="noopener">worksheet ↗</a>' : "") + '</span></div><div class="ctl">' +
+        (bp || bw ? '<span class="lbl">Prep' + sw(p, 'data-mark="' + g.id + '|prep|' + l.id + '"', gName(g) + " prep " + l.focus, !bp) + '</span>' +
+                    '<span class="lbl">Worksheet' + sw(w, 'data-mark="' + g.id + '|ws|' + l.id + '"', gName(g) + " worksheet " + l.focus, !bw) + '</span>'
+                  : '<span class="pill">Not built yet</span>') + '</div></div>';
     });
+    return html + '</div>';
   }
-  function hwButtons(h) {
-    var link = SITE + "/hw/" + h.code;
-    return '<a class="small-btn" href="' + esc(link) + '?preview=1" target="_blank" rel="noopener">Preview</a>' +
-      '<button class="small-btn main" type="button" data-hcopy="' + esc(link) + '">Copy link</button>' +
-      '<details style="position:relative"><summary class="small-btn" style="list-style:none">More</summary><div class="acts" style="position:absolute;right:0;z-index:3;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 20px rgba(15,23,42,.12);flex-direction:column;align-items:stretch;min-width:170px">' +
-      '<button class="small-btn" type="button" data-hopen="' + h.id + '" data-on="' + (!h.open) + '">' + (h.open ? "Close" : "Open") + '</button>' +
-      '<button class="small-btn" type="button" data-hedit="' + h.id + '">Replace</button>' +
-      '<button class="small-btn" type="button" data-hreset="' + h.id + '">Allow redo</button>' +
-      '<button class="small-btn danger" type="button" data-hdel="' + h.id + '">Delete</button></div></details>';
+
+  function ks4HwTerm(g, Y, t) {
+    var plan = (Y.homework || []).filter(function (h) { return h.term === t; });
+    if (!plan.length) return '<div class="llist"><p class="none">No homework planned for Term ' + t + ' yet.</p></div>';
+    return '<div class="llist">' + plan.map(function (p) {
+      var h = HWL && HWL.homeworks.find(function (x) { return x.course === g.course && x.sow_id === p.id; });
+      var at = h && sentAt(g.id, "hw", h.id);
+      return '<div class="row"><div class="t"><b>Week ' + p.week + ' · ' + esc(p.type || "Homework") + '</b><span>' + esc(h ? h.title : p.new) + (h ? " · " + h.total + " marks · " + h.submitted + " handed in" : "") + '</span></div><div class="ctl">' +
+        (h ? '<a class="small-btn" href="' + esc(SITE + "/hw/" + h.code) + '?preview=1" target="_blank" rel="noopener">Preview</a>' +
+             '<button type="button" class="small-btn" data-copy="' + esc(SITE + "/hw/" + h.code) + '" data-msg="Homework link copied">Copy link</button>' +
+             '<span class="lbl">Set' + sw(at, 'data-mark="' + g.id + '|hw|' + h.id + '"', gName(g) + " " + h.title) + '</span>'
+           : '<span class="pill">Not uploaded</span><button type="button" class="small-btn" data-upload="' + g.course + '|' + g.year + '|' + p.id + '">Upload</button>') +
+        '</div></div>';
+    }).join("") + '</div>';
   }
-  function aiDraw(ai) {
-    if (!ai) return;
-    var BUDGET = 8000, t = ai.today || 0, pct = Math.min(100, Math.round(100 * t / BUDGET));
-    $("hw-ai").innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><b>AI marking today</b>' +
-      '<span class="hint" style="margin:0">' + t.toLocaleString() + ' of ' + BUDGET.toLocaleString() + ' units · resets at midnight UTC</span></div>' +
-      '<div class="bar2"><i style="width:' + pct + '%;background:' + (pct >= 90 ? "var(--bad)" : pct >= 70 ? "#d97706" : "var(--navy)") + '"></i></div>' +
-      '<p class="hint" style="margin:0">' + (pct >= 100 ? "Limit reached: written answers handed in today go to the teacher to mark." : "If the limit is reached, written answers go to the teacher to mark instead, so nothing is charged and nothing fails.") + '</p>';
+
+  // ---------- Homework uploads ----------
+  function hwExtras() {
+    var html = '<section class="ks"><h2>Upload a homework</h2><p>A homework .txt in the house format (the hw-homework-builder skill writes these). Pick the scheme-of-work week it belongs to.</p>' +
+      '<div class="form"><div><label for="hw-course">Course</label><select id="hw-course"><option value="gcse3">GCSE three-year</option><option value="gcse2">GCSE two-year</option><option value="">Not in a scheme of work</option></select></div>' +
+      '<div><label for="hw-year">Year</label><select id="hw-year"><option>9</option><option>10</option><option>11</option></select></div>' +
+      '<div><label for="hw-sow">Week</label><select id="hw-sow"></select></div>' +
+      '<div><label for="hw-file">File (.txt)</label><input id="hw-file" type="file" accept=".txt,text/plain"></div></div>' +
+      '<label for="hw-text" style="margin-top:12px;display:block">Or paste the text</label><textarea id="hw-text" rows="8" placeholder="Title: …"></textarea>' +
+      '<div class="acts" style="margin-top:10px"><button class="btn ghost" type="button" id="hw-preview">Check and preview</button><button class="btn" type="button" id="hw-publish" disabled>Publish</button><button class="small-btn hidden" type="button" id="hw-cancel">Cancel replacing</button></div>' +
+      '<p class="err" id="hw-err" role="alert"></p><div id="hw-out"></div></section>';
+    var all = HWL ? HWL.homeworks : [];
+    html += '<section class="ks"><h2>All uploaded homeworks</h2>' + (all.length ? '<div class="scroll"><table><thead><tr><th>Homework</th><th>Course</th><th>Handed in</th><th></th></tr></thead><tbody>' + all.map(function (h) {
+      return '<tr><td><b>' + esc(h.title) + '</b><br><span class="hint">' + (h.sow_id ? esc(h.sow_id) : "Not in the plan") + (h.open ? "" : " · closed") + '</span></td><td>' + esc(COURSE[h.course] || "Year " + h.year) + '</td><td>' + h.submitted + (h.awaiting ? " (+" + h.awaiting + " on follow-ups)" : "") + '</td>' +
+        '<td><div class="acts"><button type="button" class="small-btn" data-copy="' + esc(SITE + "/hw/" + h.code) + '" data-msg="Homework link copied">Copy link</button>' +
+        '<button type="button" class="small-btn" data-hopen="' + h.id + '|' + !h.open + '">' + (h.open ? "Close" : "Open") + '</button>' +
+        '<button type="button" class="small-btn" data-hedit="' + h.id + '">Replace</button>' +
+        '<button type="button" class="small-btn" data-hreset="' + h.id + '">Allow redo</button>' +
+        '<button type="button" class="small-btn danger" data-hdel="' + h.id + '">Delete</button></div></td></tr>';
+    }).join("") + '</tbody></table></div>' : '<p class="none">' + (HWL ? "None yet." : "Loading…") + '</p>');
+    if (HWL && HWL.ai) {
+      var BUDGET = 8000, t = HWL.ai.today || 0, pct = Math.min(100, Math.round(100 * t / BUDGET));
+      html += '<p style="margin:16px 0 0"><b>AI marking today:</b> ' + t.toLocaleString() + ' of ' + BUDGET.toLocaleString() + ' free units</p><div class="bar2"><i style="width:' + pct + '%"></i></div>' +
+        '<p class="hint" style="margin:0">If it runs out, written answers come to you to mark instead. Nothing is charged.</p>';
+    }
+    return html + '</section>';
   }
+
+  var hwEditId = null, hwParsed = null, hwDraft = null;
   function sowOptions() {
     var c = $("hw-course").value, y = +$("hw-year").value, cur = $("hw-sow").value;
-    var plan = SOW[c] && SOW[c].years[y] ? SOW[c].years[y].homework : [];
-    $("hw-sow").innerHTML = '<option value="">Not part of the plan</option>' + plan.map(function (p) { return '<option value="' + p.id + '">Term ' + p.term + ', Week ' + p.week + ': ' + esc(p.new.slice(0, 50)) + '</option>'; }).join("");
+    var plan = c && SOW[c] && SOW[c].years[y] ? SOW[c].years[y].homework || [] : [];
+    $("hw-sow").innerHTML = '<option value="">Not in the plan</option>' + plan.map(function (p) { return '<option value="' + p.id + '">Term ' + p.term + ', Week ' + p.week + ': ' + esc(p.new.slice(0, 50)) + '</option>'; }).join("");
     if (cur) $("hw-sow").value = cur;
   }
-  $("hw-course").addEventListener("change", function () { sowLoad(this.value).then(sowOptions); });
-  $("hw-year").addEventListener("change", sowOptions);
-
-  var hwEditId = null, hwParsed = null;
+  function hwBind() {
+    if (hwDraft) { $("hw-course").value = hwDraft.course; $("hw-year").value = hwDraft.year; $("hw-text").value = hwDraft.text; }
+    sowLoad($("hw-course").value || "gcse3").then(function () { sowOptions(); if (hwDraft) $("hw-sow").value = hwDraft.sow; });
+    if (hwEditId) { $("hw-publish").textContent = "Save changes"; $("hw-cancel").classList.remove("hidden"); }
+    $("hw-course").addEventListener("change", function () { keepDraft(); sowLoad(this.value).then(sowOptions); });
+    $("hw-year").addEventListener("change", function () { keepDraft(); sowOptions(); });
+    $("hw-sow").addEventListener("change", keepDraft);
+    $("hw-text").addEventListener("input", function () { hwParsed = null; $("hw-publish").disabled = true; keepDraft(); });
+    $("hw-file").addEventListener("change", function () {
+      var f = this.files[0]; if (!f) return;
+      if (f.size > 60000) { $("hw-err").textContent = "That file is too big (over 60 KB)."; return; }
+      f.text().then(function (t) { $("hw-text").value = t; keepDraft(); hwCheck(); });
+    });
+    $("hw-preview").addEventListener("click", hwCheck);
+    $("hw-cancel").addEventListener("click", function () { hwEditId = null; hwDraft = null; hwParsed = null; draw(); });
+    $("hw-publish").addEventListener("click", hwPublish);
+  }
+  function keepDraft() { hwDraft = { course: $("hw-course").value, year: $("hw-year").value, sow: $("hw-sow").value, text: $("hw-text").value }; }
   function hwCheck() {
     var text = $("hw-text").value;
     hwParsed = null; $("hw-publish").disabled = true; $("hw-err").textContent = "";
     if (!window.HWCore) { $("hw-err").textContent = "The checker is still loading. Try again in a second."; return; }
     if (!text.trim()) { $("hw-err").textContent = "Choose a file or paste the homework text."; return; }
     var p = window.HWCore.parseHomework(text), hw = p.homework, qs = [].concat.apply([], hw.sections.map(function (s) { return s.questions; }));
-    var counts = {}; qs.forEach(function (q) { var t = q.type === "long" || q.type === "short" ? "written" : q.type; counts[t] = (counts[t] || 0) + 1; });
-    var names = { mcq: "multiple choice", tf: "true/false", quick: "quick", written: "written (AI-marked)", code: "code", examiner: "be the examiner" };
-    var html = '<h3 style="margin:10px 0 4px;font-family:var(--head);font-weight:600">' + esc(hw.title || "(no title)") + '</h3><p class="hint" style="margin:0 0 8px">' +
-      qs.length + ' questions · ' + hw.totalMarks + ' marks · ' + Object.keys(counts).map(function (k) { return counts[k] + " " + (names[k] || k); }).join(", ") + '</p>' +
-      p.warnings.map(function (w) { return '<div class="warnbox">' + esc(w) + '</div>'; }).join("");
+    var names = { mcq: "multiple choice", tf: "true/false", quick: "quick", written: "written (AI-marked)", code: "code", examiner: "be the examiner" }, counts = {};
+    qs.forEach(function (q) { var t = q.type === "long" || q.type === "short" ? "written" : q.type; counts[t] = (counts[t] || 0) + 1; });
+    var html = '<h3 style="margin:10px 0 4px">' + esc(hw.title || "(no title)") + '</h3><p class="hint" style="margin:0 0 8px">' + qs.length + ' questions · ' + hw.totalMarks + ' marks · ' +
+      Object.keys(counts).map(function (k) { return counts[k] + " " + (names[k] || k); }).join(", ") + '</p>' + p.warnings.map(function (w) { return '<div class="warnbox">' + esc(w) + '</div>'; }).join("");
     hw.sections.forEach(function (s) {
       if (s.name) html += '<h4 class="kind-h">' + esc(s.name) + '</h4>';
       s.questions.forEach(function (q) {
         var t = q.type === "long" || q.type === "short" ? "written" : q.type;
         var ans = q.type === "mcq" ? (q.correct ? "Answer: " + q.correct : "") : q.type === "quick" ? "Accepts: " + (q.accepted || []).join(" | ") : q.answer;
         html += '<div class="pv-q"><b>' + q.num + '.</b> ' + esc(q.text) + ' <span class="badge">' + (names[t] || t) + '</span><span class="badge">' + q.marks + ' mark' + (q.marks > 1 ? "s" : "") + '</span>' +
-          (q.options.length ? '<div>' + q.options.map(function (o) { return esc(o.key + ") " + o.text); }).join("<br>") + '</div>' : '') + (ans ? '<pre>' + esc(ans) + '</pre>' : '') +
-          (q.followups || []).map(function (f) { return '<div class="pv-fu"><b>Follow-up</b> [' + f.marks + '] ' + esc(f.text) + (f.answer ? '<pre>' + esc(f.answer) + '</pre>' : '') + '</div>'; }).join("") + '</div>';
+          (q.options.length ? '<div>' + q.options.map(function (o) { return esc(o.key + ") " + o.text); }).join("<br>") + '</div>' : "") + (ans ? '<pre>' + esc(ans) + '</pre>' : "") + '</div>';
       });
     });
     $("hw-out").innerHTML = html;
     if (!qs.length || !hw.title) { $("hw-err").textContent = "Fix the problems above before publishing."; return; }
     hwParsed = { hw: hw, text: text }; $("hw-publish").disabled = false;
   }
-  function hwResetForm() {
-    hwEditId = null; hwParsed = null; $("hw-text").value = ""; $("hw-file").value = ""; $("hw-out").innerHTML = ""; $("hw-err").textContent = "";
-    $("hw-publish").disabled = true; $("hw-publish").textContent = "Publish"; $("hw-form-h").textContent = "New homework"; $("hw-cancel").classList.add("hidden");
-  }
-  $("hw-file").addEventListener("change", function () {
-    var f = this.files[0]; if (!f) return;
-    if (f.size > 60000) { $("hw-err").textContent = "That file is too big (over 60 KB)."; return; }
-    f.text().then(function (t) { $("hw-text").value = t; hwCheck(); });
-  });
-  $("hw-text").addEventListener("input", function () { hwParsed = null; $("hw-publish").disabled = true; });
-  $("hw-preview").addEventListener("click", hwCheck);
-  $("hw-cancel").addEventListener("click", hwResetForm);
-  $("hw-publish").addEventListener("click", function () {
+  function hwPublish() {
     if (!hwParsed) return;
-    var hw = hwParsed.hw, b = this; b.disabled = true;
-    var sow = $("hw-sow").value, clash = sow && HWL.homeworks.find(function (h) { return h.course === $("hw-course").value && h.sow_id === sow && h.id !== hwEditId; });
-    if (clash && !confirm("“" + clash.title + "” is already the homework for that week. Replace it in the plan with this one? The old one stays under Other homeworks.")) { b.disabled = false; return; }
-    // The homework that held this week keeps its link and moves to Other homeworks (hw_save needs the whole record)
+    var hw = hwParsed.hw, b = $("hw-publish"), course = $("hw-course").value, sow = $("hw-sow").value; b.disabled = true;
+    var clash = sow && HWL.homeworks.find(function (h) { return h.course === course && h.sow_id === sow && h.id !== hwEditId; });
+    if (clash && !confirm("“" + clash.title + "” is already the homework for that week. Use this one instead? The old one keeps its link but leaves the plan.")) { b.disabled = false; return; }
     var pre = clash ? call("hw_get", { id: clash.id }).then(function (old) {
-      var o = old.homework; return call("hw_save", { id: o.id, year: o.year, title: o.title, spec: o.data.spec || "", source: o.source, data: o.data, student: window.HWCore.studentView(o.data), total: o.data.totalMarks, course: o.course || "", sow_id: "" });
+      var o = old.homework;
+      return call("hw_save", { id: o.id, year: o.year, title: o.title, spec: o.data.spec || "", source: o.source, data: o.data, student: window.HWCore.studentView(o.data), total: o.data.totalMarks, course: o.course || "", sow_id: "" });
     }) : Promise.resolve();
     pre.then(function () {
       return call("hw_save", { id: hwEditId || "", year: +$("hw-year").value, title: hw.title, spec: hw.spec || "", source: hwParsed.text,
-        data: hw, student: window.HWCore.studentView(hw), total: hw.totalMarks, course: $("hw-course").value, sow_id: sow });
+        data: hw, student: window.HWCore.studentView(hw), total: hw.totalMarks, course: course, sow_id: sow });
     }).then(function (r) {
       if (!r.ok) { $("hw-err").textContent = r.error || "Couldn't save."; b.disabled = false; return; }
-      toast(hwEditId ? "Homework replaced" : "Published"); hwResetForm(); $("hw-more").open = false; hwLoad(); window.scrollTo({ top: 0, behavior: "smooth" });
-    }).catch(function () { b.disabled = false; });
-  });
-
-  // ================= Groups and settings =================
-  var GEDIT = null;
-  function drawSettings() {
-    $("g-table").innerHTML = '<table><thead><tr><th>Group</th><th>Teacher</th><th>Course</th><th>Where they are</th><th>Password</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' +
-      D.groups.map(function (g) {
-        var t = teacher(g.teacher_id), w = g.course !== "ks3" && SOW[g.course] ? groupWeek(g) : null;
-        return '<tr' + (GEDIT === g.id ? ' style="background:var(--navy-soft)"' : '') + '><td><b>' + esc(gName(g)) + '</b></td><td>' + (t ? esc(t.name) : '<span class="pill todo">None</span>') + '</td><td>' + COURSES[g.course] +
-          '</td><td>' + (g.course === "ks3" ? "Workbook switches" : w ? "Year " + w.year + " plan, " + weekLabel(w) : "–") + '</td><td>' + esc(g.pw) + '</td>' +
-          '<td style="text-align:right;white-space:nowrap"><button class="small-btn" type="button" data-gedit="' + g.id + '">Edit</button> <button class="small-btn danger" type="button" data-gdel="' + g.id + '">Delete</button></td></tr>';
-      }).join("") + '</tbody></table>';
-    $("t-table").innerHTML = '<table><thead><tr><th>Teacher</th><th>School email</th><th>Groups</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' +
-      D.teachers.map(function (t) {
-        var n = D.groups.filter(function (g) { return g.teacher_id === t.id; }).map(gName);
-        return '<tr><td><label class="sr" for="tn-' + t.id + '">Name</label><input id="tn-' + t.id + '" type="text" value="' + esc(t.name) + '" maxlength="40" style="font:inherit;padding:8px;border:1px solid var(--field);border-radius:8px;width:100%"></td>' +
-          '<td><label class="sr" for="te-' + t.id + '">Email</label><input id="te-' + t.id + '" type="text" value="' + esc(t.email) + '" style="font:inherit;padding:8px;border:1px solid var(--field);border-radius:8px;width:100%;min-width:220px"></td>' +
-          '<td>' + (n.length ? esc(n.join(", ")) : '<span class="hint" style="margin:0">None</span>') + '</td>' +
-          '<td style="text-align:right;white-space:nowrap"><button class="small-btn" type="button" data-tsave="' + t.id + '">Save</button> <button class="small-btn danger" type="button" data-tdel="' + t.id + '">Remove</button></td></tr>';
-      }).join("") + '</tbody></table>';
-    var sel = $("g-teacher").value;
-    $("g-teacher").innerHTML = '<option value="">No teacher</option>' + D.teachers.map(function (t) { return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join("");
-    $("g-teacher").value = sel || (WHO || (D.teachers[0] || {}).id || "");
-    posOptions();
-  }
-  function posOptions(keep) {
-    var c = $("g-course").value, has = c !== "ks3" && SOW[c];
-    $("g-pos-w").style.display = has ? "" : "none";
-    if (c !== "ks3" && SOW[c] === undefined) { sowLoad(c).then(function () { posOptions(keep); }); return; }
-    if (!has) return;
-    var y = keep ? keep.y : +$("g-pos-y").value, ys = sowYears(c);
-    if (ys.indexOf(y) < 0) y = ys.indexOf(+$("g-year").value) >= 0 ? +$("g-year").value : ys[0];
-    $("g-pos-y").innerHTML = ys.map(function (v) { return '<option value="' + v + '">Year ' + v + ' plan</option>'; }).join(""); $("g-pos-y").value = y;
-    var ws = weeksOf(c, y), terms = ws.map(function (w) { return w.term; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    var t = keep ? keep.t : +$("g-pos-t").value; if (terms.indexOf(t) < 0) t = terms[0];
-    $("g-pos-t").innerHTML = terms.map(function (v) { return '<option value="' + v + '">Term ' + v + '</option>'; }).join(""); $("g-pos-t").value = t;
-    var wks = ws.filter(function (w) { return w.term === t; }).map(function (w) { return w.week; });
-    var k = keep ? keep.w : +$("g-pos-wk").value; if (wks.indexOf(k) < 0) k = wks[0];
-    $("g-pos-wk").innerHTML = wks.map(function (v) { return '<option value="' + v + '">Week ' + v + '</option>'; }).join(""); $("g-pos-wk").value = k;
-  }
-  ["g-course", "g-pos-y", "g-pos-t", "g-year"].forEach(function (id) { $(id).addEventListener("change", function () { posOptions(); }); });
-  function gForm(g) {
-    GEDIT = g ? g.id : null;
-    $("g-form-h").textContent = g ? "Edit " + gName(g) : "Add a group"; $("g-save").textContent = g ? "Save changes" : "Add group";
-    $("g-cancel").classList.toggle("hidden", !g); $("g-err").textContent = "";
-    $("g-year").value = g ? String(g.year) : "10"; $("g-name").value = g ? g.name : ""; $("g-pw").value = g ? g.pw : "";
-    $("g-course").value = g ? g.course : "gcse2"; $("g-teacher").value = g ? (g.teacher_id || "") : (WHO || (D.teachers[0] || {}).id || "");
-    posOptions(g && g.pos_term ? { y: g.pos_year, t: g.pos_term, w: g.pos_week } : null);
-    drawSettings();
-  }
-  $("g-cancel").addEventListener("click", function () { gForm(null); });
-  $("g-save").addEventListener("click", function () {
-    var name = $("g-name").value.trim(), pw = $("g-pw").value.trim(), c = $("g-course").value, has = c !== "ks3" && SOW[c];
-    var old = GEDIT && D.groups.find(function (x) { return x.id === GEDIT; });
-    if (!name) { $("g-err").textContent = "Give the group a name."; return; }
-    if (pw.length < 4) { $("g-err").textContent = "Give the group a password of 4 or more characters."; return; }
-    if (old && old.pw !== pw.toLowerCase() && !confirm("Change " + gName(old) + "'s password? Every device signed in to it will be signed out.")) return;
-    call("group_save", { id: GEDIT || "", year: +$("g-year").value, name: name, pw: pw, teacher_id: $("g-teacher").value, course: c,
-      pos_year: has ? $("g-pos-y").value : "", pos_term: has ? $("g-pos-t").value : "", pos_week: has ? $("g-pos-wk").value : "" }).then(function (r) {
-      if (!r.ok) { $("g-err").textContent = r.error || "Couldn't save."; return; }
-      toast(GEDIT ? "Saved" : "Group added"); GEDIT = null; return load().then(function () { gForm(null); });
-    }).catch(function () {});
-  });
-  $("f-teacher").addEventListener("submit", function (e) {
-    e.preventDefault();
-    call("teacher_save", { name: $("t-name").value, email: $("t-email").value }).then(function (r) {
-      if (!r.ok) { $("t-err").textContent = r.error || "Couldn't add."; return; }
-      $("t-err").textContent = ""; $("t-name").value = ""; $("t-email").value = ""; toast("Teacher added"); return load();
-    }).catch(function () {});
-  });
-  function pwForm(form, input, errEl, action, min, msg) {
-    $(form).addEventListener("submit", function (e) {
-      e.preventDefault(); var v = $(input).value;
-      if (v.trim().length < min) { $(errEl).textContent = "Use " + min + " or more characters."; return; }
-      if (!confirm(msg)) return;
-      call(action, { new: v }).then(function (r) {
-        if (!r.ok) { $(errEl).textContent = "Couldn't change it."; return; }
-        $(errEl).textContent = ""; $(input).value = ""; toast("Changed");
-        if (action === "admin_pw") { PW = v; try { sessionStorage.setItem("abity-admin", v); } catch (e) {} }
-      }).catch(function () {});
-    });
-  }
-  pwForm("f-site", "site-new", "site-err", "site_pw", 4, "Change the site password? Students already signed in stay signed in; new sign-ins need the new password.");
-  pwForm("f-admin", "admin-new", "admin-err", "admin_pw", 10, "Change the admin password? Tell anyone else who uses the admin.");
-
-  // ================= Class results (KS3 workbooks) =================
-  var RC = [], R = null, rYear = 7, rGid = "all", rItem = null, rLesson = null, KINDS = { dn: "Do now", hg: "Hinge question", ex: "Exit ticket" };
-  function ks3Years() { return [7, 8, 9].filter(function (y) { return D.items.some(function (i) { return i.year === y; }); }); }
-  function results(quiet) {
-    if (!D) return;
-    var ys = ks3Years(); if (ys.indexOf(rYear) < 0) rYear = ys[0] || 7;
-    var items = D.items.filter(function (i) { return i.year === rYear; });
-    if (!items.some(function (i) { return i.item === rItem; })) { rItem = items.length ? items[0].item : null; rLesson = null; }
-    var gs = groupsShown().filter(function (g) { return g.year === rYear && g.course === "ks3"; });
-    if (rGid !== "all" && !gs.some(function (g) { return g.id === rGid; })) rGid = "all";
-    $("r-years").innerHTML = ys.map(function (y) { return '<button type="button" data-ry="' + y + '" aria-pressed="' + (y === rYear) + '">Year ' + y + '</button>'; }).join("");
-    $("r-grps").innerHTML = '<button type="button" class="all" data-rg="all" aria-pressed="' + (rGid === "all") + '">Whole year</button>' +
-      gs.map(function (g) { return '<button type="button" data-rg="' + g.id + '" aria-pressed="' + (g.id === rGid) + '">' + esc(gName(g)) + '</button>'; }).join("");
-    $("r-items").innerHTML = items.map(function (i) { return '<button type="button" data-ri="' + i.item + '" aria-pressed="' + (i.item === rItem) + '">' + esc(i.title) + '</button>'; }).join("");
-    if (!rItem) { $("r-lessons").innerHTML = ""; $("r-body").innerHTML = '<p class="lede">Nothing set up for Year ' + rYear + ' yet.</p>'; return; }
-    if (!quiet) $("r-body").innerHTML = '<p class="lede">Loading…</p>';
-    call("results", { year: rYear, group_id: rGid === "all" ? "" : rGid, item: rItem }).then(function (r) { R = r.questions || []; RC = r.confidence || []; drawResults(); }).catch(function () {});
-  }
-  function drawResults() {
-    var lessons = []; R.forEach(function (q) { if (lessons.indexOf(q.lesson) < 0) lessons.push(q.lesson); });
-    if (!rLesson || lessons.indexOf(rLesson) < 0) { rLesson = lessons[0]; R.forEach(function (q) { if (q.counts.some(function (c) { return c > 0; })) rLesson = q.lesson; }); }
-    $("r-lessons").innerHTML = lessons.map(function (l) { return '<button type="button" data-rl="' + l + '" aria-pressed="' + (l === rLesson) + '">Lesson ' + l.slice(1) + '</button>'; }).join("");
-    if (!rLesson) { $("r-body").innerHTML = '<p class="lede">No quiz questions in this workbook yet.</p>'; return; }
-    var qs = R.filter(function (q) { return q.lesson === rLesson; }), html = '<div class="r-tools"><button class="small-btn" type="button" data-rrefresh>Refresh now</button><button class="small-btn danger" type="button" data-rclear>Clear Lesson ' + rLesson.slice(1) + ' results</button></div>', last = "";
-    qs.forEach(function (q) {
-      if (q.kind !== last) { html += '<h2 class="kind-h">' + KINDS[q.kind] + '</h2>'; last = q.kind; }
-      var n = q.counts.reduce(function (a, b) { return a + b; }, 0), right = q.counts[q.answer] || 0, worst = -1, wmax = 0;
-      q.counts.forEach(function (c, i) { if (i !== q.answer && c > wmax) { wmax = c; worst = i; } });
-      html += '<div class="rq"><h3>' + esc(q.q) + '</h3><p class="score">' + (n ? '<b>' + right + ' of ' + n + '</b> correct (' + Math.round(100 * right / n) + '%)' : 'No answers yet') + '</p>' +
-        q.opts.map(function (o, i) {
-          var c = q.counts[i] || 0, pc = n ? Math.round(100 * c / n) : 0;
-          return '<div class="opt' + (i === q.answer ? " right" : "") + (i === worst ? " common" : "") + '"><span>' + "ABCD"[i] + '. ' + esc(o) + (i === q.answer ? ' ✓' : '') + (i === worst ? '<span class="tag">most common wrong answer</span>' : '') + '</span>' +
-            '<span class="meter" aria-hidden="true"><i style="width:' + pc + '%"></i></span><span class="n">' + c + '</span></div>';
-        }).join("") + '</div>';
-    });
-    var cs = RC.filter(function (c) { return c.lesson === rLesson; });
-    if (cs.length) {
-      var LBL = ["Not yet", "Getting there", "Got it"], COL = ["#dc2626", "#d97706", "#15803d"];
-      html += '<h2 class="kind-h">Exit ticket: how confident they are</h2><div class="rq">' + cs.map(function (c) {
-        var n = c.counts.reduce(function (a, b) { return a + b; }, 0);
-        return '<div style="margin:0 0 14px"><b>' + esc(c.text) + '</b> <span style="color:var(--muted);font-size:14px">' + (n ? n + " rated" : "no ratings yet") + '</span>' +
-          '<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--lock-soft);margin:6px 0 4px">' + c.counts.map(function (v, i) { return n ? '<i style="width:' + (100 * v / n) + '%;background:' + COL[i] + '"></i>' : ''; }).join("") + '</div>' +
-          '<span style="font-size:14px">' + c.counts.map(function (v, i) { return '<span style="color:' + COL[i] + ';font-weight:700">' + LBL[i] + '</span> ' + v; }).join(" · ") + '</span></div>';
-      }).join("") + '</div>';
-    }
-    $("r-body").innerHTML = html;
+      toast(hwEditId ? "Homework replaced" : "Published"); hwEditId = null; hwDraft = null; hwParsed = null; hwLoad();
+    }).catch(function (e) { b.disabled = false; fail(e); });
   }
 
-  // ================= Class questions =================
-  var PQ = { groups: [], poll: null };
-  function pqGroups() {
-    call("poll_groups").then(function (r) {
-      PQ.groups = r.groups || [];
-      var cur = $("pq-group").value;
-      $("pq-group").innerHTML = PQ.groups.map(function (g) { return '<option value="' + g.id + '">' + (g.demo ? "Demo (Year " + g.year + ")" : g.year + esc(g.name)) + '</option>'; }).join("") || '<option value="">No groups yet</option>';
-      if (cur) $("pq-group").value = cur;
-      pqState();
-    }).catch(function () {});
-  }
-  function pqState() {
-    var gid = $("pq-group").value; if (!gid) { $("pq-out").innerHTML = ""; return; }
-    call("poll_state", { group_id: gid }).then(function (r) {
-      PQ.poll = r.poll; $("pq-devices").textContent = r.devices + " device" + (r.devices === 1 ? "" : "s") + " signed in to this group.";
-      var p = r.poll;
-      if (!p) { $("pq-out").innerHTML = '<p style="color:var(--muted)">No question running. Start one above.</p>'; return; }
-      var labels = p.kind === "tf" ? ["True", "False"] : ["A", "B", "C", "D"], max = Math.max.apply(null, p.counts.concat([1]));
-      $("pq-out").innerHTML = '<p style="margin:0 0 10px;font-weight:700">' + (p.closed ? "Answers closed" : "Answers open") + ' · ' + p.total + ' answer' + (p.total === 1 ? "" : "s") + '</p><div class="pq-bars">' +
-        labels.map(function (l, i) {
-          return '<div class="pq-bar' + (p.correct === i ? " right" : "") + '"><span class="pq-l">' + l + '</span><span class="pq-track"><i style="width:' + Math.round(100 * p.counts[i] / max) + '%"></i></span><span class="pq-n">' + p.counts[i] + '</span>' +
-            (p.correct == null ? '<button class="small-btn" type="button" data-pqright="' + i + '">Reveal as answer</button>' : (p.correct === i ? '<b style="color:var(--ok)">✓ Answer</b>' : '')) + '</div>';
-        }).join("") + '</div><div class="acts" style="margin-top:12px">' + (p.closed ? "" : '<button class="btn ghost" type="button" id="pq-close">Close answers</button>') +
-        '<button class="small-btn" type="button" id="pq-end">Finish this question</button></div>';
-    }).catch(function () {});
-  }
-  function pqStart(kind) { var gid = $("pq-group").value; if (!gid) return; call("poll_start", { group_id: gid, kind: kind }).then(function () { toast("Question started"); pqState(); }); }
-  $("pq-abcd").addEventListener("click", function () { pqStart("abcd"); });
-  $("pq-tf").addEventListener("click", function () { pqStart("tf"); });
-  $("pq-group").addEventListener("change", pqState);
-  $("pq-out").addEventListener("click", function (e) {
-    if (!PQ.poll) return;
-    var r = e.target.closest("[data-pqright]");
-    if (r) { call("poll_reveal", { id: PQ.poll.id, correct: Number(r.dataset.pqright) }).then(pqState); return; }
-    if (e.target.closest("#pq-close")) call("poll_close", { id: PQ.poll.id }).then(pqState);
-    if (e.target.closest("#pq-end")) call("poll_end", { id: PQ.poll.id }).then(pqState);
-  });
-
-
-  // ================= Worksheets and Prep & homework (by year and term) =================
-  var YEAR = null, OPEN = {}, LIVEDATA = "";
-  try { YEAR = Number(localStorage.getItem("abity-admin-year")) || null; } catch (e) {}
-  function myGroups() { return D.groups.filter(function (g) { return !WHO || g.teacher_id === WHO; }); }
-  function yearsWith(fn) { var y = {}; myGroups().forEach(function (g) { if (fn(g)) y[g.year] = 1; }); return Object.keys(y).map(Number).sort(function (a, b) { return a - b; }); }
-  function yearBar(el, years) {
-    if (years.indexOf(YEAR) < 0) YEAR = years[0] || null;
-    $(el).innerHTML = years.map(function (y) { return '<button type="button" data-year="' + y + '" aria-pressed="' + (y === YEAR) + '">Year ' + y + '</button>'; }).join("") || '<span class="hint" style="padding:8px">No classes yet: add them in Setup.</span>';
-  }
-  function ago(at) {
-    if (!at) return ""; var d = (Date.now() - Date.parse(at)) / 864e5;
-    return d < 1 ? "today" : d < 2 ? "yesterday" : Math.floor(d) + " days ago";
-  }
-  function termCard(key, open, head, sum, body) {
-    var isOpen = OPEN[key] !== undefined ? OPEN[key] : open;
-    return '<details class="tm" data-key="' + key + '"' + (isOpen ? " open" : "") + '><summary>' + head + '<span class="tsum">' + sum + '</span></summary><div class="tbody">' + body + '</div></details>';
-  }
-  function courseName(c) { return { ks3: "Key Stage 3", gcse2: "GCSE (two-year)", gcse3: "GCSE (three-year)", alevel: "A Level" }[c] || c; }
-
-  function drawWS() {
-    var years = yearsWith(function () { return true; });
-    yearBar("ws-years", years);
-    if (!YEAR) { $("ws-body").innerHTML = ""; return; }
-    var gs = myGroups().filter(function (g) { return g.year === YEAR; }), courses = {};
-    gs.forEach(function (g) { (courses[g.course] = courses[g.course] || []).push(g); });
-    var html = "";
-    Object.keys(courses).forEach(function (c) {
-      var cls = courses[c];
-      if (Object.keys(courses).length > 1) html += '<h2 class="course-h">' + courseName(c) + '</h2>';
-      var head = '<tr><th>' + (c === "ks3" ? "Workbook lesson" : "Worksheet") + '</th>' + cls.map(function (g) { return '<th>' + esc(gName(g)) + '</th>'; }).join("") + (cls.length > 1 ? '<th></th>' : "") + '</tr>';
-      if (c === "ks3") {
-        var items = D.items.filter(function (i) { return i.year === YEAR; });
-        if (!items.length) { html += '<p class="lede">No workbooks set up for Year ' + YEAR + ' yet.</p>'; return; }
-        for (var t = 1; t <= 6; t++) {
-          var its = items.filter(function (i) { return i.term === t; }); if (!its.length) continue;
-          var rows = "", on = 0, tot = 0;
-          its.forEach(function (it) {
-            it.lessons.forEach(function (l) {
-              var label = l.lesson === "WS" ? "Workshop" : "Lesson " + l.lesson.slice(1);
-              rows += '<tr><td><span class="ln">' + esc(it.title) + ' · ' + label + '</span><span class="lm">' + esc(l.lesson === "WS" ? "Extra quests" : l.title) + '</span></td>' +
-                cls.map(function (g) {
-                  var o = D.switches.some(function (x) { return x.group_id === g.id && x.item === it.item && x.lesson === l.lesson; }); tot++; if (o) on++;
-                  return '<td><button type="button" class="sw" role="switch" aria-checked="' + o + '" aria-label="' + esc(gName(g) + " " + it.title + " " + label) + '" data-k3="' + g.id + '|' + it.item + '|' + l.lesson + '"></button></td>';
-                }).join("") + (cls.length > 1 ? '<td><button type="button" class="allbtn" data-k3all="' + it.item + '|' + l.lesson + '">All</button></td>' : "") + '</tr>';
-            });
-          });
-          html += termCard(YEAR + "-ks3-" + t, on > 0, '<span class="tno">Term ' + t + '</span><span class="tname">' + esc(its.map(function (i) { return i.title; }).join(", ")) + '</span>',
-            on + " of " + tot + " open", '<table class="grid-ws">' + head + rows + '</table>');
-        }
-        return;
-      }
-      var sow = SOW[c];
-      if (!sow || !sow.years[YEAR]) { html += '<p class="lede">The ' + courseName(c) + ' scheme of work for Year ' + YEAR + ' isn\'t on the site yet.</p>'; return; }
-      var Y = sow.years[YEAR];
-      for (var t2 = 1; t2 <= 6; t2++) {
-        var ls = Y.lessons.filter(function (l) { return l.term === t2 && l.kind === "lesson"; }); if (!ls.length) continue;
-        var bl = ls.filter(function (l) { return built(c, l.id, "ws"); }), nb = ls.filter(function (l) { return !built(c, l.id, "ws"); });
-        var r2 = "", on2 = 0;
-        bl.forEach(function (l) {
-          r2 += '<tr><td><span class="ln">L' + l.lesson + ' · ' + esc(l.focus) + '</span><span class="lm">Week ' + l.week + ' · spec ' + esc(l.spec) + ' · <a href="/gcse/ws/' + esc(l.id) + '" target="_blank" rel="noopener">Preview ↗</a></span></td>' +
-            cls.map(function (g) {
-              var at = sentAt(g.id, "ws", l.id); if (at) on2++;
-              return '<td><button type="button" class="sw" role="switch" aria-checked="' + !!at + '" aria-label="' + esc(gName(g) + " " + l.focus) + '" data-ws2="' + g.id + '|' + l.id + '"></button><span class="sw-at">' + ago(at) + '</span></td>';
-            }).join("") + (cls.length > 1 ? '<td><button type="button" class="allbtn" data-wsall="' + l.id + '">All</button></td>' : "") + '</tr>';
-        });
-        var body = bl.length ? '<table class="grid-ws">' + head + r2 + '</table>' : '<p class="unbuilt" style="margin-top:0">No worksheets built for this term yet.</p>';
-        if (nb.length && bl.length) body += '<details class="unbuilt"><summary>' + nb.length + ' more lesson' + (nb.length === 1 ? "" : "s") + ' without a worksheet yet</summary><ul>' + nb.map(function (l) { return '<li>L' + l.lesson + ' · ' + esc(l.focus) + '</li>'; }).join("") + '</ul></details>';
-        html += termCard(YEAR + "-" + c + "-" + t2, bl.length > 0 && (on2 > 0 || t2 === Math.min.apply(null, cls.map(function (g) { return g.pos_term || 1; }))),
-          '<span class="tno">Term ' + t2 + '</span><span class="tname">' + esc(Y.terms[t2] || "") + '</span>', bl.length ? on2 + " open · " + bl.length + " built of " + ls.length : "nothing built yet", body);
-      }
-    });
-    $("ws-body").innerHTML = html || '<p class="lede">No classes in Year ' + YEAR + '.</p>';
-  }
-
-  function drawLinks() {
-    var years = yearsWith(function (g) { return g.course !== "ks3"; });
-    yearBar("ln-years", years);
-    if (!YEAR) { $("ln-body").innerHTML = '<p class="lede">Prep and homework links are for GCSE and A Level classes.</p>'; return; }
-    var gs = myGroups().filter(function (g) { return g.year === YEAR && g.course !== "ks3"; }), courses = {}, html = "";
-    gs.forEach(function (g) { (courses[g.course] = courses[g.course] || []).push(g); });
-    Object.keys(courses).forEach(function (c) {
-      var cls = courses[c], sow = SOW[c];
-      if (Object.keys(courses).length > 1) html += '<h2 class="course-h">' + courseName(c) + '</h2>';
-      if (!sow || !sow.years[YEAR]) { html += '<p class="lede">The ' + courseName(c) + ' scheme of work for Year ' + YEAR + ' isn\'t on the site yet.</p>'; return; }
-      var Y = sow.years[YEAR];
-      for (var t = 1; t <= 6; t++) {
-        var wks = weeksOf(c, YEAR).filter(function (w) { return w.term === t; }); if (!wks.length) continue;
-        var nPrep = 0, nHw = 0, body = "";
-        wks.forEach(function (w) {
-          var ls = lessonsOf(c, w).filter(function (l) { return l.kind === "lesson"; }), hw = HWL && HWL.homeworks.find(function (h) { return h.course === c && h.sow_id === w.key; }), plan = hwPlan(c, w);
-          body += '<div class="wkrow"><div class="wkno">Week ' + w.week + '</div><div>' +
-            ls.map(function (l) {
-              var b = built(c, l.id, "prep"); if (b) nPrep++;
-              return '<div class="lk' + (b ? "" : " off") + '"><span class="k">Prep</span><span class="t">L' + l.lesson + ' · ' + esc(l.focus) + '</span>' +
-                (b ? '<button type="button" class="cp" data-copy="' + esc(prepLink(l)) + '">Copy link</button>' : '<span class="nb">not built yet</span>') + '</div>';
-            }).join("") +
-            '<div class="lk' + (hw ? "" : " off") + '"><span class="k hw">Homework</span><span class="t">' + esc(hw ? hw.title : plan ? (plan.new || plan.type || "Homework") : "No homework this week") + '</span>' +
-              (hw ? '<button type="button" class="cp" data-copy="' + esc(SITE + "/hw/" + hw.code) + '">Copy link</button><a class="cp" href="' + esc(SITE + "/hw/" + hw.code) + '?preview=1" target="_blank" rel="noopener">Preview ↗</a><span class="nb">' + hw.submitted + ' handed in</span>' : plan ? '<span class="nb">not in the library yet</span>' : "") + '</div>';
-          if (hw) nHw++;
-          var any = ls.some(function (l) { return built(c, l.id, "prep"); }) || hw;
-          if (any) body += '<div class="send"><span>Copy Teams message for</span>' + cls.map(function (g) {
-              var sent = (ls.some(function (l) { return built(c, l.id, "prep"); }) ? sentAt(g.id, "prep", w.key) : true) && (!hw || sentAt(g.id, "hw", hw.id));
-              return '<button type="button" class="cls' + (sent ? " sent" : "") + '" data-tm="' + g.id + '|' + w.key + '">' + (sent ? "✓ " : "") + esc(gName(g)) + '</button>';
+  // ---------- KS3 class results (side panel) ----------
+  var RES = null;
+  function results(gid, item, lesson) {
+    var g = gById(gid), it = D.items.find(function (i) { return i.item === item; });
+    RES = { gid: gid, item: item, lesson: lesson };
+    call("results", { year: g.year, group_id: gid, item: item }).then(function (r) {
+      if (!RES || RES.gid !== gid) return;
+      var qs = r.questions || [], conf = r.confidence || [], lessons = [];
+      qs.forEach(function (q) { if (lessons.indexOf(q.lesson) < 0) lessons.push(q.lesson); });
+      if (!lesson || lessons.indexOf(lesson) < 0) { lesson = lessons[0]; qs.forEach(function (q) { if (q.counts.some(function (c) { return c > 0; })) lesson = q.lesson; }); }
+      RES.lesson = lesson;
+      var KINDS = { dn: "Do now", hg: "Hinge question", ex: "Exit ticket" }, last = "";
+      var html = '<div class="gp-h"><div><h3>' + esc(gName(g)) + ' · ' + esc(it.title) + '</h3><span class="meta">Anonymous: one answer per device, no names</span></div><button type="button" class="small-btn" data-close>Close</button></div>' +
+        '<div class="chips">' + lessons.map(function (l) { return '<button type="button" data-rl="' + l + '" aria-pressed="' + (l === lesson) + '">Lesson ' + l.slice(1) + '</button>'; }).join("") + '</div>';
+      if (!lesson) html += '<p class="none">No quiz questions in this workbook yet.</p>';
+      else {
+        html += '<div class="acts" style="margin-bottom:10px"><button type="button" class="small-btn" data-rl="' + lesson + '">Refresh</button><button type="button" class="small-btn danger" data-rclear="' + lesson + '">Clear Lesson ' + lesson.slice(1) + '</button></div>';
+        qs.filter(function (q) { return q.lesson === lesson; }).forEach(function (q) {
+          if (q.kind !== last) { html += '<h4 class="kind-h">' + (KINDS[q.kind] || q.kind) + '</h4>'; last = q.kind; }
+          var n = q.counts.reduce(function (a, b) { return a + b; }, 0), right = q.counts[q.answer] || 0, worst = -1, wmax = 0;
+          q.counts.forEach(function (c, i) { if (i !== q.answer && c > wmax) { wmax = c; worst = i; } });
+          html += '<div class="rq"><h3>' + esc(q.q) + '</h3><p class="score">' + (n ? '<b>' + right + ' of ' + n + '</b> correct (' + Math.round(100 * right / n) + '%)' : "No answers yet") + '</p>' +
+            q.opts.map(function (o, i) {
+              var c = q.counts[i] || 0, pc = n ? Math.round(100 * c / n) : 0;
+              return '<div class="opt' + (i === q.answer ? " right" : "") + (i === worst ? " common" : "") + '"><span>' + "ABCD"[i] + '. ' + esc(o) + (i === q.answer ? " ✓" : "") + '</span><span class="meter"><i style="width:' + pc + '%"></i></span><span class="n">' + c + '</span></div>';
             }).join("") + '</div>';
-          body += '</div></div>';
         });
-        html += termCard("ln-" + YEAR + "-" + c + "-" + t, t === Math.min.apply(null, cls.map(function (g) { return g.pos_term || 1; })),
-          '<span class="tno">Term ' + t + '</span><span class="tname">' + esc(Y.terms[t] || "") + '</span>', nPrep + " prep" + (nPrep === 1 ? "" : "s") + " · " + nHw + " homework" + (nHw === 1 ? "" : "s") + " ready", body);
+        var cs = conf.filter(function (c) { return c.lesson === lesson; }), LBL = ["Not yet", "Getting there", "Got it"], COL = ["#dc2626", "#d97706", "#15803d"];
+        if (cs.length) html += '<h4 class="kind-h">How confident they are</h4>' + cs.map(function (c) {
+          var n = c.counts.reduce(function (a, b) { return a + b; }, 0);
+          return '<div class="rq"><b>' + esc(c.text) + '</b><div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--lock-soft);margin:6px 0">' +
+            c.counts.map(function (v, i) { return n ? '<i style="width:' + (100 * v / n) + '%;background:' + COL[i] + '"></i>' : ""; }).join("") + '</div><span style="font-size:14px">' +
+            c.counts.map(function (v, i) { return '<span style="color:' + COL[i] + ';font-weight:700">' + LBL[i] + '</span> ' + v; }).join(" · ") + '</span></div>';
+        }).join("");
       }
+      var ov = $("ov") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "ov", className: "overlay" }));
+      ov.innerHTML = '<div class="panel" role="dialog" aria-label="Class results">' + html + '</div>';
+    }).catch(fail);
+  }
+
+  // ---------- Settings ----------
+  function drawSettings() {
+    $("t-table").innerHTML = '<table><thead><tr><th>Name</th><th>Email</th><th>Groups</th><th></th></tr></thead><tbody>' + D.teachers.map(function (t) {
+      var gs = D.groups.filter(function (g) { return g.teacher_id === t.id; }).map(gName);
+      return '<tr><td><input type="text" id="tn-' + t.id + '" value="' + esc(t.name) + '" maxlength="40" aria-label="Name"></td><td><input type="text" id="te-' + t.id + '" value="' + esc(t.email) + '" aria-label="Email"></td>' +
+        '<td style="font-size:14px">' + (gs.length ? esc(gs.join(", ")) : "None") + '</td><td><div class="acts"><button type="button" class="small-btn" data-tsave="' + t.id + '">Save</button><button type="button" class="small-btn danger" data-tdel="' + t.id + '">Remove</button></div></td></tr>';
+    }).join("") + '</tbody></table>';
+    var tOpts = function (sel) { return '<option value="">No teacher</option>' + D.teachers.map(function (t) { return '<option value="' + t.id + '"' + (t.id === sel ? " selected" : "") + '>' + esc(t.name) + '</option>'; }).join(""); };
+    var rows = "", last = null;
+    D.groups.filter(function (g) { return g.year <= 11; }).forEach(function (g) {
+      var sec = g.course === "ks3" ? "Year " + g.year + " · KS3" : "Year " + g.year + " · GCSE";
+      if (sec !== last) { rows += '<tr><th colspan="5" style="padding-top:16px">' + sec + '</th></tr>'; last = sec; }
+      rows += '<tr><td><b>' + esc(gName(g)) + '</b></td><td><select data-gteacher="' + g.id + '" aria-label="Teacher for ' + esc(gName(g)) + '">' + tOpts(g.teacher_id) + '</select></td>' +
+        '<td>' + (g.course === "ks3" ? "KS3" : '<select data-gcourse="' + g.id + '" aria-label="Course for ' + esc(gName(g)) + '"><option value="gcse3"' + (g.course === "gcse3" ? " selected" : "") + '>GCSE three-year</option><option value="gcse2"' + (g.course === "gcse2" ? " selected" : "") + '>GCSE two-year</option></select>') + '</td>' +
+        '<td><code class="lnk">/c/' + esc(g.link) + '</code></td><td><div class="acts"><button type="button" class="small-btn main" data-copy="' + esc(classLink(g)) + '" data-msg="Class link for ' + esc(gName(g)) + ' copied">Copy</button>' +
+        '<button type="button" class="small-btn" data-glink="' + g.id + '">New link</button><button type="button" class="small-btn danger" data-gout="' + g.id + '">Sign out devices</button></div></td></tr>';
     });
-    $("ln-body").innerHTML = html;
+    $("g-table").innerHTML = '<table><thead><tr><th>Group</th><th>Teacher</th><th>Course</th><th>Class link</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
-  function teamsMessage(g, key) {
-    var w = null; sowYears(g.course).some(function (y) { w = weeksOf(g.course, y).find(function (x) { return x.key === key; }); return !!w; });
-    var ls = lessonsOf(g.course, w).filter(function (l) { return l.kind === "lesson" && built(g.course, l.id, "prep"); });
-    var hw = HWL && HWL.homeworks.find(function (h) { return h.course === g.course && h.sow_id === key; });
-    var parts = [];
-    if (ls.length) parts.push("Computer Science prep for " + weekLabel(w) + ". Work through each page before its lesson:\n" + ls.map(function (l) { return "• Lesson " + l.lesson + ": " + l.focus + " " + prepLink(l); }).join("\n"));
-    if (hw) parts.push("Homework: " + hw.title + ". Due Friday after school. Sign in to abity first, then open: " + SITE + "/hw/" + hw.code);
-    return { text: parts.join("\n\n"), prep: ls.length > 0, hw: hw };
-  }
-  // Live: reload every 10 seconds while one of these pages is open (picks up a colleague's changes)
-  function liveTick() {
-    if (document.hidden || (TAB !== "ws" && TAB !== "links")) return;
-    call("list").then(function (r) {
-      var sig = JSON.stringify([r.sent, r.switches, r.groups]);
-      $(TAB === "ws" ? "ws-live" : "ln-live").classList.remove("off");
-      if (sig !== LIVEDATA) { LIVEDATA = sig; D = r; draw(); }
-    }).catch(function () { $(TAB === "ws" ? "ws-live" : "ln-live").classList.add("off"); });
-  }
-  function needSow() { var cs = {}; D.groups.forEach(function (g) { if (g.course !== "ks3") cs[g.course] = 1; }); return Promise.all(Object.keys(cs).map(sowLoad)); }
-  document.addEventListener("toggle", function (e) { var d = e.target; if (d.classList && d.classList.contains("tm")) OPEN[d.dataset.key] = d.open; }, true);
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest("button, a"); if (!b || !D) return;
-    if (b.dataset.year && (TAB === "ws" || TAB === "links")) { YEAR = Number(b.dataset.year); try { localStorage.setItem("abity-admin-year", YEAR); } catch (x) {} draw(); return; }
-    if (b.dataset.copy) { copy(b.dataset.copy, "Link copied"); return; }
-    var flip = function (promise) { b.disabled = true; promise.then(function () { return call("list"); }).then(function (r) { D = r; LIVEDATA = JSON.stringify([r.sent, r.switches, r.groups]); draw(); }).catch(function () { b.disabled = false; toast("Couldn't save. Try again."); }); };
-    if (b.dataset.ws2) { var p = b.dataset.ws2.split("|"), on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", String(on)); flip(call("mark", { group_id: p[0], kind: "ws", ref: p[1], on: on })); return; }
-    if (b.dataset.wsall) { var gsA = myGroups().filter(function (g) { return g.year === YEAR && g.course !== "ks3"; }), allOn = gsA.every(function (g) { return sentAt(g.id, "ws", b.dataset.wsall); });
-      flip(Promise.all(gsA.map(function (g) { return call("mark", { group_id: g.id, kind: "ws", ref: b.dataset.wsall, on: !allOn }); }))); return; }
-    if (b.dataset.k3) { var q = b.dataset.k3.split("|"), on3 = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", String(on3)); flip(call("switch", { group_id: q[0], item: q[1], lesson: q[2], on: on3 })); return; }
-    if (b.dataset.k3all) { var r3 = b.dataset.k3all.split("|"), gs3 = myGroups().filter(function (g) { return g.year === YEAR && g.course === "ks3"; }),
-      all3 = gs3.every(function (g) { return D.switches.some(function (x) { return x.group_id === g.id && x.item === r3[0] && x.lesson === r3[1]; }); });
-      flip(Promise.all(gs3.map(function (g) { return call("switch", { group_id: g.id, item: r3[0], lesson: r3[1], on: !all3 }); }))); return; }
-    if (b.dataset.tm) {
-      var m = b.dataset.tm.split("|"), g = D.groups.find(function (x) { return x.id === m[0]; }), msg = teamsMessage(g, m[1]);
-      copy(msg.text, "Teams message for " + gName(g) + " copied");
-      var ps = []; if (msg.prep) ps.push(call("mark", { group_id: g.id, kind: "prep", ref: m[1], on: true })); if (msg.hw) ps.push(call("mark", { group_id: g.id, kind: "hw", ref: msg.hw.id, on: true }));
-      flip(Promise.all(ps)); return;
-    }
+  $("f-teacher").addEventListener("submit", function (e) {
+    e.preventDefault(); $("t-err").textContent = "";
+    call("teacher_save", { name: $("t-name").value, email: $("t-email").value }).then(function (r) {
+      if (!r.ok) { $("t-err").textContent = r.error || "Couldn't save."; return; }
+      $("t-name").value = ""; $("t-email").value = ""; toast("Teacher added"); return load();
+    }).catch(fail);
+  });
+  $("f-admin").addEventListener("submit", function (e) {
+    e.preventDefault(); var v = $("admin-new").value; $("admin-err").textContent = "";
+    if (v.length < 10) { $("admin-err").textContent = "Use 10 or more characters."; return; }
+    if (!confirm("Change the admin password? Tell anyone else who uses the admin.")) return;
+    call("admin_pw", { new: v }).then(function (r) {
+      if (!r.ok) { $("admin-err").textContent = r.error || "Couldn't change it."; return; }
+      PW = v; try { sessionStorage.setItem("abity-admin", PW); } catch (er) {} $("admin-new").value = ""; toast("Admin password changed");
+    }).catch(fail);
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.dataset.gteacher) call("group_set", { group_id: el.dataset.gteacher, teacher_id: el.value }).then(load).then(function () { toast("Saved"); }).catch(fail);
+    if (el.dataset.gcourse) call("group_set", { group_id: el.dataset.gcourse, course: el.value }).then(function () { sowLoad(el.value); return load(); }).then(function () { toast("Saved"); }).catch(fail);
   });
 
-  // ================= Tabs, login, clicks =================
+  // ---------- Tabs, login and clicks ----------
   function tab(t) {
     TAB = t;
-    document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === t || (b.dataset.tab === "library" && (t === "settings" || t === "results")))); });
-    document.querySelectorAll("[data-sub]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sub === t)); });
-    show("p-" + t); clearInterval(timer); timer = null;
-    if (t === "results") { results(); timer = setInterval(function () { if (!document.hidden) results(true); }, 10000); }
-    if (t === "questions") { pqGroups(); timer = setInterval(function () { if (!document.hidden) pqState(); }, 2000); }
-    if (t === "week" || t === "library") hwLoad().catch(function () {});
-    if (t === "settings") sowLoad("gcse2").then(function () { gForm(null); });
-    if (t === "ws" || t === "links") { needSow().then(draw); if (t === "links") hwLoad().catch(function () {}); timer = setInterval(liveTick, 10000); }
+    document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === t)); });
+    show("p-" + t);
+    if (t === "homework") hwLoad().catch(function () {});
     draw();
   }
   document.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.tab); }); });
-  document.querySelectorAll("[data-sub]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.sub); }); });
-  $("who").addEventListener("change", function () { WHO = this.value; try { localStorage.setItem("abity-admin-who", WHO); } catch (e) {} if (TAB === "results") results(); draw(); });
-  function start(r) { D = r; $("tabs").classList.remove("hidden"); tab("ws"); }
+  $("who").addEventListener("change", function () { WHO = this.value; try { localStorage.setItem("abity-admin-who", WHO); } catch (e) {} draw(); });
+  function start(r) {
+    D = r; $("tabs").classList.remove("hidden");
+    Promise.all([sowLoad("gcse3"), sowLoad("gcse2")]).then(draw);
+    tab("lessons");
+  }
   $("f-login").addEventListener("submit", function (e) {
     e.preventDefault(); PW = $("admin-pw").value;
     var b = this.querySelector("button"); b.disabled = true;
     Abity.rpc("site_admin", { p_pw: PW, p_action: "list" }).then(function (r) {
       if (!r.ok) { $("login-err").textContent = r.wait ? "Too many wrong tries. Wait 15 minutes." : "That password isn't right."; PW = null; return; }
-      try { sessionStorage.setItem("abity-admin", PW); } catch (e) {}
+      try { sessionStorage.setItem("abity-admin", PW); } catch (er) {}
       $("admin-pw").value = ""; start(r);
     }).catch(function () { $("login-err").textContent = "Can't reach the server."; }).then(function () { b.disabled = false; });
   });
   $("logout").addEventListener("click", function () { logout(); });
-  function demo(year) {
-    var w = window.open("about:blank", "_blank");
-    call("demo", { year: year }).then(function (r) {
-      if (!r.ok) { if (w) w.close(); toast("Couldn't start the demo."); return; }
-      Abity.setMe({ token: r.token, year: r.year, group: r.group, name: "Demo Student" });
-      if (w) w.location = "/group"; else location.href = "/group";
-    }).catch(function () { if (w) w.close(); });
+
+  // Open one slide and close its siblings (only one year, one group, one term open at a time)
+  function toggle(btn, field, key, slideKey) {
+    var p = key.split("|"), st = OPEN[TAB][p[0]], nv = field === "year" ? +p[1] : p[1];
+    st[field] = st[field] === nv ? null : nv;
+    if (field === "year") st.group = null;
+    st.term = null; saveOpen();
+    var host = btn.closest(field === "year" ? ".ks" : ".in");             // the section holding these buttons and their slides
+    btn.parentNode.querySelectorAll(field === "year" ? ".yr-btn" : ".g-btn").forEach(function (b) { b.setAttribute("aria-expanded", String(b === btn && st[field] != null)); });
+    host.querySelectorAll(":scope > .slide").forEach(function (s) { s.classList.toggle("open", st[field] != null && s.dataset.slide === slideKey); });
+    if (field === "group") host.querySelectorAll(".t-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+    if (field === "group") host.querySelectorAll(".gp > .slide").forEach(function (s) { s.classList.remove("open"); });
   }
-  $("demo").addEventListener("click", function () { demo(7); });
-  $("demo10").addEventListener("click", function () { demo(10); });
 
   document.addEventListener("click", function (e) {
-    var el, g = D && D.groups.find(function (x) { return x.id === WG; });
-    // This week
-    if ((el = e.target.closest("[data-wg]"))) { WG = el.dataset.wg; VIEW = null; try { localStorage.setItem("abity-admin-group", WG); } catch (er) {} drawWeek(); return; }
-    if ((el = e.target.closest("[data-view]"))) { var by = +el.dataset.view; VIEW = by ? Object.assign({ course: g.course }, shift(g.course, VIEW, by)) : null; drawWeek(); return; }
-    if ((el = e.target.closest("[data-setpos]"))) {
-      var k = el.dataset.setpos.match(/^y(\d+)-t(\d+)-w(\d+)$/);
-      call("group_pos", { group_id: g.id, pos_year: +k[1], pos_term: +k[2], pos_week: +k[3] }).then(function () { VIEW = null; toast(gName(g) + " is now on Term " + k[2] + ", Week " + k[3]); return load(); }).catch(function () {});
+    var el;
+    if ((el = e.target.closest(".yr-btn"))) { var y = el.dataset.year.split("|"); toggle(el, "year", el.dataset.year, y[0] + "-" + y[1]); return; }
+    if ((el = e.target.closest(".g-btn"))) { var gid = el.dataset.group.split("|")[1]; toggle(el, "group", el.dataset.group, "g-" + gid); return; }
+    if ((el = e.target.closest(".t-btn"))) {
+      var p = el.dataset.term.split("|"), st = OPEN[TAB].ks4, t = +p[1];
+      st.term = st.term === t ? null : t; saveOpen();
+      var gp = el.closest(".gp");
+      gp.querySelectorAll(".t-btn").forEach(function (b) { b.setAttribute("aria-expanded", String(b === el && st.term === t)); });
+      gp.querySelectorAll(":scope > .slide").forEach(function (s) { s.classList.toggle("open", st.term === t && s.dataset.slide === "t-" + p[0] + "-" + t); });
       return;
     }
-    if ((el = e.target.closest("[data-prep]"))) { var key = el.dataset.prep; copy(prepMessage(g, key), "Teams message copied: paste it into the class team"); mark(g, "prep", key, true); return; }
-    if ((el = e.target.closest("[data-hwmsg]"))) {
-      var h = HWL.homeworks.find(function (x) { return x.id === el.dataset.hwmsg; });
-      copy("Homework: " + h.title + ". Due Friday after school. Sign in to abity first, then open: " + SITE + "/hw/" + h.code, "Teams message copied: paste it into the class team");
-      mark(g, "hw", h.id, true); return;
-    }
-    if ((el = e.target.closest("[data-unmark]"))) { var p = el.dataset.unmark.split("|"); mark(g, p[0], p[1], false); return; }
-    if ((el = e.target.closest("[data-ws]"))) {
-      var on = el.dataset.on === "true"; el.disabled = true;
-      mark(g, "ws", el.dataset.ws, on).then(function () { toast(on ? "Worksheet open for " + gName(g) : "Worksheet closed"); }).catch(function () { el.disabled = false; });
+    if ((el = e.target.closest("[data-copy]"))) { copy(el.dataset.copy, el.dataset.msg); return; }
+    if ((el = e.target.closest("[data-k3]"))) {
+      var k = el.dataset.k3.split("|"), on = el.getAttribute("aria-checked") !== "true";
+      el.setAttribute("aria-checked", String(on)); el.disabled = true;
+      call("switch", { group_id: k[0], item: k[1], lesson: k[2], on: on }).then(function () {
+        D.switches = D.switches.filter(function (s) { return !(s.group_id === k[0] && s.item === k[1] && s.lesson === k[2]); });
+        if (on) D.switches.push({ group_id: k[0], item: k[1], lesson: k[2] });
+        el.disabled = false; toast((on ? "Opened for " : "Closed for ") + gName(gById(k[0])));
+      }).catch(function (er) { el.setAttribute("aria-checked", String(!on)); el.disabled = false; fail(er); });
       return;
     }
-    if ((el = e.target.closest(".tog"))) {
-      var t2 = el, on2 = t2.getAttribute("aria-pressed") !== "true", all = $("ks3-all") && $("ks3-all").checked; t2.disabled = true;
-      (all ? call("switch_year", { year: g.year, item: t2.dataset.item, lesson: t2.dataset.lesson, on: on2 }) : call("switch", { group_id: g.id, item: t2.dataset.item, lesson: t2.dataset.lesson, on: on2 }))
-        .then(load).then(function () { toast((on2 ? "Opened" : "Closed") + (all ? " for every Year " + g.year + " group" : " for " + gName(g))); })
-        .catch(function (err) { if (err.message !== "auth") toast("Couldn't save. Check your connection."); drawWeek(); });
+    if ((el = e.target.closest("[data-mark]"))) {
+      var m = el.dataset.mark.split("|"), on2 = el.getAttribute("aria-checked") !== "true";
+      el.setAttribute("aria-checked", String(on2)); el.disabled = true;
+      call("mark", { group_id: m[0], kind: m[1], ref: m[2], on: on2 }).then(function () {
+        D.sent = D.sent.filter(function (s) { return !(s.group_id === m[0] && s.kind === m[1] && s.ref === m[2]); });
+        if (on2) D.sent.push({ group_id: m[0], kind: m[1], ref: m[2], at: new Date().toISOString() });
+        el.disabled = false;
+        var what = { prep: on2 ? "Prep showing for " : "Prep hidden from ", ws: on2 ? "Worksheet open for " : "Worksheet closed for ", hw: on2 ? "Homework set for " : "Homework unset for " }[m[1]];
+        toast(what + gName(gById(m[0])));
+      }).catch(function (er) { el.setAttribute("aria-checked", String(!on2)); el.disabled = false; fail(er); });
       return;
     }
-    // Library
-    if ((el = e.target.closest("[data-lib]"))) { var q = el.dataset.lib.split("|"); LIB = { course: q[0], year: +q[1] }; drawLibrary(); return; }
-    if ((el = e.target.closest("[data-hcopy]"))) { copy(el.dataset.hcopy, "Link copied"); return; }
-    if ((el = e.target.closest("[data-hopen]"))) { call("hw_open", { id: el.dataset.hopen, on: el.dataset.on === "true" }).then(function () { toast(el.dataset.on === "true" ? "Opened" : "Closed"); hwLoad(); }).catch(function () {}); return; }
+    if ((el = e.target.closest("[data-copyall]"))) {
+      var c = el.dataset.copyall.split("|"), g = gById(c[0]), it = D.items.find(function (i) { return i.item === c[1]; });
+      if (!confirm("Make every Year " + g.year + " group match " + gName(g) + " for " + it.title + "? Their lesson switches change to the same as " + gName(g) + "'s.")) return;
+      call("switch_copy", { group_id: g.id, item: it.item }).then(load).then(function () { toast("Every Year " + g.year + " group now matches " + gName(g)); }).catch(fail);
+      return;
+    }
+    if ((el = e.target.closest("[data-results]"))) { var rr = el.dataset.results.split("|"); results(rr[0], rr[1]); return; }
+    if ((el = e.target.closest("[data-rl]"))) { results(RES.gid, RES.item, el.dataset.rl); return; }
+    if ((el = e.target.closest("[data-rclear]"))) {
+      if (!confirm("Clear the Lesson " + el.dataset.rclear.slice(1) + " results for " + gName(gById(RES.gid)) + "?")) return;
+      call("results_clear", { group_id: RES.gid, item: RES.item, lesson: el.dataset.rclear }).then(function () { toast("Cleared"); results(RES.gid, RES.item, RES.lesson); }).catch(fail);
+      return;
+    }
+    if (e.target.closest("[data-close]") || e.target.id === "ov") { var ov = $("ov"); if (ov) ov.remove(); RES = null; return; }
+    // Homework
+    if ((el = e.target.closest("[data-upload]"))) {
+      var u = el.dataset.upload.split("|"); hwEditId = null; hwParsed = null;
+      hwDraft = { course: u[0], year: u[1], sow: u[2], text: "" }; draw();
+      $("hw-text").scrollIntoView({ behavior: "smooth", block: "center" }); $("hw-file").focus();
+      return;
+    }
+    if ((el = e.target.closest("[data-hopen]"))) { var hp = el.dataset.hopen.split("|"); call("hw_open", { id: hp[0], on: hp[1] === "true" }).then(function () { toast(hp[1] === "true" ? "Opened" : "Closed"); hwLoad(); }).catch(fail); return; }
     if ((el = e.target.closest("[data-hedit]"))) {
       call("hw_get", { id: el.dataset.hedit }).then(function (r) {
-        var h = r.homework; hwEditId = h.id; $("hw-text").value = h.source; $("hw-year").value = String(h.year); $("hw-course").value = h.course || "";
-        sowLoad(h.course || "gcse2").then(function () { sowOptions(); $("hw-sow").value = h.sow_id || ""; });
-        $("hw-form-h").textContent = "Replacing: " + h.title; $("hw-publish").textContent = "Save changes"; $("hw-cancel").classList.remove("hidden");
-        $("hw-more").open = true; hwCheck(); $("hw-more").scrollIntoView({ behavior: "smooth" });
-      }).catch(function () {});
+        var h = r.homework; hwEditId = h.id; hwParsed = null;
+        hwDraft = { course: h.course || "", year: String(h.year), sow: h.sow_id || "", text: h.source };
+        draw(); hwCheck(); $("hw-text").scrollIntoView({ behavior: "smooth", block: "center" });
+      }).catch(fail);
       return;
     }
     if ((el = e.target.closest("[data-hreset]"))) {
-      if (!confirm("Let everyone hand this homework in again? Hand-ins already emailed are not affected. Anyone still on a follow-up task will need to start again.")) return;
-      call("hw_reset", { id: el.dataset.hreset }).then(function () { toast("Students can hand in again"); hwLoad(); }).catch(function () {});
+      if (!confirm("Let everyone hand this homework in again? Emails already sent are not affected.")) return;
+      call("hw_reset", { id: el.dataset.hreset }).then(function () { toast("Students can hand in again"); hwLoad(); }).catch(fail);
       return;
     }
     if ((el = e.target.closest("[data-hdel]"))) {
       if (!confirm("Delete this homework? Its link stops working. Emails already sent are not affected.")) return;
-      call("hw_delete", { id: el.dataset.hdel }).then(function () { toast("Deleted"); hwLoad(); }).catch(function () {});
-      return;
-    }
-    // Results
-    if ((el = e.target.closest("[data-ry]"))) { rYear = +el.dataset.ry; rGid = "all"; rItem = null; rLesson = null; results(); return; }
-    if ((el = e.target.closest("[data-rg]"))) { rGid = el.dataset.rg; results(); return; }
-    if ((el = e.target.closest("[data-ri]"))) { rItem = el.dataset.ri; rLesson = null; results(); return; }
-    if ((el = e.target.closest("[data-rl]"))) { rLesson = el.dataset.rl; drawResults(); return; }
-    if (e.target.closest("[data-rrefresh]")) { results(true); return; }
-    if (e.target.closest("[data-rclear]")) {
-      var who = rGid === "all" ? "every Year " + rYear + " group" : gName(D.groups.find(function (x) { return x.id === rGid; }) || { year: "", name: "" });
-      if (!confirm("Clear the Lesson " + rLesson.slice(1) + " results for " + who + "? The counts go back to zero.")) return;
-      call("results_clear", { year: rYear, group_id: rGid === "all" ? "" : rGid, item: rItem, lesson: rLesson }).then(function () { toast("Cleared"); results(true); }).catch(function () {});
+      call("hw_delete", { id: el.dataset.hdel }).then(function () { toast("Deleted"); hwLoad(); }).catch(fail);
       return;
     }
     // Settings
-    if ((el = e.target.closest("[data-gedit]"))) { gForm(D.groups.find(function (x) { return x.id === el.dataset.gedit; })); $("g-form").scrollIntoView({ behavior: "smooth" }); return; }
-    if ((el = e.target.closest("[data-gdel]"))) {
-      var gr = D.groups.find(function (x) { return x.id === el.dataset.gdel; });
-      if (!confirm("Delete group " + gName(gr) + "? Its students are signed out and its switches and sent history go too.")) return;
-      call("group_delete", { group_id: gr.id }).then(load).then(function () { toast("Group deleted"); }).catch(function () {});
-      return;
-    }
     if ((el = e.target.closest("[data-tsave]"))) {
       var id = el.dataset.tsave;
-      call("teacher_save", { id: id, name: $("tn-" + id).value, email: $("te-" + id).value }).then(function (r) { toast(r.ok ? "Saved" : (r.error || "Couldn't save")); return load(); }).catch(function () {});
+      call("teacher_save", { id: id, name: $("tn-" + id).value, email: $("te-" + id).value }).then(function (r) { toast(r.ok ? "Saved" : (r.error || "Couldn't save")); return load(); }).catch(fail);
       return;
     }
     if ((el = e.target.closest("[data-tdel]"))) {
       var tt = teacher(el.dataset.tdel);
-      if (!confirm("Remove " + tt.name + "? Their groups will have no teacher until you choose one, and their results go to the fallback address meanwhile.")) return;
-      call("teacher_delete", { id: tt.id }).then(load).then(function () { toast("Removed"); }).catch(function () {});
+      if (!confirm("Remove " + tt.name + "? Their groups will have no teacher until you choose one.")) return;
+      call("teacher_delete", { id: tt.id }).then(load).then(function () { toast("Removed"); }).catch(fail);
+      return;
+    }
+    if ((el = e.target.closest("[data-glink]"))) {
+      var gl = gById(el.dataset.glink);
+      if (!confirm("Make a new class link for " + gName(gl) + "? The old link stops working. Devices already signed in stay signed in.")) return;
+      call("group_link", { group_id: gl.id }).then(load).then(function () { toast("New link made for " + gName(gl)); }).catch(fail);
+      return;
+    }
+    if ((el = e.target.closest("[data-gout]"))) {
+      var go = gById(el.dataset.gout);
+      if (!confirm("Sign out every device in " + gName(go) + "? Students open the class link again to get back in.")) return;
+      call("group_signout", { group_id: go.id }).then(function () { toast(gName(go) + " signed out"); }).catch(fail);
+      return;
+    }
+    if ((el = e.target.closest("[data-demo]"))) {
+      var w = window.open("about:blank", "_blank"), yr = +el.dataset.demo;
+      call("demo", { year: yr }).then(function (r) {
+        if (!r.ok) { if (w) w.close(); toast("Couldn't start the demo."); return; }
+        Abity.setMe({ token: r.token, year: r.year, group: r.group, name: "Demo Student" });
+        if (w) w.location = "/group"; else location.href = "/group";
+      }).catch(function () { if (w) w.close(); });
     }
   });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("ov")) { $("ov").remove(); RES = null; } });
 
   if (PW) { Abity.rpc("site_admin", { p_pw: PW, p_action: "list" }).then(function (r) { if (r.ok) start(r); else logout(); }).catch(function () { logout("Can't reach the server."); }); }
   else show("login");
 })();
 </script>
-<script src="/nav.js"></script>
 </body>
 </html>
