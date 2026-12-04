@@ -175,6 +175,11 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
       <p class="err" id="admin-err" role="alert"></p></form>
     </div>
 
+    <div class="card set"><h2>Signed-in laptops</h2>
+      <p style="margin:0 0 12px">After you log in once, a laptop opens admin and the class board without the password for a year. <b>Log out</b> (top right) forgets this laptop. If a laptop is lost or shared, forget them all.</p>
+      <button type="button" class="small-btn danger" id="forget-all">Forget every laptop</button>
+    </div>
+
     <div class="card set"><h2>See what students see</h2>
       <p style="margin:0 0 12px">Opens the student site as a hidden demo group with everything open.</p>
       <div class="acts"><button class="small-btn" type="button" data-demo="7">Demo as Year 7 ↗</button><button class="small-btn" type="button" data-demo="10">Demo as GCSE ↗</button></div>
@@ -206,7 +211,8 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   var COURSE = { ks3: "Key Stage 3", gcse3: "GCSE three-year", gcse2: "GCSE two-year", alevel: "A Level" };
 
   var PW = null, D = null, HWL = null, SOW = {}, TAB = "lessons", WHO = "";
-  try { PW = sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; } catch (e) {}
+  // This laptop's staff key (from the first log-in) stands in for the password, here and on the class board
+  try { PW = localStorage.getItem("abity-staff") || sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; } catch (e) {}
   // What's slid open, per tab: { lessons: {ks3: {year, group}, ks4: {year, group, term}}, homework: {...} }
   var OPEN = { lessons: { ks3: {}, ks4: {} }, homework: { ks3: {}, ks4: {} } };
   try { var o = JSON.parse(localStorage.getItem("abity-admin-open") || "null"); if (o && o.lessons && o.homework) OPEN = o; } catch (e) {}
@@ -232,7 +238,8 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     if (SOW[c] !== undefined) return Promise.resolve(SOW[c]);
     return fetch("/sow/" + c + ".json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { SOW[c] = j; return j; });
   }
-  function logout(msg) { PW = null; try { sessionStorage.removeItem("abity-admin"); } catch (e) {} $("tabs").classList.add("hidden"); show("login"); $("login-err").textContent = msg || ""; }
+  function setPW(v) { PW = v; try { if (v) { sessionStorage.setItem("abity-admin", v); if (/^sk_/.test(v)) localStorage.setItem("abity-staff", v); } else { sessionStorage.removeItem("abity-admin"); localStorage.removeItem("abity-staff"); } } catch (e) {} }
+  function logout(msg) { setPW(null); $("tabs").classList.add("hidden"); show("login"); $("login-err").textContent = msg || ""; }
   function show(id) { ["login", "p-lessons", "p-homework", "p-settings"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); }
 
   // ---------- Data helpers ----------
@@ -544,7 +551,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     if (!confirm("Change the admin password? Tell anyone else who uses the admin.")) return;
     call("admin_pw", { new: v }).then(function (r) {
       if (!r.ok) { $("admin-err").textContent = r.error || "Couldn't change it."; return; }
-      PW = v; try { sessionStorage.setItem("abity-admin", PW); } catch (er) {} $("admin-new").value = ""; toast("Admin password changed");
+      if (!/^sk_/.test(PW)) setPW(v); $("admin-new").value = ""; toast("Admin password changed");
     }).catch(fail);
   });
   document.addEventListener("change", function (e) {
@@ -573,11 +580,15 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     var b = this.querySelector("button"); b.disabled = true;
     Abity.rpc("site_admin", { p_pw: PW, p_action: "list" }).then(function (r) {
       if (!r.ok) { $("login-err").textContent = r.wait ? "Too many wrong tries. Wait 15 minutes." : "That password isn't right."; PW = null; return; }
-      try { sessionStorage.setItem("abity-admin", PW); } catch (er) {}
-      $("admin-pw").value = ""; start(r);
+      // Remember this laptop so admin and the class board don't ask again
+      call("remember").then(function (k) { if (k && k.ok) setPW(k.key); }).catch(function () {});
+      setPW(PW); $("admin-pw").value = ""; start(r);
     }).catch(function () { $("login-err").textContent = "Can't reach the server."; }).then(function () { b.disabled = false; });
   });
-  $("logout").addEventListener("click", function () { logout(); });
+  $("logout").addEventListener("click", function () {
+    if (/^sk_/.test(PW || "")) call("forget").catch(function () {});
+    logout("Logged out. This laptop will ask for the password next time.");
+  });
 
   // Open one slide and close its siblings (only one year, one group, one term open at a time)
   function toggle(btn, field, key, slideKey) {
@@ -699,6 +710,10 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
         if (w) w.location = "/group"; else location.href = "/group";
       }).catch(function () { if (w) w.close(); });
     }
+  });
+  $("forget-all").addEventListener("click", function () {
+    if (!confirm("Forget every signed-in laptop, including this one? Each will ask for the admin password next time.")) return;
+    call("forget_all").then(function () { logout("Every laptop forgotten. Log in again."); }).catch(fail);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("ov")) { $("ov").remove(); RES = null; } });
 
