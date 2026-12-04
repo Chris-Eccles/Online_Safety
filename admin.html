@@ -50,6 +50,8 @@ main{max-width:1100px}
 .small-btn.danger{color:var(--bad)}
 .small-btn:disabled{opacity:.5;cursor:not-allowed}
 
+.papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.papers>.gp{border-radius:14px}
 .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
 .term{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .term .tno{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -205,7 +207,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var SITE = location.origin;
-  var KS3_YEARS = [7, 8, 9], KS4_YEARS = [9, 10, 11];
+  var KS3_YEARS = [7, 8, 9], KS4_YEARS = [9, 10, 11], KS5_YEARS = [12, 13];
   // KS3 homework that isn't a hand-in homework: a page students practise on. Set per group and term.
   var KS3_HW = [{ id: "typing", title: "Touch typing trainer", sub: "Home row up to full sentences, with speed and accuracy", href: "/ks3/typing" }];
   var COURSE = { ks3: "Key Stage 3", gcse3: "GCSE three-year", gcse2: "GCSE two-year", alevel: "A Level" };
@@ -214,8 +216,9 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   // This laptop's staff key (from the first log-in) stands in for the password, here and on the class board
   try { PW = localStorage.getItem("abity-staff") || sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; } catch (e) {}
   // What's slid open, per tab: { lessons: {ks3: {year, group}, ks4: {year, group, term}}, homework: {...} }
-  var OPEN = { lessons: { ks3: {}, ks4: {} }, homework: { ks3: {}, ks4: {} } };
+  var OPEN = { lessons: { ks3: {}, ks4: {}, ks5: {} }, homework: { ks3: {}, ks4: {}, ks5: {} } };
   try { var o = JSON.parse(localStorage.getItem("abity-admin-open") || "null"); if (o && o.lessons && o.homework) OPEN = o; } catch (e) {}
+  ["lessons", "homework"].forEach(function (t) { OPEN[t].ks5 = OPEN[t].ks5 || {}; });
   function saveOpen() { try { localStorage.setItem("abity-admin-open", JSON.stringify(OPEN)); } catch (e) {} }
 
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2400); }
@@ -246,9 +249,12 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   function teacher(id) { return (D.teachers || []).find(function (t) { return t.id === id; }); }
   function initials(id) { var t = teacher(id); return t ? t.name.replace(/^(Mr|Mrs|Ms|Miss|Dr)\.?\s+/i, "").slice(0, 2) : "–"; }
   function mine(g) { return !WHO || g.teacher_id === WHO; }
-  function groupsOf(year, ks) { return D.groups.filter(function (g) { return g.year === year && (ks === "ks3" ? g.course === "ks3" : g.course === "gcse3" || g.course === "gcse2"); }); }
+  function groupsOf(year, ks) { return D.groups.filter(function (g) { return g.year === year && (ks === "ks3" ? g.course === "ks3" : ks === "ks5" ? g.course === "alevel" : g.course === "gcse3" || g.course === "gcse2"); }); }
+  // A Level: each class is two groups, one per paper (12A1 = 12A Paper 1, 12A2 = 12A Paper 2)
+  function paperOf(g) { return g.course === "alevel" && /^[A-Z][12]$/.test(g.name) ? +g.name[1] : null; }
+  function classesOf(year) { var c = []; groupsOf(year, "ks5").forEach(function (g) { var l = g.name[0]; if (c.indexOf(l) < 0) c.push(l); }); return c; }
   function gById(id) { return D.groups.find(function (g) { return g.id === id; }); }
-  function gName(g) { return g.year + g.name; }
+  function gName(g) { var p = paperOf(g); return p ? g.year + g.name[0] + " Paper " + p : g.year + g.name; }
   function classLink(g) { return SITE + "/c/" + g.link; }
   function sentAt(gid, kind, ref) { var s = D.sent.find(function (x) { return x.group_id === gid && x.kind === kind && x.ref === ref; }); return s ? s.at : null; }
   function switchOn(gid, item, lesson) { return D.switches.some(function (s) { return s.group_id === gid && s.item === item && s.lesson === lesson; }); }
@@ -269,7 +275,8 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     var html = '<h1 class="page-title">' + (hw ? "Homework" : "Lessons") + '</h1><p class="lede">' +
       (hw ? "Pick a year and a group to set homework and copy its link for Teams." : "Pick a year and a group, then switch lessons on for that class.") + '</p>';
     html += ksBlock("ks3", "Key Stage 3", hw ? "Years 7 to 9. Touch typing and any other KS3 homework, term by term." : "Years 7 to 9. Each term's workbook, with its lessons switched on one at a time.", KS3_YEARS, function (y) { return "Groups Q to X"; });
-    html += ksBlock("ks4", "Key Stage 4 · GCSE", hw ? "Ready-made homeworks from the scheme of work. Students reach them only through the link." : "Preps students can see, and worksheets you open in the lesson.", KS4_YEARS, function (y) { return y === 9 ? "Three-year GCSE" : "GCSE"; });
+    var ks4 = ksBlock("ks4", "Key Stage 4 · GCSE", hw ? "Ready-made homeworks from the scheme of work. Students reach them only through the link." : "Preps students can see, and worksheets you open in the lesson.", KS4_YEARS, function (y) { return y === 9 ? "Three-year GCSE" : "GCSE"; });
+    html += ks4 + ksBlock("ks5", "Key Stage 5 · A Level", hw ? "Each class has a Paper 1 group and a Paper 2 group, so homework results go to whoever teaches that paper." : "Each class is split into Paper 1 and Paper 2, each with its own teacher and class link.", KS5_YEARS, function () { return "Paper 1 and Paper 2"; });
     if (hw) html += hwExtras();
     $(hw ? "p-homework" : "p-lessons").innerHTML = html;
     if (hw) hwBind();
@@ -281,6 +288,16 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
       return '<button type="button" class="yr-btn" data-year="' + ks + '|' + y + '" aria-expanded="' + (st.year === y) + '">Year ' + y + '<small>' + ysub(y) + '</small></button>';
     }).join("") + '</div>';
     years.forEach(function (y) {
+      if (ks === "ks5") {
+        var cl = classesOf(y);
+        var in5 = cl.length ? '<div class="grps">' + cl.map(function (l, i) {
+          var ps = groupsOf(y, "ks5").filter(function (g) { return g.name[0] === l; });
+          return '<button type="button" class="g-btn" style="--i:' + i + (ps.some(mine) ? "" : ";opacity:.45") + '" data-group="ks5|' + y + l + '" aria-expanded="' + (st.group === y + l) + '" title="' + esc(ps.map(function (g) { return "Paper " + paperOf(g) + ": " + ((teacher(g.teacher_id) || {}).name || "no teacher"); }).join(", ")) + '">' + l + '</button>';
+        }).join("") + '</div>' : '<p class="none">No Year ' + y + ' classes.</p>';
+        cl.forEach(function (l) { in5 += slide(st.group === y + l, ks5Panel(y, l), "g-" + y + l); });
+        html += slide(st.year === y, in5, ks + "-" + y);
+        return;
+      }
       var gs = groupsOf(y, ks);
       var inner = gs.length ? '<div class="grps">' + gs.map(function (g, i) {
         return '<button type="button" class="g-btn" style="--i:' + i + (mine(g) ? "" : ";opacity:.45") + '" data-group="' + ks + '|' + g.id + '" aria-expanded="' + (st.group === g.id) + '" title="' + esc((teacher(g.teacher_id) || {}).name || "No teacher") + '">' + esc(g.name) + '<small>' + esc(initials(g.teacher_id)) + '</small></button>';
@@ -300,6 +317,24 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   function groupPanel(ks, g) {
     if (ks === "ks3") return TAB === "homework" ? ks3Homework(g) : ks3Lessons(g);
     return ks4Panel(g);
+  }
+
+  // KS5: the class's Paper 1 and Paper 2 groups side by side
+  function ks5Panel(y, l) {
+    var ps = groupsOf(y, "ks5").filter(function (g) { return g.name[0] === l; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return '<div class="papers">' + ps.map(function (g) {
+      var body;
+      if (TAB === "homework") {
+        var p = paperOf(g), list = HWL ? HWL.homeworks.filter(function (h) { return h.course === "alevel" && h.year === y && (!h.paper || h.paper === p); }) : [];
+        body = '<div class="llist">' + (list.length ? list.map(function (h) {
+          var at = sentAt(g.id, "hw", h.id);
+          return '<div class="row"><div class="t"><b>' + esc(h.title) + '</b><span>' + h.total + ' marks · ' + h.submitted + ' handed in' + (h.paper ? "" : " · either paper") + '</span></div><div class="ctl">' +
+            '<button type="button" class="small-btn" data-copy="' + esc(SITE + "/hw/" + h.code) + '" data-msg="Homework link copied">Copy link</button>' +
+            '<span class="lbl">Set' + sw(at, 'data-mark="' + g.id + '|hw|' + h.id + '"', gName(g) + " " + h.title) + '</span></div></div>';
+        }).join("") : '<p class="none">' + (HWL ? "No Year " + y + " Paper " + p + " homework uploaded yet. Upload one below." : "Loading…") + '</p>') + '</div>';
+      } else body = '<div class="llist"><p class="none">No A Level scheme of work on the site yet. Preps and worksheets will appear here, term by term, once they are built.</p></div>';
+      return '<div class="gp">' + groupHead(g) + body + '</div>';
+    }).join("") + '</div>';
   }
 
   // KS3 lessons: all six terms at once, each with its workbook and lesson switches
@@ -389,8 +424,9 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   // ---------- Homework uploads ----------
   function hwExtras() {
     var html = '<section class="ks"><h2>Upload a homework</h2><p>A homework .txt in the house format (the hw-homework-builder skill writes these). Pick the scheme-of-work week it belongs to.</p>' +
-      '<div class="form"><div><label for="hw-course">Course</label><select id="hw-course"><option value="gcse3">GCSE three-year</option><option value="gcse2">GCSE two-year</option><option value="">Not in a scheme of work</option></select></div>' +
-      '<div><label for="hw-year">Year</label><select id="hw-year"><option>9</option><option>10</option><option>11</option></select></div>' +
+      '<div class="form"><div><label for="hw-course">Course</label><select id="hw-course"><option value="gcse3">GCSE three-year</option><option value="gcse2">GCSE two-year</option><option value="alevel">A Level</option><option value="">Not in a scheme of work</option></select></div>' +
+      '<div><label for="hw-year">Year</label><select id="hw-year"><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option></select></div>' +
+      '<div><label for="hw-paper">A Level paper</label><select id="hw-paper"><option value="">Either paper</option><option value="1">Paper 1</option><option value="2">Paper 2</option></select></div>' +
       '<div><label for="hw-sow">Week</label><select id="hw-sow"></select></div>' +
       '<div><label for="hw-file">File (.txt)</label><input id="hw-file" type="file" accept=".txt,text/plain"></div></div>' +
       '<label for="hw-text" style="margin-top:12px;display:block">Or paste the text</label><textarea id="hw-text" rows="8" placeholder="Title: …"></textarea>' +
@@ -398,7 +434,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
       '<p class="err" id="hw-err" role="alert"></p><div id="hw-out"></div></section>';
     var all = HWL ? HWL.homeworks : [];
     html += '<section class="ks"><h2>All uploaded homeworks</h2>' + (all.length ? '<div class="scroll"><table><thead><tr><th>Homework</th><th>Course</th><th>Handed in</th><th></th></tr></thead><tbody>' + all.map(function (h) {
-      return '<tr><td><b>' + esc(h.title) + '</b><br><span class="hint">' + (h.sow_id ? esc(h.sow_id) : "Not in the plan") + (h.open ? "" : " · closed") + '</span></td><td>' + esc(COURSE[h.course] || "Year " + h.year) + '</td><td>' + h.submitted + (h.awaiting ? " (+" + h.awaiting + " on follow-ups)" : "") + '</td>' +
+      return '<tr><td><b>' + esc(h.title) + '</b><br><span class="hint">' + (h.sow_id ? esc(h.sow_id) : "Not in the plan") + (h.open ? "" : " · closed") + '</span></td><td>' + esc((COURSE[h.course] || "Year " + h.year) + (h.paper ? " · Paper " + h.paper : "")) + '</td><td>' + h.submitted + (h.awaiting ? " (+" + h.awaiting + " on follow-ups)" : "") + '</td>' +
         '<td><div class="acts"><button type="button" class="small-btn" data-copy="' + esc(SITE + "/hw/" + h.code) + '" data-msg="Homework link copied">Copy link</button>' +
         '<button type="button" class="small-btn" data-hopen="' + h.id + '|' + !h.open + '">' + (h.open ? "Close" : "Open") + '</button>' +
         '<button type="button" class="small-btn" data-hedit="' + h.id + '">Replace</button>' +
@@ -421,12 +457,13 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     if (cur) $("hw-sow").value = cur;
   }
   function hwBind() {
-    if (hwDraft) { $("hw-course").value = hwDraft.course; $("hw-year").value = hwDraft.year; $("hw-text").value = hwDraft.text; }
+    if (hwDraft) { $("hw-course").value = hwDraft.course; $("hw-year").value = hwDraft.year; $("hw-paper").value = hwDraft.paper || ""; $("hw-text").value = hwDraft.text; }
     sowLoad($("hw-course").value || "gcse3").then(function () { sowOptions(); if (hwDraft) $("hw-sow").value = hwDraft.sow; });
     if (hwEditId) { $("hw-publish").textContent = "Save changes"; $("hw-cancel").classList.remove("hidden"); }
     $("hw-course").addEventListener("change", function () { keepDraft(); sowLoad(this.value).then(sowOptions); });
     $("hw-year").addEventListener("change", function () { keepDraft(); sowOptions(); });
     $("hw-sow").addEventListener("change", keepDraft);
+    $("hw-paper").addEventListener("change", keepDraft);
     $("hw-text").addEventListener("input", function () { hwParsed = null; $("hw-publish").disabled = true; keepDraft(); });
     $("hw-file").addEventListener("change", function () {
       var f = this.files[0]; if (!f) return;
@@ -437,7 +474,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     $("hw-cancel").addEventListener("click", function () { hwEditId = null; hwDraft = null; hwParsed = null; draw(); });
     $("hw-publish").addEventListener("click", hwPublish);
   }
-  function keepDraft() { hwDraft = { course: $("hw-course").value, year: $("hw-year").value, sow: $("hw-sow").value, text: $("hw-text").value }; }
+  function keepDraft() { hwDraft = { course: $("hw-course").value, year: $("hw-year").value, sow: $("hw-sow").value, paper: $("hw-paper").value, text: $("hw-text").value }; }
   function hwCheck() {
     var text = $("hw-text").value;
     hwParsed = null; $("hw-publish").disabled = true; $("hw-err").textContent = "";
@@ -463,16 +500,16 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   }
   function hwPublish() {
     if (!hwParsed) return;
-    var hw = hwParsed.hw, b = $("hw-publish"), course = $("hw-course").value, sow = $("hw-sow").value; b.disabled = true;
+    var hw = hwParsed.hw, b = $("hw-publish"), course = $("hw-course").value, sow = $("hw-sow").value, paper = course === "alevel" ? $("hw-paper").value : ""; b.disabled = true;
     var clash = sow && HWL.homeworks.find(function (h) { return h.course === course && h.sow_id === sow && h.id !== hwEditId; });
     if (clash && !confirm("“" + clash.title + "” is already the homework for that week. Use this one instead? The old one keeps its link but leaves the plan.")) { b.disabled = false; return; }
     var pre = clash ? call("hw_get", { id: clash.id }).then(function (old) {
       var o = old.homework;
-      return call("hw_save", { id: o.id, year: o.year, title: o.title, spec: o.data.spec || "", source: o.source, data: o.data, student: window.HWCore.studentView(o.data), total: o.data.totalMarks, course: o.course || "", sow_id: "" });
+      return call("hw_save", { id: o.id, year: o.year, title: o.title, spec: o.data.spec || "", source: o.source, data: o.data, student: window.HWCore.studentView(o.data), total: o.data.totalMarks, course: o.course || "", sow_id: "", paper: o.paper || "" });
     }) : Promise.resolve();
     pre.then(function () {
       return call("hw_save", { id: hwEditId || "", year: +$("hw-year").value, title: hw.title, spec: hw.spec || "", source: hwParsed.text,
-        data: hw, student: window.HWCore.studentView(hw), total: hw.totalMarks, course: course, sow_id: sow });
+        data: hw, student: window.HWCore.studentView(hw), total: hw.totalMarks, course: course, sow_id: sow, paper: paper });
     }).then(function (r) {
       if (!r.ok) { $("hw-err").textContent = r.error || "Couldn't save."; b.disabled = false; return; }
       toast(hwEditId ? "Homework replaced" : "Published"); hwEditId = null; hwDraft = null; hwParsed = null; hwLoad();
@@ -528,11 +565,11 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     }).join("") + '</tbody></table>';
     var tOpts = function (sel) { return '<option value="">No teacher</option>' + D.teachers.map(function (t) { return '<option value="' + t.id + '"' + (t.id === sel ? " selected" : "") + '>' + esc(t.name) + '</option>'; }).join(""); };
     var rows = "", last = null;
-    D.groups.filter(function (g) { return g.year <= 11; }).forEach(function (g) {
-      var sec = g.course === "ks3" ? "Year " + g.year + " · KS3" : "Year " + g.year + " · GCSE";
+    D.groups.forEach(function (g) {
+      var sec = "Year " + g.year + " · " + (g.course === "ks3" ? "KS3" : g.course === "alevel" ? "A Level" : "GCSE");
       if (sec !== last) { rows += '<tr><th colspan="5" style="padding-top:16px">' + sec + '</th></tr>'; last = sec; }
       rows += '<tr><td><b>' + esc(gName(g)) + '</b></td><td><select data-gteacher="' + g.id + '" aria-label="Teacher for ' + esc(gName(g)) + '">' + tOpts(g.teacher_id) + '</select></td>' +
-        '<td>' + (g.course === "ks3" ? "KS3" : '<select data-gcourse="' + g.id + '" aria-label="Course for ' + esc(gName(g)) + '"><option value="gcse3"' + (g.course === "gcse3" ? " selected" : "") + '>GCSE three-year</option><option value="gcse2"' + (g.course === "gcse2" ? " selected" : "") + '>GCSE two-year</option></select>') + '</td>' +
+        '<td>' + (g.course === "ks3" ? "KS3" : g.course === "alevel" ? (paperOf(g) ? "Paper " + paperOf(g) : "A Level") : '<select data-gcourse="' + g.id + '" aria-label="Course for ' + esc(gName(g)) + '"><option value="gcse3"' + (g.course === "gcse3" ? " selected" : "") + '>GCSE three-year</option><option value="gcse2"' + (g.course === "gcse2" ? " selected" : "") + '>GCSE two-year</option></select>') + '</td>' +
         '<td><code class="lnk">/c/' + esc(g.link) + '</code></td><td><div class="acts"><button type="button" class="small-btn main" data-copy="' + esc(classLink(g)) + '" data-msg="Class link for ' + esc(gName(g)) + ' copied">Copy</button>' +
         '<button type="button" class="small-btn" data-glink="' + g.id + '">New link</button><button type="button" class="small-btn danger" data-gout="' + g.id + '">Sign out devices</button></div></td></tr>';
     });
@@ -663,7 +700,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     if ((el = e.target.closest("[data-hedit]"))) {
       call("hw_get", { id: el.dataset.hedit }).then(function (r) {
         var h = r.homework; hwEditId = h.id; hwParsed = null;
-        hwDraft = { course: h.course || "", year: String(h.year), sow: h.sow_id || "", text: h.source };
+        hwDraft = { course: h.course || "", year: String(h.year), sow: h.sow_id || "", paper: h.paper ? String(h.paper) : "", text: h.source };
         draw(); hwCheck(); $("hw-text").scrollIntoView({ behavior: "smooth", block: "center" });
       }).catch(fail);
       return;
