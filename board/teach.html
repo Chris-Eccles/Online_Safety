@@ -51,7 +51,7 @@
       if (!/^sk_/.test(PW)) admin("remember").then(function (k) { if (k && k.ok) { PW = k.key; try { localStorage.setItem("abity-staff", PW); sessionStorage.setItem("abity-admin", PW); } catch (e) {} } }).catch(function () {});
       var gname = function (g) { return g.year + g.name + (g.demo ? " (demo)" : ""); };
       var live = r.live.map(function (l) { var g = r.groups.filter(function (x) { return x.id === l.group_id; })[0], d = r.decks.filter(function (x) { return x.id === l.deck_id; })[0];
-        return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button></div></div>'; }).join("");
+        return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button><button class="bd-btn warn" data-close="' + l.teach_key + '">Close the board</button></div><p class="bd-meta" style="margin:8px 0 0">Closing deletes every answer from that board.</p></div>'; }).join("");
       app.innerHTML = '<h1 class="page-title">Teacher board</h1><p class="lede">Choose a group and a deck, then start. Students join at <b>abity.co.uk/board</b> after signing in.</p>' +
         (live ? '<h2 style="margin-top:20px">Running now</h2><div class="bd-cards">' + live + '</div>' : "") +
         '<h2 style="margin-top:24px">Start a board</h2><div class="bd-form" style="margin-top:10px"><label for="grp"><b>Group</b></label><select id="grp">' +
@@ -80,6 +80,10 @@
         if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to delete"; return; }
         admin("board_deck_delete", { id: b.dataset.del }).then(launcher); }; });
       app.querySelectorAll("[data-resume]").forEach(function (b) { b.onclick = function () { run(b.dataset.resume); }; });
+      app.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = function () {
+        if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to close"; return; }
+        b.disabled = true;
+        Abity.rpc("site_board_teach", { p_key: b.dataset.close, p_action: "end", p_args: {} }).then(launcher, launcher); }; });
     }).catch(function () { app.innerHTML = '<p class="bd-err">Can\'t reach the server.</p>'; });
   }
 

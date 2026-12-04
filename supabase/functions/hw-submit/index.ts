@@ -7,6 +7,7 @@
 // Secrets: RESEND_API_KEY, CF_ACCOUNT_ID, CF_AI_TOKEN (Workers AI). SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are built in.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { norm, quickMatch } from "./hw-core.js";
+import { AUTO, aiAnswer, autoMark, codeChecks, steers } from "./ws-core.ts";
 
 // Three independent markers from different model families (Science department rule): if the first two agree the mark
 // stands; if not, the third marks it and the mark two of them agree on stands; if all three differ, the teacher moderates.
@@ -288,6 +289,10 @@ async function markQuestions(hw: any, qlist: { q: any; section: string; idPrefix
       question: q.text, marks: q.marks, answer: given, awarded: 0, feedback: "", by: "auto", expected,
       pastes: Math.max(0, Math.min(999, Number(meta?.pastes?.[key]) || 0)), seconds: Math.max(0, Math.min(86400, Math.round(Number(meta?.seconds?.[key]) || 0))) };
     results.push(r);
+    if (q.pre) {   // worksheet question already marked from the server's answer key
+      r.awarded = q.pre.awarded; r.answer = q.pre.answer; r.expected = q.pre.expected;
+      r.feedback = r.awarded >= q.marks ? "Correct." : r.awarded > 0 ? "Partly correct." : "Not correct."; continue;
+    }
     if (!given.trim()) { r.feedback = "No answer given."; continue; }
     if (q.type === "quick" && (q.accepted || []).length) {
       const ok = quickMatch(given, q.accepted); r.awarded = ok ? q.marks : 0; r.feedback = ok ? "Correct." : "Not correct."; continue;
@@ -324,13 +329,13 @@ async function markQuestions(hw: any, qlist: { q: any; section: string; idPrefix
       else { r.awarded = examinerAuto[key]; r.feedback = examinerNote[key]; }
       continue;
     }
-    const checks = q.type === "code" ? clip(meta?.code?.[key], 300) : "";
+    const checks = q.type === "code" ? (hw.data?.kind === "ws" ? codeChecks(meta?.code?.[key]) : clip(meta?.code?.[key], 300)) : "";
     forAI.push({ id: key, question: clip(q.text, 800) + (q.type === "code" && q.starter ? `\n(Starting code given:\n${clip(q.starter, 600)})` : ""), max_marks: q.marks,
       mark_scheme: clip(q.answer || "(no mark scheme given: use accurate subject knowledge)", 1200), student_answer: clip(given, 2000), context: checks ? "Automatic checks: " + checks : undefined });
   }
   // An answer that tries to instruct the AI markers is still marked, but always goes to the teacher to check
-  const steer = /\b(ignore|disregard|forget)\b.{0,40}\b(instructions?|prompt|rules|above|previous|mark scheme)\b|\b(award|give)\b.{0,25}\b(full|maximum|max|all( the)?) marks\b|\byou are (now )?(an?|the) (ai|assistant|model|marker)\b|\bsystem prompt\b|\bas an ai\b|"?marks"?\s*:\s*\d/i;
-  const flagged = new Set(forAI.filter(it => steer.test(it.student_answer)).map(it => it.id));
+  const typeOf: Record<string, string> = {}; for (const r of results) typeOf[r.id] = r.type;
+  const flagged = new Set(forAI.filter(it => steers(it.student_answer, typeOf[it.id])).map(it => it.id));
   const verdicts = await moderate(hw, forAI);
   let aiFailed = false, moderation = false;
   for (const r of results) {
@@ -350,6 +355,9 @@ async function markAll(hw: any, answers: Record<string, string>, meta: any) {
   const qlist: { q: any; section: string }[] = [];
   for (const sec of hw.data.sections) for (const q of sec.questions) qlist.push({ q, section: sec.name || "" });
   const m = await markQuestions(hw, qlist, answers, meta);
+  for (const { q } of qlist) if (q.choicePoint != null) {   // worksheet odd-one-out: one mark for the choice, the rest for the reason
+    const r = m.results.find(x => x.id === q.id); if (r) { r.marks += 1; r.awarded = Math.min(r.marks, r.awarded + q.choicePoint); }
+  }
   return { results: m.results, score: m.results.reduce((t, r) => t + r.awarded, 0), aiFailed: m.aiFailed, moderation: m.moderation };
 }
 
@@ -360,7 +368,7 @@ function csvCell(v: unknown) {
 }
 
 type Pending = { results: R[]; score: number; aiFailed: boolean; moderation?: boolean; started: number | null; firstAt: string; away: number;
-  assist: boolean; fu: FU | null; review?: { code: string; title: string; results: R[] } | null };
+  assist: boolean; fu: FU | null; resub?: boolean; review?: { code: string; title: string; results: R[] } | null };
 
 const publicResults = (results: R[]) => results.map(r => ({ id: r.id, num: r.num, marks: r.marks, awarded: r.awarded, feedback: r.feedback, by: r.by }));
 
@@ -390,11 +398,16 @@ async function summarise(hw: any, p: Pending, fuDone: any) {
   } catch (e) { console.error("summary failed", String(e).slice(0, 200)); return fallback(); }
 }
 
-async function sendEmail(to: string, subject: string, html: string, attachments?: { filename: string; content: string }[]) {
+// Worksheets and homework come from different addresses and every subject starts with its kind, so Outlook rules can sort them
+const kindOf = (hw: any) => hw.data?.kind === "ws" ? "Worksheet" : "Homework";
+const fromOf = (hw: any) => hw.data?.kind === "ws" ? "Abity Worksheets <worksheets@abity.co.uk>" : "Abity Homework <homework@abity.co.uk>";
+// "12A P2" for an A Level paper group (stored as A2), "9M" otherwise
+const classOf = (hw: any, group: string) => /^[A-Z][12]$/.test(group) && hw.year >= 12 ? `${hw.year}${group[0]} P${group[1]}` : `${hw.year}${group}`;
+async function sendEmail(to: string, subject: string, html: string, attachments?: { filename: string; content: string }[], from = "Abity Homework <homework@abity.co.uk>") {
   const send = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Abity Homework <homework@abity.co.uk>", to: [to], subject, html, attachments }),
+    body: JSON.stringify({ from, to: [to], subject, html, attachments }),
   });
   if (!send.ok) throw new Error("email " + send.status + " " + (await send.text()).slice(0, 300));
 }
@@ -479,14 +492,40 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
 
   const base = `${now.toISOString().slice(0, 10)}_${hw.year}${group}_${slug(name)}_${slug(hw.title)}`;
   await sendEmail(hw.email,
-    `${hw.title}: ${name} (${hw.year}${group}) ${score}/${hw.data.totalMarks}${fu ? ` · ${fu.kind === "stretch" ? "stretch" : "follow-up"} ${fuDone.awarded}/${fu.marks}` : ""}${toModerate.length ? " · moderate" : needs ? " · check" : ""}`,
+    `${kindOf(hw)} · ${hw.title}: ${name} (${classOf(hw, group)}) ${score}/${hw.data.totalMarks}${fu ? ` · ${fu.kind === "stretch" ? "stretch" : "follow-up"} ${fuDone.awarded}/${fu.marks}` : ""}${p.resub ? " · resubmitted" : ""}${toModerate.length ? " · moderate" : needs ? " · check" : ""}`,
     html, [
       { filename: base + ".csv", content: encodeBase64(new TextEncoder().encode(csv)) },
       { filename: base + ".json", content: encodeBase64(new TextEncoder().encode(JSON.stringify(record, null, 2))) },
-    ]);
+    ], fromOf(hw));
   return { ok: true, stage: "final", score, total: hw.data.totalMarks, percent: pct, needsChecking: needs || toModerate.length > 0, results: publicResults(results),
     followup: fu ? { kind: fu.kind, num: fu.num, prompt: fu.prompt, marks: fu.marks, awarded: fuDone.awarded, feedback: fuDone.feedback, by: fuDone.by } : null,
     review: rv ? publicResults(rv.results) : null };
+}
+
+// The homework row a worksheet hands in against: "w" + the page id without dashes (e.g. wa12t2l11)
+const wsCode = (page: string) => ("w" + page.replace(/-/g, "")).slice(0, 20);
+
+// Worksheet questions in the homework format, from the bank. Auto-marked questions are marked here from the bank's
+// answer keys; AI-marked ones carry the bank's full question text and mark scheme to the three markers.
+function wsQuestions(B: any, raw: Record<string, any>, matches: Record<string, any>) {
+  const secs: { name: string; questions: any[] }[] = [], answers: Record<string, string> = {};
+  for (const q of B.questions) {
+    let sec = secs.find(x => x.name === q.stage); if (!sec) { sec = { name: q.stage, questions: [] }; secs.push(sec); }
+    const a = raw[q.id];
+    if (AUTO.includes(q.type)) { sec.questions.push({ id: q.id, num: q.num, text: q.short, marks: q.marks, type: q.type, pre: autoMark(q, a, matches[q.id]) }); continue; }
+    const A = aiAnswer(q, a);
+    if (q.type === "examiner") {
+      sec.questions.push({ id: q.id, num: q.num, text: q.short, marks: q.marks, type: "examiner", exMark: q.exMark, origMarks: q.origMarks,
+        original: q.original, candidate: q.candidate, shown: q.shown, exComment: q.comment });
+      answers[q.id] = A.why.trim() || String(a?.mark ?? "") ? JSON.stringify({ mark: a?.mark, why: A.why }) : "";
+      continue;
+    }
+    const oq: any = { id: q.id, num: q.num, text: clip(q.text, 1500), marks: q.ai_max, type: q.type === "code" ? "code" : "written", answer: q.scheme || "", starter: q.starter };
+    if (q.type === "odd") oq.choicePoint = A.auto;
+    sec.questions.push(oq);
+    answers[q.id] = q.type === "odd" || q.type === "choose" ? (A.why.trim() ? A.text : "") : A.text;
+  }
+  return { sections: secs, answers };
 }
 
 const randomSecret = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -501,6 +540,15 @@ async function handle(req: Request, box: any): Promise<Response> {
   try { const raw = await req.text(); if (raw.length > 60000) return reply(req, { error: "Too much data." }, 413); b = JSON.parse(raw); }
   catch { return reply(req, { error: "Bad request." }, 400); }
 
+  // A worksheet hands in by page: its questions, marks and answer keys come from the server's mark bank
+  let wsBank: any = null;
+  if (b.page != null) {
+    const page = clip(b.page, 60);
+    if (!/^[a-z0-9-]{3,40}$/.test(page)) return reply(req, { error: "Bad request." }, 400);
+    wsBank = (await db.rpc("site_mark_bank", { p_page: page })).data;
+    if (!wsBank || wsBank.kind !== "ws") return reply(req, { error: "This worksheet can't be handed in yet. Tell your teacher." }, 404);
+    b.code = wsCode(page);
+  }
   const { data: hw, error } = await db.rpc("site_hw_full", { p_code: clip(b.code, 20) });
   if (error || !hw) return reply(req, { error: "This homework link isn't valid." }, 404);
   if (!hw.open) return reply(req, { error: "This homework is closed. Speak to your teacher." }, 403);
@@ -517,6 +565,11 @@ async function handle(req: Request, box: any): Promise<Response> {
   if (!mine) return reply(req, { error: "This device is signed in to a group that isn't set this homework. Sign in as your own group, or speak to your teacher.", signin: true }, 401);
   if (typeof mine === "object" && mine.email) hw.email = mine.email;
   hw.year = st.year;
+  if (wsBank) {
+    const { data: gate } = await db.rpc("site_mark_gate", { p_token: token, p_page: wsBank.page, p_kind: "ws" });
+    if (!gate || !gate.ok) return reply(req, { error: gate?.reason === "closed" ? "This worksheet isn't open for your class." : "Open this worksheet from your class link first.", signin: gate?.reason !== "closed" }, gate?.reason === "closed" ? 403 : 401);
+    hw.title = wsBank.title; hw.data = { kind: "ws", page: wsBank.page, stretch: true, totalMarks: wsBank.total, sections: [] };
+  }
   // At most 15 hand-ins, follow-ups and mark queries per device in 10 minutes (kept in the database, so it holds across servers)
   const { data: rateOk } = await db.rpc("site_hw_rate", { p_key: await hmac(hw.salt, "rate|" + token), p_max: 15, p_mins: 10 });
   if (rateOk === false) return reply(req, { error: "Too many tries from this device. Wait ten minutes and try again." }, 429);
@@ -538,16 +591,16 @@ async function handle(req: Request, box: any): Promise<Response> {
     const { data: fresh } = await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: true });
     if (fresh) { await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: false }); return reply(req, { error: "Hand in first, then you can query a mark." }, 400); }
     try {
-      await sendEmail(hw.email, `Mark query: ${hw.title}, ${name} (${hw.year}${group}) Q${qn}`,
+      await sendEmail(hw.email, `Mark query · ${kindOf(hw)} · ${hw.title}: ${name} (${classOf(hw, group)}) Q${qn}`,
         `<div style="font-family:Arial,sans-serif;max-width:600px"><h3 style="color:#1E3A5F;margin:0 0 6px">Mark query · Q${esc(qn)}</h3>
         <p style="margin:0 0 10px"><b>${esc(name)}</b> · ${hw.year}${esc(group)} · ${esc(hw.title)}</p>
         <blockquote style="margin:0;padding:10px 14px;background:#EDF2F8;border-left:4px solid #1E3A5F;white-space:pre-wrap">${esc(note)}</blockquote>
-        <p style="color:#64748b;font-size:12px">The student's answer and marks are in the hand-in email for this homework.</p></div>`);
+        <p style="color:#64748b;font-size:12px">The student's answer and marks are in the hand-in email for this homework.</p></div>`, undefined, fromOf(hw));
       return reply(req, { ok: true });
     } catch (e) { console.error(e); return reply(req, { error: "Your query couldn't be sent just now. Try again in a minute." }, 502); }
   }
 
-  // Stage 2: the follow-up answer
+  // Stage 2: the follow-up answer (a worksheet's questions are rebuilt from the bank, unanswered: the pending record holds the marks)
   if (b.action === "followup") {
     const { data: got } = await db.rpc("site_hw_pending", { p_action: "get", a: { id: clip(b.pending, 40), hw: hw.id, secret: clip(b.secret, 80) } });
     if (!got || !got.ok) return reply(req, { error: "This follow-up has expired or belongs to another device. Speak to your teacher.", expired: true }, 410);
@@ -569,16 +622,22 @@ async function handle(req: Request, box: any): Promise<Response> {
   }
 
   // Stage 1: hand in
-  const answers: Record<string, string> = {};
+  let answers: Record<string, string> = {};
   let total = 0;
-  for (const [k, v] of Object.entries(b.answers || {})) {
+  if (wsBank) {
+    const w = wsQuestions(wsBank, b.answers || {}, b.matches || {});
+    hw.data.sections = w.sections; answers = w.answers;
+    for (const v of Object.values(answers)) total += v.length;
+  } else for (const [k, v] of Object.entries(b.answers || {})) {
     if (!/^q\d{1,3}$/.test(k)) continue;
     const s = clip(v, MAX_ANSWER); total += s.length; answers[k] = s;
   }
-  if (total > MAX_TOTAL) return reply(req, { error: "Your answers are too long to hand in." }, 413);
+  if (total > MAX_TOTAL * 2) return reply(req, { error: "Your answers are too long to hand in." }, 413);
 
   const { data: added } = await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: true });
-  if (!added) return reply(req, { ok: false, already: true, error: "You've already handed in this homework. Speak to your teacher if you need to redo it." }, 409);
+  // Homework: one hand-in. Worksheets: students may improve their answers and hand in again (the email says "resubmitted")
+  if (!added && !wsBank) return reply(req, { ok: false, already: true, error: "You've already handed in this homework. Speak to your teacher if you need to redo it." }, 409);
+  const resub = !added;
 
   try {
     const meta = b.meta || {};
@@ -600,7 +659,7 @@ async function handle(req: Request, box: any): Promise<Response> {
         if (qlist.length) review = { code: "", title: titles.join(", "), results: (await markQuestions(hw, qlist, ans, {})).results };
       }
     } catch (e) { console.error("review failed", e); }
-    const p: Pending = { results, score, aiFailed, moderation, review, started: Date.parse(meta.started) || null, firstAt: new Date().toISOString(),
+    const p: Pending = { results, score, aiFailed, moderation, review, resub, started: Date.parse(meta.started) || null, firstAt: new Date().toISOString(),
       away: Math.max(0, Math.min(9999, Number(meta.away) || 0)), assist: !!meta.assist, fu: null };
     p.fu = await planFollowUp(hw, results, hw.data?.stretch === true);
     if (!p.fu) return reply(req, await finalise(hw, name, group, p, null));
@@ -614,7 +673,7 @@ async function handle(req: Request, box: any): Promise<Response> {
       results: publicResults(results), review: rvPublic, followup: { kind: p.fu.kind, num: p.fu.num, prompt: p.fu.prompt, marks: p.fu.marks } });
   } catch (e) {
     console.error(e);
-    await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: false });   // let them try again
+    if (!resub) await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: false });   // let them try again
     return reply(req, { error: "Your homework couldn't be handed in just now. Nothing was lost: try again in a minute." }, 502);
   }
 }

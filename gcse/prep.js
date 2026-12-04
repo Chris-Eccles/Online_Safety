@@ -67,7 +67,7 @@ const mkWait=el=>{if(!document.getElementById('mkw-css'))document.head.insertAdj
 async function markOne(id,q,max,answer,scheme,btn){const words=String(answer||'').trim().split(/\s+/).filter(Boolean).length;const note=btn.nextElementSibling;
   if(words<3){note.textContent='Write a full answer first.';return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Marking…';const stop=mkWait(note);
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:D.title,context:CTX,level:D.level||'',items:[{id,q:stripH(q),max,answer,scheme:scheme||''}]})});
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:'prep:'+D.slug,id,token:((window.Abity&&Abity.me())||{}).token||'',answer})});
     stop();const j=await r.json();if(!r.ok||!j.results)throw new Error(j.error||'Marking failed');
     const res=j.results[0];S.res[id]={marks:res.marks,max:res.max||max,feedback:res.feedback,improve:res.improve||[]};save();showMark(id);award(id,res.marks*5);}
   catch(err){stop();note.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:'The marker could not be reached. Check your connection and try again.'}

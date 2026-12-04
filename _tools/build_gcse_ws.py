@@ -3,7 +3,7 @@ Each _tools/gcse_ws/<lesson id>.py holds TITLE, SPEC, LESSON, MINUTES, CONTEXT (
 WS = {"intro": ..., "sections": [...]} in the Env Sci worksheet format, plus the "code" question type.
 Output: gcse/ws/<lesson id>.html (served as /gcse/ws/<lesson id>). The engine is gcse/ws.js with gcse/ws.css.
 The build stops with a list of problems if a worksheet breaks a rule, so a faulty worksheet never goes live."""
-import sys, os, re, json, html, glob, importlib.util
+import mark_bank, sys, os, re, json, html, glob, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 SRC, OUT = os.path.join(HERE, "gcse_ws"), os.path.join(ROOT, "gcse", "ws")
 
@@ -64,6 +64,7 @@ def build(lid):
     ws = json.loads(json.dumps(M.WS)); ws.update(slug=lid, title=M.TITLE, context=M.CONTEXT, level="alevel" if getattr(M, "COURSE", "") == "alevel" else "",
               lang=getattr(M, "CODE_LANG", "cs" if getattr(M, "COURSE", "") == "alevel" else "py"))
     marks = sum(qmarks(q) for sec in ws["sections"] for q in sec["qs"])
+    ws, bank = mark_bank.split_ws(ws); mark_bank.save(bank)   # mark schemes stay on the server
     data = json.dumps(ws, ensure_ascii=False).replace("</", "<\\/")
     page = f"""<!DOCTYPE html>
 <html lang="en-GB">

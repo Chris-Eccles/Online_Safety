@@ -333,24 +333,16 @@
     if (q.type === "essay" && words < 120) return setNote(id, "Write your full essay first. Most 25-mark answers are 700 to 1,000 words.");
     if (words < 4) return setNote(id, "Write a full answer first.");
     if (r.tries >= 1) return;
-    var qText = strip(q.q) + (q.stem ? "\n" + strip(q.stem) : "") + (q.type === "spot" ? "\nThe paragraph with mistakes: " + strip(q.text) : "") +
-      (q.type === "examiner" ? "\nBE THE EXAMINER task, not an exam answer: the student was shown a candidate's answer and asked to give it a mark and explain that mark. Mark only how well their explanation judges the candidate's answer against the mark scheme and the real examiner; do not mark it as an answer to the exam question, and in 'improve' never ask them to add topic content. Original question [" + q.origMarks + "]: " + strip(q.original) + "\nCandidate answer: " + q.candidate + "\nMark scheme shown: " + strip(q.shown) + "\nThe real examiner gave " + q.exMark + "/" + q.origMarks + ": " + q.comment : "") +
-      (q.criteria ? "\nSuccess criteria: " + q.criteria.map(strip).join("; ") : "") +
-      (q.type === "odd" ? "\nItems: " + q.items.map(strip).join("; ") + ". Mark only the reason given (the choice itself is checked separately)." : "") +
-      (q.type === "code" ? "\nThis is a " + (D.lang === "cs" ? "C#" : "Python") + " programming task. Automatic checks: " + ((window.CodeBox && window.CodeBox.status(id)) || "not run by the student") + (q.tests ? " Tests (input -> expected output): " + q.tests.map(function (t) { return Array.isArray(t) ? t[0] + " -> " + t[1] : (t.mustUse ? "code must match " + t.mustUse : (t.input || "") + " -> " + (t.expect || "")); }).join("; ") : "") : "") +
-      (q.type === "choose" ? "\nOptions: " + q.options.map(function (o) { return strip(o[0]) + " (" + strip(o[1] || "") + ")"; }).join("; ") : "");
-    var scheme = q.scheme;
-    if (q.type === "essay") { var op = q.options[S.a[id].pick]; qText = "Essay title: " + strip(op.title); scheme = op.scheme; }
-    var max = q.type === "examiner" || q.type === "odd" ? q.marks - 1 : q.marks;
+    // Only the answer is sent: the question, marks and mark scheme are looked up on the server
+    var raw = q.type === "essay" ? { text: text, pick: (S.a[id] || {}).pick } : S.a[id];
+    var me = (window.Abity && Abity.me()) || {};
     b.disabled = true; var old = b.textContent; b.textContent = "Marking…"; var stop = waiting(id, q.type === "essay");
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic: D.title, context: D.context, level: D.level || "", items: [{ id: id, q: qText, max: max, answer: text, scheme: scheme }] }) })
+      body: JSON.stringify({ page: D.slug, id: id, token: me.token || "", answer: raw, checks: q.type === "code" && window.CodeBox ? (CodeBox.status(id) || "") : "" }) })
       .then(function (res) { return res.json().then(function (j) { if (!res.ok || !j.results) throw new Error(j.error || "Marking failed"); return j.results[0]; }); })
       .then(function (x) {
-        var auto = 0; stop();
-        if (q.type === "examiner") auto = Number((S.a[id] || {}).mark) === q.exMark ? 1 : 0;
-        if (q.type === "odd") auto = (S.a[id] || {}).pick === q.answer ? 1 : 0;
-        var m = Math.min(q.marks, x.marks + auto);
+        stop();
+        var m = Math.max(0, Math.min(q.marks, Number(x.marks) || 0));   // the server's total, including the choice or examiner's-mark point
         r.tries = (r.tries || 0) + 1; if (r.tries === 1) r.first = m; r.marks = m; r.feedback = x.feedback; r.improve = x.improve || [];
         r.final = true; S.r[id] = r; save(); showFb(q); progress();
         b.textContent = "Marked"; b.disabled = true;
@@ -470,6 +462,57 @@
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
+    handin();
+  }
+
+  // ---------- hand in ----------
+  // The answers go to hw-submit, which marks them again on the server from its own copy of the questions and mark
+  // schemes (three AI markers for written answers), may set one follow-up or stretch task, then emails the teacher.
+  var HAND = (window.GCSE_API || "https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/ai-mark").replace(/ai-mark$/, "hw-submit");
+  S.meta = S.meta || { started: new Date().toISOString(), away: 0, pastes: {} };
+  if (S.h) S.h.busy = false;   // a hand-in cut off by a reload can be tried again
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { S.meta.away++; save(); } });
+  function handin() {
+    var box = $("handin");
+    if (!box) { box = document.createElement("div"); box.id = "handin"; box.className = "summary"; $("summary").after(box); }
+    var me = (window.Abity && Abity.me()) || {}, h = S.h || {};
+    if (box.dataset.state === (h.stage || "ready") + (h.busy ? "b" : "")) return;
+    box.dataset.state = (h.stage || "ready") + (h.busy ? "b" : "");
+    if (!me.token || !me.name) { box.innerHTML = '<p class="note" style="margin:0">To hand in, open this worksheet from your class link so the site knows who you are.</p>'; return; }
+    if (h.stage === "followup") {
+      box.innerHTML = '<h2 style="margin-bottom:6px">' + (h.fu.kind === "stretch" ? "Stretch question" : "One more task") + ' <span class="mk">[' + h.fu.marks + ']</span></h2>' +
+        '<p>' + esc(h.fu.prompt) + '</p><textarea id="fu-ans" rows="6" placeholder="Your answer">' + esc(h.fuAns || "") + '</textarea>' +
+        '<p><button class="btn" id="fu-go"' + (h.busy ? " disabled" : "") + '>' + (h.busy ? "Sending…" : "Send it and hand in") + '</button></p><p class="note" id="hi-note">Your work is handed in when you send this.</p>';
+      $("fu-ans").oninput = function () { h.fuAns = this.value; save(); };
+      $("fu-go").onclick = function () { if (!String(h.fuAns || "").trim()) return ($("hi-note").textContent = "Answer the task first.");
+        send({ action: "followup", pending: h.pending, secret: h.secret, answer: h.fuAns, meta: { pastes: 0, seconds: 0 } }); };
+      return;
+    }
+    var again = h.stage === "done";
+    box.innerHTML = (again ? '<h2 style="margin-bottom:6px">Handed in ✓</h2><p>Your teacher has your work' + (h.score != null ? ' (' + h.score + ' / ' + h.total + ')' : '') + '.' +
+        (h.fuMark != null ? ' Your ' + (h.fuKind === "stretch" ? "stretch" : "follow-up") + ' task: ' + h.fuMark + ' / ' + h.fuMarks + '.' : '') + ' You can improve your answers and hand in again.</p>'
+      : '<h2 style="margin-bottom:6px">Hand in</h2><p>Handing in as <b>' + esc(me.name) + '</b>. Your answers are marked again by three AI examiners and sent to your teacher.</p>') +
+      '<p><button class="btn" id="hi-go"' + (h.busy ? " disabled" : "") + '>' + (h.busy ? "Handing in… (up to a minute)" : again ? "Hand in again" : "Hand in to my teacher") + '</button></p><p class="note" id="hi-note"></p>';
+    $("hi-go").onclick = function () {
+      var answers = {}, code = {}, matches = {};
+      all.forEach(function (q) { if (S.a[q.id] != null) answers[q.id] = S.a[q.id];
+        if (q.type === "code" && window.CodeBox) code[q.id] = CodeBox.status(q.id) || "";
+        if (q.type === "match" && S.r[q.id]) matches[q.id] = S.r[q.id].marks; });
+      send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, assist: document.documentElement.classList.contains("a11y-assist"), code: code } });
+    };
+  }
+  function send(extra) {
+    var me = Abity.me() || {}, h = S.h = S.h || {}; h.busy = true; save(); handin();
+    fetch(HAND, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ page: D.slug, token: me.token, name: me.name }, extra)) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || "Hand-in failed"); return j; }); })
+      .then(function (j) {
+        h.busy = false;
+        if (j.stage === "followup") { h.stage = "followup"; h.pending = j.pending; h.secret = j.secret; h.fu = j.followup; h.fuAns = ""; }
+        else { h.stage = "done"; h.score = j.score; h.total = j.total; h.fuMark = j.followup ? j.followup.awarded : null; h.fuMarks = j.followup ? j.followup.marks : null; h.fuKind = j.followup ? j.followup.kind : null; delete h.pending; delete h.secret; }
+        save(); handin();
+      })
+      .catch(function (err) { h.busy = false; save(); handin(); var n = $("hi-note"); if (n) n.textContent = err && err.message && !/fetch/i.test(err.message) ? err.message : "Couldn't reach the server. Nothing was lost: try again in a minute."; });
   }
   // Code questions use the CodeBox editor (real Python or C#, run in this browser)
   var codeTas = document.querySelectorAll("textarea[data-code]");

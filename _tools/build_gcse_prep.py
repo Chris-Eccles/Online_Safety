@@ -4,7 +4,7 @@ labs, sort, quiz, exam, flips, think). Extras: a third sort box ("c"), lab kinds
 with tests), and VIDEO (a path under /gcse/video/, left out until the video is made: the page then shows a video slot).
 Output: gcse/<lesson id>.html (served as /gcse/<lesson id>). Engine: gcse/prep.js with gcse/prep.css.
 The build stops with a list of problems if a page breaks a rule, so a faulty page never goes live."""
-import sys, os, re, json, html, glob, importlib.util
+import mark_bank, sys, os, re, json, html, glob, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 SRC = os.path.join(HERE, "gcse_prep")
 BANNED = ["delve", "let's dive", "unlock", "journey", "in today's digital age", "it's important to note", "not just", "embark", "dive in", "seamless"]
@@ -66,6 +66,7 @@ def build(lid):
     data["lang"] = getattr(M, "CODE_LANG", "cs" if getattr(M, "COURSE", "") == "alevel" else "py")
     if getattr(M, "VIDEO", ""): data["video_url"] = M.VIDEO
     data["ws"] = os.path.exists(os.path.join(HERE, "gcse_ws", lid + ".py"))
+    data, bank = mark_bank.split_prep(data); mark_bank.save(bank)   # mark schemes stay on the server
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     page = f"""<!DOCTYPE html>
 <html lang="en-GB">
