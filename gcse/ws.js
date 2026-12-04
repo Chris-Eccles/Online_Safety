@@ -2,7 +2,7 @@
    Reads window.WS (the worksheet data) and builds the page. Stages follow the MGS Check / Challenge / Apply framework,
    with a Create task at the end. Quick questions (true/false/not sure, matching, multiple choice, numbers, binary) are
    checked in the page. Written and code answers get ONE check each from the ai-mark function (POST /gcse/mark): a mark,
-   feedback and "To improve" points. Code questions use the CodeBox editor (real Python in the browser) and the marker
+   feedback and "To improve" points. Code questions use the CodeBox editor (real Python or C# in the browser) and the marker
    is told how many of the code checks passed. Copy and paste are off unless assistive tools are on (accessibility panel).
    Answers save in this browser only. Nothing is sent anywhere except the answer being marked, with no name. */
 (function () {
@@ -337,7 +337,7 @@
       (q.type === "examiner" ? "\nBE THE EXAMINER task, not an exam answer: the student was shown a candidate's answer and asked to give it a mark and explain that mark. Mark only how well their explanation judges the candidate's answer against the mark scheme and the real examiner; do not mark it as an answer to the exam question, and in 'improve' never ask them to add topic content. Original question [" + q.origMarks + "]: " + strip(q.original) + "\nCandidate answer: " + q.candidate + "\nMark scheme shown: " + strip(q.shown) + "\nThe real examiner gave " + q.exMark + "/" + q.origMarks + ": " + q.comment : "") +
       (q.criteria ? "\nSuccess criteria: " + q.criteria.map(strip).join("; ") : "") +
       (q.type === "odd" ? "\nItems: " + q.items.map(strip).join("; ") + ". Mark only the reason given (the choice itself is checked separately)." : "") +
-      (q.type === "code" ? "\nThis is a Python programming task. Automatic checks: " + ((window.CodeBox && window.CodeBox.status(id)) || "not run by the student") + (q.tests ? " Tests (input -> expected output): " + q.tests.map(function (t) { return Array.isArray(t) ? t[0] + " -> " + t[1] : (t.mustUse ? "code must match " + t.mustUse : (t.input || "") + " -> " + (t.expect || "")); }).join("; ") : "") : "") +
+      (q.type === "code" ? "\nThis is a " + (D.lang === "cs" ? "C#" : "Python") + " programming task. Automatic checks: " + ((window.CodeBox && window.CodeBox.status(id)) || "not run by the student") + (q.tests ? " Tests (input -> expected output): " + q.tests.map(function (t) { return Array.isArray(t) ? t[0] + " -> " + t[1] : (t.mustUse ? "code must match " + t.mustUse : (t.input || "") + " -> " + (t.expect || "")); }).join("; ") : "") : "") +
       (q.type === "choose" ? "\nOptions: " + q.options.map(function (o) { return strip(o[0]) + " (" + strip(o[1] || "") + ")"; }).join("; ") : "");
     var scheme = q.scheme;
     if (q.type === "essay") { var op = q.options[S.a[id].pick]; qText = "Essay title: " + strip(op.title); scheme = op.scheme; }
@@ -471,14 +471,14 @@
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
   }
-  // Code questions use the CodeBox editor (real Python, run in this browser)
+  // Code questions use the CodeBox editor (real Python or C#, run in this browser)
   var codeTas = document.querySelectorAll("textarea[data-code]");
   if (codeTas.length) {
     var sc = document.createElement("script"); sc.src = "/codebox.js";
     sc.onload = function () {
       codeTas.forEach(function (ta) {
         var q = byId(ta.dataset.code);
-        window.CodeBox.build(ta, q.starter || "", { key: "abity-gcse-ws-" + D.slug, lang: "py" });
+        window.CodeBox.build(ta, q.starter || "", { key: "abity-gcse-ws-" + D.slug, lang: D.lang || "py" });
         ta.addEventListener("input", function () { S.a[q.id] = ta.value; save(); });
       });
     };

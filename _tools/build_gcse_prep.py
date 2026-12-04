@@ -63,6 +63,7 @@ def build(lid):
     sp = importlib.util.spec_from_file_location("p", os.path.join(SRC, lid + ".py")); M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
     check(lid, M)
     data = dict(M.PAGE); data["slug"] = lid; data["level"] = "alevel" if getattr(M, "COURSE", "") == "alevel" else ""; data["minutes"] = getattr(M, "MINUTES", 6)
+    data["lang"] = getattr(M, "CODE_LANG", "cs" if getattr(M, "COURSE", "") == "alevel" else "py")
     if getattr(M, "VIDEO", ""): data["video_url"] = M.VIDEO
     data["ws"] = os.path.exists(os.path.join(HERE, "gcse_ws", lid + ".py"))
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
