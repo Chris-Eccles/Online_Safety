@@ -284,3 +284,4 @@ table.spec td.mono,table.spec th.mono{font-family:"JetBrains Mono"}
 .vol input{width:120px;accent-color:var(--teal)}
 .bin.v{border-color:#93c5fd;background:#eff6ff}
 .bin.b{border-color:#fcd34d;background:#fffbeb}
+.namebar{max-width:1140px;margin:14px auto 0}

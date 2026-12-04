@@ -28,7 +28,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function xp(){return Object.values(S.awards).reduce((a,b)=>a+b,0)}
 function has(k){return (S.awards[k]||0)>0}
 function award(k,amt){amt=Math.min(amt,MAXES[k]??amt);const prev=S.awards[k]||0;
-  if(amt>prev){S.awards[k]=amt;save();toast('+'+(amt-prev)+' XP');updateXP();updateChips();}}
+  if(amt>prev){S.awards[k]=amt;save();toast('+'+(amt-prev)+' XP');updateXP();updateChips();milestone();}}
 let toastT;
 function toast(t){const el=document.getElementById('toast');document.getElementById('toastText').innerHTML='<b>'+t+'</b>';el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),1500)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -603,3 +603,44 @@ function wsButton(){const b=document.getElementById('wsbtn');if(!b||!D.ws)return
 
 updateXP();go(S.mission||1);
 wsButton();
+
+/* ---- Prep progress emails: at 75% and 100% of the XP the teacher gets an email with the student's name, class and
+   progress (sent by the prep-done function, once per milestone per device). The name is asked for at the start. ---- */
+var PREP_API=(window.GCSE_API||'https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/ai-mark').replace(/ai-mark$/,'prep-done');
+function me(){return (window.Abity&&Abity.me())||null}
+function goodName(n){n=String(n||'').trim();return n.length>=3&&n.indexOf(' ')>0}
+S.sent=S.sent||{};
+var nameBar=document.createElement('div');nameBar.className='card namebar';nameBar.id='namebar';
+document.getElementById('main').before(nameBar);
+function drawNameBar(msg){
+  const m=me();
+  if(!m||!m.token){document.getElementById('main').hidden=false;nameBar.innerHTML='<b>Open this prep from your class link</b> so your teacher can see when you have done it.';return}
+  const n=m.name||'';
+  document.getElementById('main').hidden=!goodName(n);
+  nameBar.innerHTML='<form id="nameForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0"><label for="prepName"><b>Your name</b></label>'+
+    '<input class="inline-in" id="prepName" maxlength="60" autocomplete="off" placeholder="First name and surname" value="'+esc(n)+'" style="width:240px">'+
+    '<button class="btn" type="submit">'+(goodName(n)?'Update':'Start')+'</button><span class="muted" id="nameMsg">'+
+    esc(msg||(goodName(n)?'Your teacher is told when you reach 75% and 100% of the XP.':'Type your first name and surname before you start.'))+'</span></form>';
+  document.getElementById('nameForm').onsubmit=e=>{e.preventDefault();
+    const v=Abity.nameCase(document.getElementById('prepName').value);
+    if(!goodName(v)){document.getElementById('nameMsg').textContent='Type your first name and surname.';return}
+    const mm=me();mm.name=v;Abity.setMe(mm);drawNameBar('Thanks, '+v.split(' ')[0]+'. Your teacher is told when you reach 75% and 100% of the XP.');milestone();};
+}
+var sending=false;
+function milestone(){
+  if(!nameBar||!PREP_API)return;
+  const m=me(),x=xp();if(!m||!m.token||sending)return;
+  const level=x>=MAXXP?100:x>=MAXXP*0.75?75:0;
+  const todo=[75,100].filter(l=>l<=level&&!S.sent[l]);
+  if(!todo.length)return;
+  if(!goodName(m.name)){drawNameBar('You have reached '+todo[todo.length-1]+'% of the XP. Type your name so your teacher can see.');return}
+  const lv=todo[0];sending=true;
+  const done=[],left=[];MIS.forEach((mi,i)=>{(DONE[i+1]()?done:left).push(mi.title)});
+  fetch(PREP_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:m.token,name:m.name,page:D.slug,title:D.title,level:lv,
+    xp:x,max:MAXXP,done,left,quiz:S.quizDone?{score:S.quizBest||0,of:D.quiz.length}:null})})
+    .then(r=>r.json().then(j=>{sending=false;
+      if(j.ok){S.sent[lv]=true;save();toast(lv===100?'Prep complete: your teacher has been told':'75% done: your teacher has been told');milestone();}
+      else if(j.signin)drawNameBar();
+    })).catch(()=>{sending=false});
+}
+drawNameBar();milestone();
