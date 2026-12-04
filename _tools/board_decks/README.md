@@ -32,6 +32,7 @@ Every field added in December 2026 (marked **new**) is optional: a deck without 
 | `options` | Four labels for the shapes, in the order square, circle, triangle, cross. Leave it out to show the shape names. |
 | `correct` | 0 to 3 for shapes; 0 (true) or 1 (false) for true/false. Students and the class screen only see it once you reveal it. |
 | `script` | Your notes. Only ever on the teacher laptop. |
+| **new** `info` | Background for you: the key facts, the reasoning behind the answer and any exam pointers. Shown under the script on the teacher laptop only. Keep the `script` for what you say; put what you need to know here. |
 | **new** `section` | Puts the slide in a lesson section: `hinge`, `deeper`, `modelled`, `compare` or `bridge` (Hinge Questions, Going Deeper, Modelled Exam Answer, Compare and Contrast, Bridge Task). The teacher laptop then shows a running order with section headings and a tab for each section. |
 | **new** `steps` | A list of text. The steps of a worked solution: the teacher laptop shows them all, and you reveal them on the board one at a time (Show next step, Hide last step, Show all). Works on any slide; meant for the Bridge Task and the Modelled Exam Answer. |
 

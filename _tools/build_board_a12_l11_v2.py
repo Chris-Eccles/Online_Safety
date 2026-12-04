@@ -218,6 +218,48 @@ S.append({"section": "bridge", "title": "Worksheet time", "mode": "display",
   "media": {"type": "text", "value": "Open the worksheet: Encryption: Caesar and Vernam.\nCheck → Challenge → Apply → Create."},
   "script": "Open the worksheet in admin. Then end the board so its answers and names are deleted."})
 
+# ---------- background for the teacher (laptop only) ----------
+INFO = {
+ "Caesar and Vernam": "Spec AQA 7517 4.5.6.10. Caesar and Vernam sit at opposite extremes: Caesar has no real security, Vernam has perfect security. Ciphers in between (AES, RSA) rely on computational security. Both Caesar and Vernam are symmetric: the same key encrypts and decrypts. Students are assessed on both, and other ciphers may appear in questions to test the same ideas.",
+ "Hinge 1: wrap round": f"Caesar: shift every letter by the key, wrapping Z round to A, so it works mod 26. SECURITY with key 4: S→W, E→I, C→G, U→Y, R→V, I→M, T→X, Y→C, giving {SEC}. Only Y needs to wrap (Y, Z, A, B, C). AQA 7517/2 June 2023 3.1 was worth 1 mark, all letters right. Only 25 useful keys (0 and 26 change nothing).",
+ "Hinge 2: the shared weakness": "Any simple substitution cipher maps each plaintext letter to one fixed ciphertext letter, so letter frequencies survive encryption and frequency analysis works (E is about 12% of English text, then T, A, O). A random-alphabet substitution has 26! (about 4 × 10²⁶) keys, so brute force is useless against it, unlike Caesar's 25. June 2023 3.2: 'few keys' or 'brute force' got no mark because they are not true of both ciphers. 3.3 (why it is harder than Caesar): more keys, or knowing one letter's mapping reveals nothing about the others. 'More random' on its own was too vague.",
+ "Hinge 3: the Vernam operation": "Vernam (one-time pad) works on binary codes: each plaintext bit is XORed with the matching key bit. XOR truth table: 0⊕0=0, 0⊕1=1, 1⊕0=1, 1⊕1=0 (same gives 0, different gives 1). XOR is its own inverse: (P ⊕ K) ⊕ K = P, so decrypting uses the same operation and the same key. AND and OR can't be undone like this: AND with a key bit of 0 always gives 0, OR with a key bit of 1 always gives 1, so information is lost.",
+ "Hinge 4: what perfect security needs": "Perfect security needs all four key conditions: truly random (every key equally likely), at least as long as the plaintext, used only once, kept secret (known only to sender and receiver). The algorithm (XOR) is public. June 2023 3.4: about half the cohort got 2/2; the commonest loss was writing 'it must be used once' instead of 'the key'. Pseudo-random generators are deterministic from a seed, so they are not truly random.",
+ "Hinge 5: computational security": "Spec wording: Vernam is the only cipher mathematically proved to be completely secure; every other cipher's worth rests on computational security. In theory any of them can be broken given enough ciphertext and time, but with a big enough key the time is impractical. Faster hardware (and better attacks) shrink that time, which is why key lengths grow over the years. A properly used one-time pad is unaffected by computing power.",
+ "What if the key is used twice?": f"XOR rules used here: K ⊕ K = 0, X ⊕ 0 = X, and XOR can be done in any order. C1 = M1 ⊕ K and C2 = M2 ⊕ K, so C1 ⊕ C2 = M1 ⊕ M2. Worked numbers on the slide: H ({H}) and E ({E}) with key Z ({Z}). Historical link: the Venona project broke Soviet messages in the 1940s because one-time pad pages had been reused.",
+ "Explain why: the key cancels": "C1 ⊕ C2 = (M1 ⊕ K) ⊕ (M2 ⊕ K) = M1 ⊕ M2 ⊕ (K ⊕ K) = M1 ⊕ M2 ⊕ 0 = M1 ⊕ M2. Bit by bit: wherever the key bit is 1 it flips both messages' bits, and flipping twice undoes it. Credit any answer that says the key cancels because K XOR K is 0.",
+ "Explain why: one message gives away the other": "Known-plaintext ('crib dragging'): the attacker slides a likely word such as 'Dear', 'the' or a date along M1 ⊕ M2. Where the guess is right, XORing gives readable text from M2. Each recovered piece of M2 then helps guess more of M1, and so on. No key is ever needed.",
+ "Explain why: random, not just long": "Spec: since the key is chosen uniformly at random, the ciphertext is also uniformly distributed. A pseudo-random generator produces a long key from a short seed, so the real key space is only the number of possible seeds. That is computational security at best, not perfect security. Hardware random sources (thermal noise, radioactive decay) are used for real one-time pads.",
+ "Exam question: what I notice": "Command words: State (a fact, no reason), Describe (what it is or does), Explain (why or how: each point needs a reason), Compare (similarities and differences, both sides). For a 3-mark Explain, the mark scheme usually wants a chain of three linked points. Examiners don't credit restating the question.",
+ "Exam question: my plan": "Mark points to aim for (my scheme, in AQA's style): key truly random / chosen uniformly so every key is equally likely (1); so every plaintext of that length is equally likely / ciphertext is uniformly distributed (1); so the ciphertext gives no information about the plaintext / brute force just produces every possible message with no way to choose (1). Also accept: key used once, so no patterns build up across messages.",
+ "Exam question: the finished answer": "Three sentences, one per mark, each starting from the previous one. 'The key' is named every time. Common ways to lose marks: listing conditions with no reason, 'it can't be cracked' (restates the question), and vague use of 'random' about the method rather than the key.",
+ "Two answers side by side": "Mark scheme points for 'why Caesar is easily cracked' (2 marks): only 25 keys (1), so every key can be tried quickly / brute force (1); each letter always becomes the same letter (1), so frequency analysis works (1). Max 2. Answer A gets 1 for the 25 keys point. 'Not random enough' names no weakness, so it scores nothing.",
+ "Bridge task: crack a reused key": f"Worked values: key K = {K}, M1 = I ({M1}), M2 = L ({M2}). C1 = {C1}, C2 = {C2}. C1 ⊕ C2 = {C12} = M1 ⊕ M2. M1 ⊕ {C12} = {REC} = 76 = 'L'. The worksheet's hardest question (3 marks) asks what C1 XOR C2 gives the attacker and why it matters: the key cancels (1), giving M1 XOR M2 (1), so a known or guessed message reveals the other and the key must only be used once (1).",
+ "Worksheet time": "The worksheet runs Check, Challenge, Apply, Create. Apply includes the reused-key question just modelled in the Bridge Task, a Be the Examiner on the 'it must be used once' wording, and a C# Caesar program. Ending the board deletes every answer and name.",
+}
+for sc in S:
+    assert sc["title"] in INFO, sc["title"]
+    sc["info"] = INFO[sc["title"]]
+
+# ---------- spread the right answers across the shapes ----------
+import random
+RNG = random.Random(11)
+def move_correct(q, target):
+    """Reorder a shapes question so the right answer sits at `target`; the wrong options are shuffled, keeping each
+    option with its misconception."""
+    n = len(q["options"]); mis = q.get("misconceptions") or [None] * n
+    pairs = list(zip(q["options"], mis)); right = pairs.pop(q["correct"]); RNG.shuffle(pairs); pairs.insert(target, right)
+    q["options"] = [p[0] for p in pairs]; q["correct"] = target
+    if q.get("misconceptions"): q["misconceptions"] = [p[1] for p in pairs]
+TARGETS = iter([2, 1, 3, 0, 1, 3, 0, 2, 3, 2, 0, 1, 2, 3, 1, 0])
+for sc in S:
+    if sc.get("mode") == "shapes": move_correct(sc, next(TARGETS))
+    for r in sc.get("routes", []):
+        c = r.get("check")
+        if c and c.get("mode") == "shapes": move_correct(c, next(TARGETS))
+    if sc.get("mode") == "shapes":
+        assert sc["options"][sc["correct"]] and sc["misconceptions"][sc["correct"]] is None
+
 DECK = {"title": "Encryption: Caesar and Vernam, full lesson (Y12 P2 T2 L11)", "course": "alevel", "scenes": S}
 
 if __name__ == "__main__":

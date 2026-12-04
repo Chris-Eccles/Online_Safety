@@ -183,6 +183,7 @@
       if (s.wrong != null && !Array.isArray(s.wrong)) errs.push(n + "wrong must be a list.");
       (s.wrong || []).forEach(function (w, j) { if (!wrongAnswers(w).length) errs.push(n + "wrong answer " + (j + 1) + " needs answers."); });
     }
+    if (s.info != null && typeof s.info !== "string") errs.push(n + "info must be text.");
     if (s.steps != null && (!Array.isArray(s.steps) || s.steps.some(function (x) { return typeof x !== "string"; }))) errs.push(n + "steps must be a list of text.");
     if (s.section != null && !SECTIONS.some(function (x) { return x[0] === s.section; })) errs.push(n + "section must be hinge, deeper, modelled, compare or bridge.");
     if (s.routes != null) {
