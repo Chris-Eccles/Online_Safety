@@ -61,7 +61,8 @@ def check(lid, M):
 def build(lid):
     sp = importlib.util.spec_from_file_location("w", os.path.join(SRC, lid + ".py")); M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
     check(lid, M)
-    ws = json.loads(json.dumps(M.WS)); ws.update(slug=lid, title=M.TITLE, context=M.CONTEXT, level="alevel" if getattr(M, "COURSE", "") == "alevel" else "")
+    ws = json.loads(json.dumps(M.WS)); ws.update(slug=lid, title=M.TITLE, context=M.CONTEXT, level="alevel" if getattr(M, "COURSE", "") == "alevel" else "",
+              lang=getattr(M, "CODE_LANG", "cs" if getattr(M, "COURSE", "") == "alevel" else "py"))
     marks = sum(qmarks(q) for sec in ws["sections"] for q in sec["qs"])
     data = json.dumps(ws, ensure_ascii=False).replace("</", "<\\/")
     page = f"""<!DOCTYPE html>

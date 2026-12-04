@@ -476,7 +476,7 @@ function buildCodeLab(L,k){const el=document.getElementById('lab'+k);
     (L.explain||[]).map((x,j)=>askHTML('lab'+k+'e'+j,x.q,x.m)).join('');
   (L.explain||[]).forEach((x,j)=>wireAsk('lab'+k+'e'+j,x.q,x.m,x.scheme));
   loadCodeBox().then(()=>{L.challenges.forEach((c,j)=>{const id='lab'+k+'c'+j;const ta=el.querySelector('textarea[name="'+id+'"]');
-    window.CodeBox.build(ta,c.starter||'',{key:'abity-prep-'+D.slug,lang:'py'});
+    window.CodeBox.build(ta,c.starter||'',{key:'abity-prep-'+D.slug,lang:D.lang||'py'});
     ta.addEventListener('input',()=>{S.lab[id]=ta.value;save()});});
     setInterval(()=>{L.challenges.forEach((c,j)=>{const id='lab'+k+'c'+j;if(has(id))return;const st=window.CodeBox.status(id)||'';const m=st.match(/^(\d+)\/(\d+) checks passed/);
       if(m&&m[1]===m[2]){const box=document.getElementById(id+'li');box.classList.add('won');box.querySelector('.tk').textContent='Task '+(j+1)+' · done ✓';award(id,25);updateChips()}})},1000);

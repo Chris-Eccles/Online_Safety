@@ -115,12 +115,18 @@ WS = {
               "The attacker now has information about the plaintexts without knowing the key / can use one known or guessed message to recover the other / "
               "so the key must be used only once (1)."},
    {"type": "code", "tag": "code", "tagText": "💻 Code it · Caesar cipher", "marks": 4,
-    "q": "Complete this Python program so it encrypts a message with the Caesar cipher. The first input is the message in capitals, the second is the key. "
-         "Spaces stay as spaces. Use ord() and chr(), and MOD 26 for the wrap-round.",
-    "starter": "# Caesar cipher: encrypt a message in capital letters\nmessage = input(\"Message: \")\nkey = int(input(\"Key: \"))\nciphertext = \"\"\nfor ch in message:\n    if ch == \" \":\n        ciphertext = ciphertext + \" \"\n    else:\n        # 1. turn ch into a number from 0 to 25 (A = 0) using ord()\n        # 2. add the key and use % 26 so Z wraps round to A\n        # 3. turn the number back into a letter with chr() and add it to ciphertext\n        pass\nprint(ciphertext)\n",
+    "q": "Complete this C# program so it encrypts a message with the Caesar cipher. The first input is the message in capitals, the second is the key. "
+         "Spaces stay as spaces. Cast between char and int, and use % 26 for the wrap-round.",
+    "starter": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.Write(\"Message: \");\n        string message = Console.ReadLine();\n"
+               "        Console.Write(\"Key: \");\n        int key = Convert.ToInt32(Console.ReadLine());\n        string ciphertext = \"\";\n\n"
+               "        foreach (char ch in message)\n        {\n            if (ch == ' ')\n            {\n                ciphertext += \" \";\n            }\n"
+               "            else\n            {\n                // 1. turn ch into a number from 0 to 25 (A = 0), e.g. (int)ch - 65\n"
+               "                // 2. add the key and use % 26 so Z wraps round to A\n"
+               "                // 3. turn the number back into a letter with (char)(... + 65) and add it to ciphertext\n"
+               "            }\n        }\n        Console.WriteLine(ciphertext);\n    }\n}\n",
     "tests": [["ZEBRA\n3", "CHEUD"], ["SECURITY\n4", "WIGYVMXC"], ["FLY HOME\n10", "PVI RYWO"], ["ABC\n25", "ZAB"]],
-    "scheme": "Converts each letter to 0 to 25, e.g. ord(ch) - 65 (1). Adds the key and uses % 26 so letters wrap round (1). "
-              "Converts back with chr(... + 65) and builds up the ciphertext string (1). Keeps spaces and gives the right output for all the checks (1)."},
+    "scheme": "Converts each letter to 0 to 25, e.g. (int)ch - 65 or ch - 'A' (1). Adds the key and uses % 26 so letters wrap round (1). "
+              "Converts back with (char)(... + 65) and builds up the ciphertext string (1). Keeps spaces and gives the right output for all the checks (1)."},
    {"type": "written", "tag": "exam", "marks": 3,
     "q": "Compare the Vernam cipher with ciphers that depend on computational security.",
     "scheme": "Vernam is mathematically proved to be (perfectly) secure / cannot be cracked however much time or computing power is available (1). "
