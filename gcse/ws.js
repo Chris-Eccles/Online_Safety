@@ -344,7 +344,7 @@
     var max = q.type === "examiner" || q.type === "odd" ? q.marks - 1 : q.marks;
     b.disabled = true; var old = b.textContent; b.textContent = "Marking…"; var stop = waiting(id, q.type === "essay");
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topic: D.title, context: D.context, items: [{ id: id, q: qText, max: max, answer: text, scheme: scheme }] }) })
+      body: JSON.stringify({ topic: D.title, context: D.context, level: D.level || "", items: [{ id: id, q: qText, max: max, answer: text, scheme: scheme }] }) })
       .then(function (res) { return res.json().then(function (j) { if (!res.ok || !j.results) throw new Error(j.error || "Marking failed"); return j.results[0]; }); })
       .then(function (x) {
         var auto = 0; stop();

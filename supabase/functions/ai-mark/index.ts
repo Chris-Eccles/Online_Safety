@@ -2,7 +2,8 @@
 // and the one-per-question "Check" on abity.co.uk GCSE worksheets (OCR J277).
 //   POST /env/mark   Public: no sign-in, no names, nothing stored.
 //   POST /gcse/mark  The same, for abity.co.uk, marked as an OCR J277 examiner. Hand-ins use hw-submit's three markers.
-//                    {topic, context, items:[{id, q, max, answer, scheme?}]} -> {results:[{id, max, marks, feedback, improve:[...]}]}
+//                    {topic, context, level?, items:[{id, q, max, answer, scheme?}]} -> {results:[{id, max, marks, feedback, improve:[...]}]}
+//                    level "alevel" marks as an AQA 7517 examiner (Year 12 and 13 pages); otherwise OCR J277.
 // Env Sci has only a handful of users, so it gets a stronger model (Gemma 4 26B) that also suggests improvements.
 // Its use is added to the same daily total as abity.co.uk marking (abity.ai_usage), and it has its own small daily
 // cap so it can never use up the allowance the school needs. Everything stays inside Cloudflare's free 10,000 neurons.
@@ -75,15 +76,20 @@ async function envMark(req: Request, box: { neurons: number }, gcse = false) {
     mark_scheme: clip(x?.scheme, 3500), student_answer: clip(x?.answer, 9000),
   })).filter((x: any) => x.question && x.student_answer.trim());
   if (!items.length) return json({ error: "Nothing to mark." }, 400, cors);
-  const essay = items.some((x: any) => x.max_marks > 12);
-  const system = (gcse ?
+  const essay = items.some((x: any) => x.max_marks > 12), alevel = gcse && b.level === "alevel";
+  const system = (alevel ?
+    "You are an experienced, fair AQA A Level Computer Science (7517) examiner marking a Year 12 or 13 student's practice answer. " +
+    "Mark against the 7517 specification and the mark_scheme, to A Level standard: precise technical terms are expected. " +
+    "For calculations and conversions, credit correct working shown and the correct answer. " +
+    "For code, judge whether it does what the task asks, using the automatic check results given with the question; " +
+    "accept any working approach, not only the one in the mark scheme. " : gcse ?
     "You are an experienced, fair OCR GCSE Computer Science (J277) examiner marking a Year 10 student's practice answer. " +
     "Mark only against the J277 specification and the mark_scheme; GCSE students are not expected to know A Level content. " +
     "For conversions, credit correct working shown and the correct answer; an answer asked for in 8-bit binary needs all 8 bits. " +
     "For Python code, judge whether the code does what the task asks, using the automatic check results given with the question; " +
     "accept any working approach, not only the one in the mark scheme. " :
     "You are an experienced, fair AQA A Level Environmental Science (7447) examiner marking a student's practice answer. ") +
-    "Award whole marks from 0 to max_marks. Use mark_scheme if given; otherwise mark against accurate " + (gcse ? "GCSE" : "A Level") + " knowledge, " +
+    "Award whole marks from 0 to max_marks. Use mark_scheme if given; otherwise mark against accurate " + (gcse && !alevel ? "GCSE" : "A Level") + " knowledge, " +
     "using the topic notes as a guide. Roughly one mark per correct, relevant, developed point; for 'explain' questions " +
     "the reason must be linked, not just stated. Credit correct answers worded differently. No marks for vague answers " +
     "that repeat the question. If the mark scheme gives levels, use best fit: decide the level first, then the mark within it; for these, " +
@@ -94,7 +100,7 @@ async function envMark(req: Request, box: { neurons: number }, gcse = false) {
     "missing, named in your own words. improve: two or three specific suggestions, ") +
     "each one short sentence the student could act on " +
     "straight away, such as a point to add, a link to make, a term to use correctly or a number to include (e.g. " +
-    (gcse ? "'Add the leading 0 so your answer has 8 bits'" : "'Say that bacteria decomposing the dead algae use up the oxygen'") + "). Never write vague advice like 'add more detail'. If the answer already has full marks, " +
+    (alevel ? "'Say that the key must be used only once'" : gcse ? "'Add the leading 0 so your answer has 8 bits'" : "'Say that bacteria decomposing the dead algae use up the oxygen'") + "). Never write vague advice like 'add more detail'. If the answer already has full marks, " +
     "suggest how to make it more precise or concise. Reply with JSON only.";
   const schema = { type: "object", properties: { results: { type: "array", items: { type: "object",
     properties: { id: { type: "string" }, marks: { type: "integer" }, feedback: { type: "string" }, improve: { type: "array", items: { type: "string" } } },

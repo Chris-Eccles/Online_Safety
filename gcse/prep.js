@@ -67,7 +67,7 @@ const mkWait=el=>{if(!document.getElementById('mkw-css'))document.head.insertAdj
 async function markOne(id,q,max,answer,scheme,btn){const words=String(answer||'').trim().split(/\s+/).filter(Boolean).length;const note=btn.nextElementSibling;
   if(words<3){note.textContent='Write a full answer first.';return}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Marking…';const stop=mkWait(note);
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:D.title,context:CTX,items:[{id,q:stripH(q),max,answer,scheme:scheme||''}]})});
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:D.title,context:CTX,level:D.level||'',items:[{id,q:stripH(q),max,answer,scheme:scheme||''}]})});
     stop();const j=await r.json();if(!r.ok||!j.results)throw new Error(j.error||'Marking failed');
     const res=j.results[0];S.res[id]={marks:res.marks,max:res.max||max,feedback:res.feedback,improve:res.improve||[]};save();showMark(id);award(id,res.marks*5);}
   catch(err){stop();note.textContent=(err&&err.message&&!/fetch/i.test(err.message))?err.message:'The marker could not be reached. Check your connection and try again.'}
@@ -450,7 +450,7 @@ function buildStoryLab(L,k){const root=document.getElementById('lab'+k);const st
     document.getElementById('lab'+k+'again').onclick=start;
     tests.forEach((f,j)=>{let ok=false;try{ok=!!f(v,E.id||E.title,path)}catch(e){}if(ok)winChal(k,j)});}
   start();(L.explain||[]).forEach((x,j)=>wireAsk('lab'+k+'e'+j,x.q,x.m,x.scheme));}
-LABS.forEach((L,k)=>{try{(L.kind==='field'?buildFieldLab:L.kind==='story'?buildStoryLab:L.kind==='code'?buildCodeLab:L.kind==='ipo'?buildIpoLab:buildModelLab)(L,k)}catch(e){console.error(e);document.getElementById('lab'+k).innerHTML='<p>This lab could not load.</p>'}});
+LABS.forEach((L,k)=>{try{(L.kind==='field'?buildFieldLab:L.kind==='story'?buildStoryLab:L.kind==='code'?buildCodeLab:L.kind==='ipo'?buildIpoLab:L.kind==='cipher'?buildCipherLab:buildModelLab)(L,k)}catch(e){console.error(e);document.getElementById('lab'+k).innerHTML='<p>This lab could not load.</p>'}});
 
 /* ---- abity additions: code labs (CodeBox), the IPO cash machine lab, and the worksheet button ---- */
 document.head.insertAdjacentHTML('beforeend','<style>'+
@@ -519,6 +519,78 @@ function buildIpoLab(L,k){const el=document.getElementById('lab'+k),C=L.atm;
       setTimeout(()=>{lit('o');ul('o',out);$('scr').textContent=out[0].replace(/^Screen: /,'').replace(/"/g,'');busy=false;
         if(result==='kept'){$('card').disabled=true;$('card').classList.remove('on');$('card').textContent='💳 Card kept by the machine'}
         (L.challenges||[]).forEach((c,j)=>{if(c.result===result)winChal(k,j)});updateChips()},650)},650)};}
+
+/* Cipher lab: a Caesar wheel with a crack-every-shift tool, and a Vernam (one-time pad) XOR bench.
+   Challenge results: caesar (encrypt c.plain with c.shift), crack (pick the readable shift of c.cipher), vernam (encrypt
+   c.plain with a key as long as the message), vdecrypt (get the plaintext back from the ciphertext), short (try a key
+   shorter than the message), reuse (encrypt two messages with the same key and compare). */
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.cph{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:#fff}.cph h4{margin:0 0 8px}'+
+'.cph .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}.cph input[type=text]{flex:1;min-width:160px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font-family:"JetBrains Mono",monospace;font-size:1rem;text-transform:uppercase}'+
+'.cph .out{font-family:"JetBrains Mono",monospace;font-size:1.05rem;background:#0f172a;color:#a7f3d0;border-radius:10px;padding:10px 12px;min-height:44px;word-break:break-all;white-space:pre-wrap}'+
+'.abc{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;font-family:"JetBrains Mono",monospace;font-size:.8rem;text-align:center;margin:8px 0;overflow-x:auto}.abc span{padding:3px 0;border-radius:4px;background:#EDF2F8}.abc .c{background:#1E3A5F;color:#fff}'+
+'.crk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}.crk button{text-align:left;font-family:"JetBrains Mono",monospace;font-size:.85rem;border:2px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px}.crk button.ok{border-color:var(--green);background:var(--greenbg)}.crk button.no{border-color:#fca5a5;background:#fef2f2}'+
+'.xor{width:100%;border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:.85rem;margin-top:8px}.xor th,.xor td{border:1px solid var(--line);padding:4px 6px;text-align:center}.xor th{background:#EDF2F8;text-align:left}.xor tr.res td{background:#ecfdf5;font-weight:800}'+
+'.xorw{overflow-x:auto}.cph .warn{color:#b91c1c;font-weight:800}'+
+'</style>');
+function buildCipherLab(L,k){const el=document.getElementById('lab'+k),st=S.lab[k]=S.lab[k]||{};
+  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',up=t=>String(t||'').toUpperCase();
+  const shiftCh=(ch,n)=>{const i=A.indexOf(ch);return i<0?ch:A[((i+n)%26+26)%26]};
+  const caesar=(t,n)=>[...up(t)].map(c=>shiftCh(c,n)).join('');
+  const bits=n=>n.toString(2).padStart(8,'0');
+  const win=(r,test)=>{(L.challenges||[]).forEach((c,j)=>{if(c.result===r&&(!test||test(c)))winChal(k,j)});updateChips()};
+  const C=L.crack||{};
+  el.innerHTML='<h3>'+L.title+'</h3>'+(L.intro||'')+
+   '<div class="cph"><h4>1 · Caesar cipher</h4><div class="row"><label for="cz'+k+'t">Text</label><input type="text" id="cz'+k+'t" maxlength="40" value="'+esc(st.czt||'ATTACK AT DAWN')+'"></div>'+
+   '<div class="row"><label for="cz'+k+'s">Shift (the key)</label><input type="range" id="cz'+k+'s" min="0" max="25" value="'+(st.czs||3)+'"><b id="cz'+k+'sv"></b>'+
+   '<button type="button" class="btn small" id="cz'+k+'e">Encrypt →</button><button type="button" class="btn small alt" id="cz'+k+'d">← Decrypt</button></div>'+
+   '<div class="abc" id="cz'+k+'abc" aria-hidden="true"></div><div class="out" id="cz'+k+'o" aria-live="polite"></div></div>'+
+   (C.cipher?'<div class="cph"><h4>2 · Crack it: try every key</h4><p>This was encrypted with a Caesar cipher. There are only 25 useful keys, so a computer can try them all at once. Press the button, then tap the line that makes sense.</p>'+
+     '<div class="out">'+esc(C.cipher)+'</div><div class="row"><button type="button" class="btn small" id="cr'+k+'b">Try all 25 shifts</button></div><div class="crk" id="cr'+k+'l"></div><p class="feedback" id="cr'+k+'f"></p></div>':'')+
+   '<div class="cph"><h4>'+(C.cipher?'3':'2')+' · Vernam cipher (one-time pad)</h4><p>Each character becomes 8-bit ASCII. Each bit of the message is XORed with the bit of the key underneath it: the same bits give 0, different bits give 1.</p>'+
+   '<div class="row"><label for="vn'+k+'p">Message</label><input type="text" id="vn'+k+'p" maxlength="8" value="'+esc(st.vnp||'HI')+'"></div>'+
+   '<div class="row"><label for="vn'+k+'k">Key</label><input type="text" id="vn'+k+'k" maxlength="8" value="'+esc(st.vnk||'')+'" placeholder="Type a key or make a random one"><button type="button" class="btn small alt" id="vn'+k+'r">🎲 Random key</button></div>'+
+   '<div class="row"><button type="button" class="btn small" id="vn'+k+'e">Encrypt (message XOR key)</button><button type="button" class="btn small alt" id="vn'+k+'d">Decrypt (ciphertext XOR key)</button><button type="button" class="btn small alt" id="vn'+k+'u">Reuse the key on a second message</button></div>'+
+   '<div class="xorw" id="vn'+k+'o" aria-live="polite"></div></div>'+
+   chalHTML(L,k)+(L.explain||[]).map((x,j)=>askHTML('lab'+k+'e'+j,x.q,x.m)).join('');
+  (L.explain||[]).forEach((x,j)=>wireAsk('lab'+k+'e'+j,x.q,x.m,x.scheme));
+  // Caesar
+  const czShow=()=>{const n=+document.getElementById('cz'+k+'s').value;document.getElementById('cz'+k+'sv').textContent=n;
+    document.getElementById('cz'+k+'abc').innerHTML=[...A].map(c=>'<span>'+c+'</span>').join('')+[...A].map(c=>'<span class="c">'+shiftCh(c,n)+'</span>').join('')};
+  const czT=document.getElementById('cz'+k+'t'),czS=document.getElementById('cz'+k+'s'),czO=document.getElementById('cz'+k+'o');
+  czS.oninput=()=>{st.czs=+czS.value;save();czShow()};czT.oninput=()=>{st.czt=czT.value;save()};czShow();
+  document.getElementById('cz'+k+'e').onclick=()=>{const n=+czS.value,out=caesar(czT.value,n);czO.textContent='Ciphertext: '+out;win('caesar',c=>up(c.plain)===up(czT.value).trim()&&c.shift===n)};
+  document.getElementById('cz'+k+'d').onclick=()=>{const n=+czS.value;czO.textContent='Plaintext: '+caesar(czT.value,-n);win('cdecrypt',c=>up(c.cipher)===up(czT.value).trim()&&c.shift===n)};
+  // Crack
+  if(C.cipher)document.getElementById('cr'+k+'b').onclick=()=>{const l=document.getElementById('cr'+k+'l');
+    l.innerHTML=Array.from({length:25},(_,i)=>i+1).map(n=>'<button type="button" data-n="'+n+'">'+n+': '+esc(caesar(C.cipher,-n))+'</button>').join('');
+    l.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,f=document.getElementById('cr'+k+'f');
+      if(n===C.shift){b.className='ok';f.className='feedback ok';f.innerHTML='Cracked: the key was '+n+'. Trying every key like this is a <b>brute-force attack</b>.';win('crack')}
+      else{b.className='no';f.className='feedback bad';f.textContent='That one is not English. Keep looking.'}})};
+  // Vernam
+  const vP=document.getElementById('vn'+k+'p'),vK=document.getElementById('vn'+k+'k'),vO=document.getElementById('vn'+k+'o');
+  vP.oninput=()=>{st.vnp=vP.value;save()};vK.oninput=()=>{st.vnk=vK.value;save()};
+  document.getElementById('vn'+k+'r').onclick=()=>{const n=Math.max(1,up(vP.value).length);let s='';const r=new Uint8Array(n);crypto.getRandomValues(r);r.forEach(x=>s+=A[x%26]);vK.value=s;st.vnk=s;save()};
+  const codes=t=>[...t].map(c=>c.charCodeAt(0)&255);
+  const table=(rows)=>'<table class="xor"><tbody>'+rows.map(r=>'<tr'+(r[2]?' class="res"':'')+'><th>'+r[0]+'</th>'+r[1].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  let last=null;
+  const enc=()=>{const p=up(vP.value).trim(),key=up(vK.value).trim();
+    if(!p){vO.innerHTML='<p class="warn">Type a message first.</p>';return null}
+    if(!key){vO.innerHTML='<p class="warn">Make a key first.</p>';return null}
+    if(key.length<p.length){vO.innerHTML='<p class="warn">The key ('+key.length+' characters) is shorter than the message ('+p.length+'). A Vernam key must be at least as long as the message, or part of the message cannot be encrypted.</p>';win('short');return null}
+    const pc=codes(p),kc=codes(key.slice(0,p.length)),cc=pc.map((x,i)=>x^kc[i]);last={p,key:key.slice(0,p.length),cc};return {pc,kc,cc,p,key}};
+  document.getElementById('vn'+k+'e').onclick=()=>{const r=enc();if(!r)return;
+    vO.innerHTML=table([['Message',[...r.p]],['Message (binary)',r.pc.map(bits)],['Key',[...r.key.slice(0,r.p.length)]],['Key (binary)',r.kc.map(bits)],['Ciphertext (XOR)',r.cc.map(bits),1]])+
+      '<p class="muted">Ciphertext in denary: '+r.cc.join(', ')+'. Most of these are not printable characters, so ciphertext is usually shown in binary or hex.</p>';
+    win('vernam',c=>!c.plain||up(c.plain)===r.p)};
+  document.getElementById('vn'+k+'d').onclick=()=>{if(!last){vO.innerHTML='<p class="warn">Encrypt a message first, then decrypt the ciphertext.</p>';return}
+    const kc=codes(last.key),pc=last.cc.map((x,i)=>x^kc[i]);
+    vO.innerHTML=table([['Ciphertext',last.cc.map(bits)],['Key (binary)',kc.map(bits)],['Plaintext (XOR)',pc.map(bits),1],['As letters',pc.map(x=>String.fromCharCode(x)),1]])+
+      '<p class="muted">XOR with the same key undoes the encryption, so the Vernam cipher is <b>symmetric</b>: one key both encrypts and decrypts.</p>';win('vdecrypt')};
+  document.getElementById('vn'+k+'u').onclick=()=>{if(!last){vO.innerHTML='<p class="warn">Encrypt a message first.</p>';return}
+    const m2=(L.second||'NO').slice(0,last.p.length).padEnd(last.p.length,'X'),k2=codes(last.key),c2=codes(m2).map((x,i)=>x^k2[i]),both=last.cc.map((x,i)=>x^c2[i]),pp=codes(last.p).map((x,i)=>x^codes(m2)[i]);
+    vO.innerHTML=table([['Ciphertext 1',last.cc.map(bits)],['Ciphertext 2 ("'+esc(m2)+'")',c2.map(bits)],['C1 XOR C2',both.map(bits),1],['M1 XOR M2',pp.map(bits),1]])+
+      '<p class="warn">The key has vanished: C1 XOR C2 is exactly M1 XOR M2. An attacker who has both ciphertexts can work on the two messages without ever knowing the key. This is why a one-time pad key must be used only once.</p>';win('reuse')};}
 
 /* Worksheet button: grey until the teacher opens the worksheet for this student's group */
 function wsButton(){const b=document.getElementById('wsbtn');if(!b||!D.ws)return;

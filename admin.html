@@ -258,7 +258,9 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   function classLink(g) { return SITE + "/c/" + g.link; }
   function sentAt(gid, kind, ref) { var s = D.sent.find(function (x) { return x.group_id === gid && x.kind === kind && x.ref === ref; }); return s ? s.at : null; }
   function switchOn(gid, item, lesson) { return D.switches.some(function (s) { return s.group_id === gid && s.item === item && s.lesson === lesson; }); }
-  function sowYear(g) { var s = SOW[g.course]; return s && s.years[g.year] ? s.years[g.year] : null; }
+  function sowYear(g) { var s = SOW[g.course], Y = s && s.years[g.year] ? s.years[g.year] : null, p = paperOf(g);
+    // A Level: each paper group only sees its own paper's lessons
+    return Y && p ? Object.assign({}, Y, { lessons: Y.lessons.filter(function (l) { return !l.paper || l.paper === p; }) }) : Y; }
   function built(g, id, kind) { var s = SOW[g.course]; return !!(s && s.built && s.built[kind] && s.built[kind].indexOf(id) >= 0); }
   function ago(at) { if (!at) return ""; var d = (Date.now() - Date.parse(at)) / 864e5; return d < 1 ? "today" : d < 2 ? "yesterday" : Math.floor(d) + " days ago"; }
   function sw(on, data, label, disabled) {
@@ -332,7 +334,11 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
             '<button type="button" class="small-btn" data-copy="' + esc(SITE + "/hw/" + h.code) + '" data-msg="Homework link copied">Copy link</button>' +
             '<span class="lbl">Set' + sw(at, 'data-mark="' + g.id + '|hw|' + h.id + '"', gName(g) + " " + h.title) + '</span></div></div>';
         }).join("") : '<p class="none">' + (HWL ? "No Year " + y + " Paper " + p + " homework uploaded yet. Upload one below." : "Loading…") + '</p>') + '</div>';
-      } else body = '<div class="llist"><p class="none">No A Level scheme of work on the site yet. Preps and worksheets will appear here, term by term, once they are built.</p></div>';
+      } else {
+        var Y = sowYear(g);
+        if (Y && Y.lessons.some(function (x) { return x.kind === "lesson"; })) return ks4Panel(g);
+        body = '<div class="llist"><p class="none">No Year ' + y + ' Paper ' + paperOf(g) + ' lessons on the site yet. Preps and worksheets will appear here, term by term, once they are built.</p></div>';
+      }
       return '<div class="gp">' + groupHead(g) + body + '</div>';
     }).join("") + '</div>';
   }
@@ -375,7 +381,9 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
 
   // KS4: term buttons slide out that term's lessons (or homeworks)
   function ks4Panel(g) {
-    var st = OPEN[TAB].ks4, Y = sowYear(g), hw = TAB === "homework";
+    var st = OPEN[TAB].ks4, Y = sowYear(g), hw = TAB === "homework", a5 = g.course === "alevel";
+    // A Level paper groups sit side by side, so each remembers its own open term
+    var isOpen = function (t) { return a5 ? ((OPEN[TAB].ks5.terms || {})[g.id] === t) : st.group === g.id && st.term === t; };
     var extra = hw ? "" : '<a class="small-btn" href="/board/teach" target="_blank" rel="noopener">Class board ↗</a>';
     var html = '<div class="gp">' + groupHead(g, extra);
     if (!SOW[g.course]) return html + '<p class="none">Loading the scheme of work…</p></div>';
@@ -383,10 +391,10 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     html += '<div class="tbtns">';
     for (var t = 1; t <= 6; t++) {
       var n = hw ? (Y.homework || []).filter(function (h) { return h.term === t; }).length : Y.lessons.filter(function (l) { return l.term === t && l.kind === "lesson"; }).length;
-      html += '<button type="button" class="t-btn" data-term="' + g.id + '|' + t + '" aria-expanded="' + (st.group === g.id && st.term === t) + '">Term ' + t + '<small>' + esc(Y.terms[t] || (n ? "" : "Not planned yet")) + '</small></button>';
+      html += '<button type="button" class="t-btn" data-term="' + g.id + '|' + t + '" aria-expanded="' + isOpen(t) + '">Term ' + t + '<small>' + esc(Y.terms[t] || (n ? "" : "Not planned yet")) + '</small></button>';
     }
     html += '</div>';
-    for (var t2 = 1; t2 <= 6; t2++) html += slide(st.group === g.id && st.term === t2, hw ? ks4HwTerm(g, Y, t2) : ks4LessonTerm(g, Y, t2), "t-" + g.id + "-" + t2);
+    for (var t2 = 1; t2 <= 6; t2++) html += slide(isOpen(t2), hw ? ks4HwTerm(g, Y, t2) : ks4LessonTerm(g, Y, t2), "t-" + g.id + "-" + t2);
     return html + '</div>';
   }
 
@@ -609,7 +617,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   $("who").addEventListener("change", function () { WHO = this.value; try { localStorage.setItem("abity-admin-who", WHO); } catch (e) {} draw(); });
   function start(r) {
     D = r; $("tabs").classList.remove("hidden");
-    Promise.all([sowLoad("gcse3"), sowLoad("gcse2")]).then(draw);
+    Promise.all([sowLoad("gcse3"), sowLoad("gcse2"), sowLoad("alevel")]).then(draw);
     tab("lessons");
   }
   $("f-login").addEventListener("submit", function (e) {
@@ -645,8 +653,10 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     if ((el = e.target.closest(".yr-btn"))) { var y = el.dataset.year.split("|"); toggle(el, "year", el.dataset.year, y[0] + "-" + y[1]); return; }
     if ((el = e.target.closest(".g-btn"))) { var gid = el.dataset.group.split("|")[1]; toggle(el, "group", el.dataset.group, "g-" + gid); return; }
     if ((el = e.target.closest(".t-btn"))) {
-      var p = el.dataset.term.split("|"), st = OPEN[TAB].ks4, t = +p[1];
-      st.term = st.term === t ? null : t; saveOpen();
+      var p = el.dataset.term.split("|"), t = +p[1], tg = gById(p[0]), st = OPEN[TAB].ks4;
+      if (tg && tg.course === "alevel") { var T5 = OPEN[TAB].ks5.terms = OPEN[TAB].ks5.terms || {}; T5[p[0]] = T5[p[0]] === t ? null : t; st = { term: T5[p[0]] }; }
+      else st.term = st.term === t ? null : t;
+      saveOpen();
       var gp = el.closest(".gp");
       gp.querySelectorAll(".t-btn").forEach(function (b) { b.setAttribute("aria-expanded", String(b === el && st.term === t)); });
       gp.querySelectorAll(":scope > .slide").forEach(function (s) { s.classList.toggle("open", st.term === t && s.dataset.slide === "t-" + p[0] + "-" + t); });
