@@ -1,6 +1,7 @@
 // Talks to the site's database (Supabase, London). It holds no personal data: only groups, their class links,
 // the lesson switches and random sign-in codes for devices.
-// The student's name stays in this browser (localStorage) and is never sent anywhere.
+// The student's name stays in this browser (localStorage). The one exception is the class board: the name goes with
+// board answers to the teacher laptop only, and is deleted when the board ends (always within a day).
 (function () {
   "use strict";
   var BASE = "https://gnxgefgjsgtqgclyvblh.supabase.co/rest/v1/rpc/";

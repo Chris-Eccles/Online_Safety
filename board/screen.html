@@ -15,8 +15,9 @@
 <script src="/board/board.js"></script>
 <script>
 /* Class screen (projector). Opened from the teacher laptop with its own read-only key in the address (#k=...).
-   Shows the scene, and only what the teacher chooses to show: the answer chart, a heatmap of every drawing, or one
-   anonymous drawing. Never the teacher's script, never names, and the right answer only once it is revealed. */
+   Shows the scene, and only what the teacher chooses to show: the answer chart (typed answers grouped), a heatmap of
+   every drawing, one anonymous drawing or typed answer, and worked-solution steps as they are revealed. Never the
+   teacher's script, never names, and the right answer only once it is revealed. */
 (function () {
   "use strict";
   var B = window.Board, esc = B.esc, app = document.getElementById("app");
@@ -25,22 +26,27 @@
   function tick() {
     return Abity.rpc("site_board_screen", { p_key: K }).then(function (r) {
       if (!r || !r.ok) { app.innerHTML = '<div class="bd-wait"><h2 style="color:#fff">This board has ended.</h2></div>'; key = ""; return; }
-      var k = r.idx + "|" + r.overlay + "|" + (r.correct != null), sig = JSON.stringify([r.counts, r.drawings, r.answered]);
+      var k = [r.key == null ? r.idx : r.key, r.overlay, r.correct != null, r.response, (r.steps || []).length].join("|"), sig = JSON.stringify([r.counts, r.groups, r.drawings, r.answered]);
       data = r;
       if (k !== key) { key = k; last = sig; build(); } else if (sig !== last) { last = sig; update(); }
     }).catch(function () {});
   }
   function build() {
     var r = data, sc = r.scene, mode = sc.mode;
-    var h = '<h1 class="bd-title">' + esc(sc.title || "") + (r.correct != null ? '<span class="bd-banner">Answer shown</span>' : "") + '</h1>';
-    if (r.overlay === "chart" && (mode === "shapes" || mode === "tf")) {
+    var h = '<h1 class="bd-title">' + (r.check ? '<span class="bd-banner check">Check question</span> ' : "") + esc(r.check && sc.title === "Check question" ? "" : sc.title || "") + (r.correct != null ? '<span class="bd-banner">Answer shown</span>' : "") + '</h1>';
+    if (r.overlay === "response") {
+      h += (sc.prompt ? '<p class="bd-prompt" style="margin:0 0 12px">' + esc(sc.prompt) + '</p>' : "") + '<div class="bd-response"><small>One answer from the class</small><p>' + esc(r.response || "") + '</p></div>';
+    } else if (r.overlay === "chart" && (mode === "shapes" || mode === "tf" || mode === "type")) {
       h += (sc.prompt ? '<p class="bd-prompt" style="margin:0 0 12px">' + esc(sc.prompt) + '</p>' : "") + '<div id="chart"></div>';
     } else {
       h += B.stage(sc, mode === "draw" && (r.overlay === "heatmap" || r.overlay === "spotlight"));
       if (sc.prompt) h += '<p class="bd-prompt">' + esc(sc.prompt) + '</p>';
+      if (r.steps) h += '<div class="bd-stepbox">' + (r.steps.length ? B.steps(r.steps) : '<p class="bd-meta" style="margin:0">Steps appear here one at a time.</p>') + '</div>';
       if (mode === "shapes" || mode === "tf") h += '<div class="bd-opts">' + B.choices(mode).map(function (c, i) {
         return '<div class="bd-opt' + (r.correct != null && Number(r.correct) === i ? " right" : "") + '" style="--kc:' + c.c + '"><span class="g" aria-hidden="true">' + c.g + '</span>' + esc((sc.options && sc.options[i]) || c.name) + '</div>'; }).join("") + '</div>';
+      if (mode === "type") h += r.correct != null ? '<div class="bd-response ok"><small>Answer</small><p>' + esc(r.correct) + '</p></div>' : '<p class="bd-typehint">Type your answer on your device.</p>';
     }
+    if (r.overlay === "chart" && mode === "type" && r.correct != null) h += '<div class="bd-response ok" style="margin-top:14px"><small>Answer</small><p>' + esc(r.correct) + '</p></div>';
     h += '<div class="bd-foot"><span>Join at <b style="color:#fff">abity.co.uk/board</b></span><span id="foot"></span><span>' + esc(r.group) + ' · slide ' + (r.idx + 1) + ' of ' + r.of + '</span></div>';
     app.innerHTML = h;
     var cv = app.querySelector(".bd-cv");
@@ -51,7 +57,7 @@
   }
   function update() {
     var r = data, sc = r.scene, el = document.getElementById("chart");
-    if (el) el.innerHTML = B.chart(sc.mode, r.counts, r.correct, sc.options);
+    if (el) el.innerHTML = sc.mode === "type" ? B.groupChart(r.groups) : B.chart(sc.mode, r.counts, r.correct, sc.options);
     var f = document.getElementById("foot");
     if (f) f.textContent = (sc.mode === "display" ? "" : r.answered + (r.answered === 1 ? " answer" : " answers")) + (r.overlay === "spotlight" ? " · one student's drawing" : r.overlay === "heatmap" ? " · every drawing at once" : "");
     if (repaint) repaint();
