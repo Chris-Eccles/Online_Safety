@@ -1,4 +1,4 @@
-// Class question answer buttons (KS4/5) and "Badge unlocked" pop-ups.
+// Class question answer buttons (KS4/5). (Badges were removed from the student pages in Dec 2026.)
 // A small panel fixed at the top left of the page (a bar along the bottom on narrower screens). When the teacher
 // starts a class question in admin, the buttons light up; the answer is linked to this device's sign-in code only.
 (function () {
@@ -36,7 +36,7 @@
 
   var box = document.createElement("aside");
   box.className = "apanel"; box.setAttribute("aria-label", "Class question");
-  box.innerHTML = '<h2>Class question</h2><div class="abtns" id="abtns"></div><p class="amsg" id="amsg" aria-live="polite">Waiting for your teacher</p><a href="/badges">My badges</a>';
+  box.innerHTML = '<h2>Class question</h2><div class="abtns" id="abtns"></div><p class="amsg" id="amsg" aria-live="polite">Waiting for your teacher</p>';
   document.body.appendChild(box); document.body.classList.add("has-apanel");
   var btns = box.querySelector("#abtns"), msg = box.querySelector("#amsg");
 
@@ -90,7 +90,6 @@
       if (changed || !btns.children.length) draw(); else if (!busy) draw();
       var s = seen(), fresh = (r.earned || []).filter(function (id) { return s && s.indexOf(id) < 0; });
       try { localStorage.setItem(SEEN, JSON.stringify(r.earned || [])); } catch (e) {}
-      if (fresh.length) { names = null; toastBadges(fresh); }
     }).catch(function () {});
   }
   function check() { return tick(); }

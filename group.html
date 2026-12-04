@@ -54,13 +54,9 @@
     if (st.course ? st.course !== "ks3" : st.year >= 10) {
       $("lede").textContent = st.group === "DEMO" ? "Demo group (Year " + st.year + "): every worksheet is open. Press Sign out to leave the demo."
         : "Your lessons, newest first. Do each prep before the lesson; the worksheet opens in class.";
-      Abity.badge("hello");
       var sc = document.createElement("script"); sc.src = "/answers.js"; document.body.appendChild(sc);
       $("terms").innerHTML = '<a class="board-hero" id="board-hero" href="/board" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b>Class board</b><small id="board-sub">Not running right now</small></span><span class="go">Join →</span></a>' +
-        '<div id="feed"><p class="lede">Loading your work…</p></div>' +
-        '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:26px">' +
-        '<a class="tile" href="/badges" style="text-decoration:none">My badges<small>See every badge and the ones you have earned</small></a>' +
-        '<div class="tile" style="cursor:default">My specification<small>Coming soon: every spec point, ticked as you cover it</small></div></div>';
+        '<div id="feed"><p class="lede">Loading your work…</p></div>';
       var tok = Abity.token();
       function boardState(on) {
         $("board-hero").classList.toggle("live", !!on);
@@ -98,7 +94,7 @@
                 var go = done ? "✓ Worksheet done · " + esc(done) : x.o.ws ? "Worksheet open · start →" : "Do the prep →";
                 return '<a class="ws-item' + (isNew ? " new" : "") + (done ? " done" : "") + '" href="' + esc(href) + '">' +
                   (isNew ? '<span class="badge-new">' + (when && when.toDateString() === today ? "NEW · TODAY" : "NEW") + '</span>' : "") +
-                  '<b>' + esc(x.l.focus) + '</b><small>Lesson ' + x.l.lesson + ' · ' + esc(x.l.topic) + ' · spec ' + esc(x.l.spec) + '</small>' +
+                  '<b>' + esc(x.l.focus) + '</b><small>Lesson ' + x.l.lesson + ' · ' + esc(x.l.topic) + '</small>' +
                   '<span class="ws-go">' + go + '</span></a>';
               }).join("") + '</div></section>';
           });
