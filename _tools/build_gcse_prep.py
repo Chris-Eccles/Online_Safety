@@ -1,6 +1,6 @@
 """Build GCSE prep pages for abity.co.uk: python3 _tools/build_gcse_prep.py [lesson id ...]  (no ids = every file in _tools/gcse_prep/).
 Each _tools/gcse_prep/<lesson id>.py holds COURSE, SPEC, LESSON and PAGE, in the Env Sci pre-learning format (watch, ideas,
-labs, sort, quiz, exam, flips, think). Extras: a third sort box ("c"), lab kinds "ipo" (cash machine) and "code" (CodeBox tasks
+labs, sort, quiz, exam, flips, think). Extras: a third sort box ("c"), lab kinds "ipo" (cash machine), "cipher" (Caesar and Vernam) and "code" (CodeBox tasks
 with tests), and VIDEO (a path under /gcse/video/, left out until the video is made: the page then shows a video slot).
 Output: gcse/<lesson id>.html (served as /gcse/<lesson id>). Engine: gcse/prep.js with gcse/prep.css.
 The build stops with a list of problems if a page breaks a rule, so a faulty page never goes live."""
@@ -44,6 +44,13 @@ def check(lid, M):
         if L.get("kind") == "ipo":
             for c in L["challenges"]:
                 if c.get("result") not in ("cash", "pin", "kept", "funds", "nocard", "noamt"): errs.append(f"ipo challenge {c['text'][:40]}: result")
+        if L.get("kind") == "cipher":
+            A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; caesar = lambda t, n: "".join(A[(A.index(c) + n) % 26] if c in A else c for c in t.upper())
+            for c in L["challenges"]:
+                if c.get("result") not in ("caesar", "cdecrypt", "crack", "vernam", "vdecrypt", "short", "reuse"): errs.append(f"cipher challenge {c['text'][:40]}: result")
+                if c.get("result") == "caesar" and not (c.get("plain") and isinstance(c.get("shift"), int)): errs.append(f"cipher challenge {c['text'][:40]}: needs plain and shift")
+            K = L.get("crack")
+            if K and caesar(K["plain"], K["shift"]) != K["cipher"]: errs.append(f"crack: {K['plain']} with key {K['shift']} is {caesar(K['plain'], K['shift'])}, not {K['cipher']}")
         for x in L.get("explain", []):
             if not x.get("scheme"): errs.append(f"lab explain {x['q'][:40]}: needs a mark scheme")
     for t in walk(P):
@@ -55,7 +62,7 @@ def check(lid, M):
 def build(lid):
     sp = importlib.util.spec_from_file_location("p", os.path.join(SRC, lid + ".py")); M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
     check(lid, M)
-    data = dict(M.PAGE); data["slug"] = lid; data["minutes"] = getattr(M, "MINUTES", 6)
+    data = dict(M.PAGE); data["slug"] = lid; data["level"] = "alevel" if getattr(M, "COURSE", "") == "alevel" else ""; data["minutes"] = getattr(M, "MINUTES", 6)
     if getattr(M, "VIDEO", ""): data["video_url"] = M.VIDEO
     data["ws"] = os.path.exists(os.path.join(HERE, "gcse_ws", lid + ".py"))
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
