@@ -142,7 +142,7 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
     var hw = r.hw;
     document.title = hw.title + " · Homework";
     $("title").textContent = hw.title;
-    $("meta").textContent = [hw.spec, hw.totalMarks + " marks"].filter(Boolean).join(" · ");
+    $("meta").textContent = hw.totalMarks + " marks";
     $("intro").textContent = hw.intro || "";
     if (preview) { $("who").classList.add("hidden"); $("submit-box").innerHTML = '<p class="lede" style="margin:0"><b>Preview:</b> this is what students see. Hand-in is switched off here.</p>'; }
 

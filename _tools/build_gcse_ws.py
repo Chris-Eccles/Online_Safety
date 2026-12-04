@@ -78,7 +78,7 @@ def build(lid):
 </head>
 <body>
 <header class="top"><div class="in">
-  <div class="brand"><a href="/gcse/{lid}">← Prep: {html.escape(M.TITLE)}</a><b>{html.escape(M.TITLE)}: Worksheet</b><small>{html.escape(M.SPEC)}<span class="lesson">{html.escape(M.LESSON)}</span></small></div>
+  <div class="brand"><a href="/gcse/{lid}">← Prep: {html.escape(M.TITLE)}</a><b>{html.escape(M.TITLE)}: Worksheet</b><small><span class="lesson">{html.escape(M.LESSON)}</span></small></div>
   <div class="prog"><span id="pg-t">0 done</span><span class="bar"><i id="pg"></i></span></div>
 </div></header>
 <main>

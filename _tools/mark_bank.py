@@ -73,6 +73,7 @@ def split_ws(ws):
             q.pop("scheme", None)
             for o in q.get("options") or []:
                 if isinstance(o, dict): o.pop("scheme", None)
+    pub.pop("context", None)   # topic notes for the AI examiner: server only
     bank = {"kind": "ws", "page": ws["slug"], "title": ws["title"], "level": ws.get("level", ""), "lang": ws.get("lang", "py"),
             "context": ws.get("context", ""), "total": sum(x["marks"] for x in qs), "questions": qs}
     return pub, bank
