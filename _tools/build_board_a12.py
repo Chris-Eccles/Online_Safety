@@ -94,6 +94,231 @@ for s in DECK["scenes"]:
     if s["mode"] == "shapes": assert len(s["options"]) == 4 and 0 <= s["correct"] <= 3
     if s["mode"] == "tf": assert s["correct"] in (0, 1)
     if s["mode"] == "draw": assert s["media"]["type"] in ("svg", "image")
+# Dec 2026 revision: every hinge question has four options, each wrong one tied to a named misconception (in the script),
+# plus a confidence vote after Check 1 and a key-conditions hinge from the June 2023 mark scheme. The revised scenes are
+# kept here verbatim so a rebuild keeps them.
+DECK["scenes"] = json.loads(r"""[
+ {
+  "title": "Caesar and Vernam",
+  "mode": "display",
+  "media": {
+   "type": "text",
+   "value": "Two symmetric ciphers at opposite extremes.\nCaesar: cracked in seconds. Vernam: perfectly secure, if the key is used properly."
+  },
+  "script": "Join at abity.co.uk/board. They did the prep, so don't re-teach it: CHECK with the hinge questions and respond to the votes. Recall from the SoW: XOR from the logic gates lesson and ASCII from Lesson 1 this term."
+ },
+ {
+  "title": "Check 1: wrap round",
+  "mode": "shapes",
+  "prompt": "Encrypt SECURITY with a Caesar key of 4.",
+  "options": [
+   "WIGYVMXC",
+   "WIGYVMXB",
+   "WIGYVMXD",
+   "OAYQNEPU"
+  ],
+  "correct": 0,
+  "media": {
+   "type": "text",
+   "value": "SECURITY, key 4"
+  },
+  "script": "AQA 7517/2 June 2023 3.1. The examiners said most slips were on the Y, the only letter that wraps round: Y, Z, A, B, C. WIGYVMXB = Y moved only 3 places; WIGYVMXD = 5 places. OAYQNEPU = shifted backwards (that is decryption)."
+ },
+ {
+  "title": "How sure were you?",
+  "mode": "shapes",
+  "prompt": "How sure were you of your answer to Check 1?",
+  "options": [
+   "Certain",
+   "Fairly sure",
+   "Unsure",
+   "Guessed"
+  ],
+  "media": {
+   "type": "text",
+   "value": "Be honest: this isn't marked."
+  },
+  "script": "Compare with the Check 1 results. 'Certain' but wrong = the misconception to fix now (confidently wrong students won't check their work in the exam). Unsure but right = reassure, then move on."
+ },
+ {
+  "title": "Check 2: the shared weakness",
+  "mode": "shapes",
+  "prompt": "A substitution cipher uses a randomly arranged alphabet. Which weakness does it SHARE with the Caesar cipher?",
+  "options": [
+   "Only 25 keys, so trying every key breaks it",
+   "Each letter is always replaced by the same letter",
+   "The method is less random than other ciphers",
+   "Everyone knows how the cipher works"
+  ],
+  "correct": 1,
+  "media": {
+   "type": "text",
+   "value": "A→C  B→D  C→J  D→R  E→K …"
+  },
+  "script": "AQA 7517/2 June 2023. A random alphabet has 26! (about 4 × 10^26) keys, so brute force is NOT the shared weakness: the mark scheme rejects it. Each wrong shape is a different misconception. Few keys / brute force: they are describing Caesar only. 'Less random': vague, and the examiners gave nothing for 'random' used about the method. 'Everyone knows how it works': confuses the algorithm with the key (Kerckhoffs: the method is always assumed known). Right answer: one-to-one mapping, so frequency analysis works."
+ },
+ {
+  "title": "Check 3: XOR",
+  "mode": "shapes",
+  "prompt": "01001001 XOR 01010001 = ?",
+  "options": [
+   "01011001",
+   "01000001",
+   "00011000",
+   "10110110"
+  ],
+  "correct": 2,
+  "media": {
+   "type": "code",
+   "value": "  01001001\n⊕ 01010001\n  ????????"
+  },
+  "script": "01011001 = OR, 01000001 = AND, 10110110 = NOT of the first. Link back to the XOR truth table: output 1 only when the inputs differ."
+ },
+ {
+  "title": "Check 4: what makes Vernam secure?",
+  "mode": "shapes",
+  "prompt": "What makes the Vernam cipher perfectly secure?",
+  "correct": 1,
+  "media": {
+   "type": "text",
+   "value": "Vernam cipher"
+  },
+  "script": "Shape 1: thinks security is in the method (it is public; all the secrecy is in the key). Shape 3: thinks it is a bigger-keyspace version of computational security; trying every key gives every possible message, so it doesn't help. Shape 4: misunderstands XOR; XOR with the same key reverses it, which is how decryption works. Right: a truly random key makes the ciphertext uniformly distributed (spec wording).",
+  "options": [
+   "The XOR algorithm is kept secret",
+   "Every key is equally likely, so every message is equally likely",
+   "The key is so long there are too many keys to try",
+   "XOR cannot be reversed"
+  ]
+ },
+ {
+  "title": "Challenge: crack it",
+  "mode": "shapes",
+  "prompt": "TLLA HA UVVU was encrypted with a Caesar cipher. What was the key?",
+  "options": [
+   "3",
+   "7",
+   "19",
+   "6"
+  ],
+  "correct": 1,
+  "media": {
+   "type": "code",
+   "value": "TLLA HA UVVU"
+  },
+  "script": "Plaintext MEET AT NOON, key 7. 19 = they shifted forwards to decrypt (19 forwards is the same as 7 back): ask which direction decryption goes. 3 = assumed the 'standard' Caesar key without checking. 6 = counted the starting letter as a step (off by one). Ask how they found it: double letters (LL, VV) and the two-letter word HA are structural clues. Then: a computer would just try all 25."
+ },
+ {
+  "title": "Challenge: XOR by hand",
+  "mode": "draw",
+  "prompt": "Encrypt H with the key Z. Write the 8-bit ciphertext in the bottom row.",
+  "media": {
+   "type": "svg",
+   "value": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 880 330\" width=\"880\" height=\"330\" font-family=\"Arial, sans-serif\"><rect width=\"880\" height=\"330\" fill=\"#ffffff\"/><text x=\"440\" y=\"38\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#1E3A5F\">H XOR Z</text><text x=\"30\" y=\"118\" font-size=\"22\" font-weight=\"700\" fill=\"#1E3A5F\">H = 72</text><rect x=\"300\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"332\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"368\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"400\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"436\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"468\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"504\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"536\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"572\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"604\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"640\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"672\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"708\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"740\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"776\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"808\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><text x=\"30\" y=\"198\" font-size=\"22\" font-weight=\"700\" fill=\"#1E3A5F\">Key Z = 90</text><rect x=\"300\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"332\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"368\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"400\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"436\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"468\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"504\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"536\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"572\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"604\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"640\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"672\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"708\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"740\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"776\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"808\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><text x=\"30\" y=\"278\" font-size=\"22\" font-weight=\"700\" fill=\"#1E3A5F\">Ciphertext</text><rect x=\"300\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"332\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text><rect x=\"368\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"400\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text><rect x=\"436\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"468\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text><rect x=\"504\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"536\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text><rect x=\"572\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"604\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text><rect x=\"640\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"672\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text><rect x=\"708\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"740\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text><rect x=\"776\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"808\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\"> </text></svg>",
+   "alt": "Bit grid: H 01001000, key Z 01011010, empty ciphertext row"
+  },
+  "script": "Answer 00010010 (denary 18, not a printable character, which is why ciphertext is shown in binary or hex). Use the heatmap to spot columns where many students slipped."
+ },
+ {
+  "title": "Be the examiner: the slip",
+  "mode": "draw",
+  "prompt": "This student's ciphertext has one wrong bit. Circle it.",
+  "media": {
+   "type": "svg",
+   "value": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 880 330\" width=\"880\" height=\"330\" font-family=\"Arial, sans-serif\"><rect width=\"880\" height=\"330\" fill=\"#ffffff\"/><text x=\"440\" y=\"38\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\" fill=\"#1E3A5F\">A student&#x27;s answer</text><text x=\"30\" y=\"118\" font-size=\"22\" font-weight=\"700\" fill=\"#1E3A5F\">H</text><rect x=\"300\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"332\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"368\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"400\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"436\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"468\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"504\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"536\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"572\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"604\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"640\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"672\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"708\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"740\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"776\" y=\"70\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"808\" y=\"118\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><text x=\"30\" y=\"198\" font-size=\"22\" font-weight=\"700\" fill=\"#1E3A5F\">Key Z</text><rect x=\"300\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"332\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"368\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"400\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"436\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"468\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"504\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"536\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"572\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"604\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"640\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"672\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"708\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"740\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"776\" y=\"150\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#EDF2F8\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"808\" y=\"198\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><text x=\"30\" y=\"278\" font-size=\"22\" font-weight=\"700\" fill=\"#1E3A5F\">Ciphertext</text><rect x=\"300\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"332\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"368\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"400\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"436\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"468\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"504\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"536\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"572\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"604\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"640\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"672\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text><rect x=\"708\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"740\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">1</text><rect x=\"776\" y=\"230\" width=\"64\" height=\"70\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#1E3A5F\" stroke-width=\"2\"/><text x=\"808\" y=\"278\" text-anchor=\"middle\" font-size=\"36\" font-family=\"Consolas, monospace\" fill=\"#0f172a\">0</text></svg>",
+   "alt": "Bit grid: H 01001000, key 01011010, student's ciphertext 00011010"
+  },
+  "script": "The 8s column: 1 XOR 1 should be 0, the student wrote 1 (they did OR in that column). Correct answer 00010010. Point: one wrong bit decrypts to a different character."
+ },
+ {
+  "title": "Apply: decrypt",
+  "mode": "shapes",
+  "prompt": "Ciphertext 00010010 was made with the key 01011010. What is the plaintext?",
+  "correct": 0,
+  "media": {
+   "type": "code",
+   "value": "  00010010\n⊕ 01011010\n  ????????"
+  },
+  "script": "Shape 2 (01011010) = they did OR. Shape 3 (00010010) = they did AND. Shape 4 (10110111) = NOT of the answer: they think decrypting 'reverses' the bits. Right: XOR again with the same key, because K XOR K = 0, so you get H (72) back.",
+  "options": [
+   "01001000",
+   "01011010",
+   "00010010",
+   "10110111"
+  ]
+ },
+ {
+  "title": "Apply: reuse the key",
+  "mode": "shapes",
+  "prompt": "C1 = M1 XOR K and C2 = M2 XOR K. What does C1 XOR C2 give the attacker?",
+  "options": [
+   "K",
+   "M1 XOR M2",
+   "M1",
+   "Nothing useful"
+  ],
+  "correct": 1,
+  "media": {
+   "type": "code",
+   "value": "C1 ⊕ C2 = (M1 ⊕ K) ⊕ (M2 ⊕ K) = ?"
+  },
+  "script": "The keys cancel, leaving M1 XOR M2. Guess part of one message (a greeting, a date) and the matching part of the other appears. This is why the key must be used ONCE. Historical hook: the Venona project broke reused Soviet one-time pads."
+ },
+ {
+  "title": "Check 5: which gets the mark?",
+  "mode": "shapes",
+  "prompt": "State one condition for the Vernam cipher to be perfectly secure. Which answer earns the mark?",
+  "options": [
+   "It must only be used once",
+   "Use a one-time pad",
+   "The key must be at least as long as the plaintext",
+   "The cipher must be more random than Caesar"
+  ],
+  "correct": 2,
+  "media": {
+   "type": "text",
+   "value": "AQA 7517/2 June 2023, question 3.4 [2 marks]"
+  },
+  "script": "From the June 2023 mark scheme. Shape 1: 'it' could mean the cipher, so no mark; always write 'the key'. Shape 2: 'one-time pad' alone is marked NE (not enough). Shape 4: 'random' about the method earns nothing; it must be the KEY that is random. Accepted: the key at least as long as the plaintext; the key used once / not reused; the key (truly) random; the key kept secret. 'Destroyed after use' is accepted in place of 'used once' or 'kept secret'."
+ },
+ {
+  "title": "Apply: exam wording",
+  "mode": "draw",
+  "prompt": "Circle the condition that would get NO mark.",
+  "media": {
+   "type": "svg",
+   "value": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 880 336\" width=\"880\" height=\"336\" font-family=\"Arial, sans-serif\"><rect width=\"880\" height=\"336\" fill=\"#ffffff\"/><text x=\"30\" y=\"40\" font-size=\"24\" font-weight=\"700\" fill=\"#1E3A5F\">State two conditions for the Vernam cipher to be perfectly secure. [2]</text><text x=\"40\" y=\"96\" font-size=\"28\" fill=\"#0f172a\">1. It must only be used once.</text><text x=\"40\" y=\"150\" font-size=\"28\" fill=\"#0f172a\">2. The key must be truly random.</text><text x=\"40\" y=\"204\" font-size=\"28\" fill=\"#0f172a\">3. The key must be as long as the plaintext.</text><text x=\"40\" y=\"258\" font-size=\"28\" fill=\"#0f172a\">4. The key must be kept secret.</text></svg>",
+   "alt": "Four written conditions; the first says 'It must only be used once'"
+  },
+  "script": "Line 1. June 2023 examiner's report: 'it must only be used once' was not credited, because 'it' could mean the cipher. Rule for today: always write THE KEY."
+ },
+ {
+  "title": "Apply: perfect vs computational",
+  "mode": "shapes",
+  "prompt": "Which statement about a computationally secure cipher is correct?",
+  "options": [
+   "It can never be broken",
+   "It could be broken given enough time and ciphertext",
+   "It is secure only while its algorithm is secret",
+   "Faster computers make no difference to it"
+  ],
+  "correct": 1,
+  "media": {
+   "type": "text",
+   "value": "Perfect security vs computational security"
+  },
+  "script": "Shape 1: mixes it up with perfect security. Shape 3: puts the secrecy in the method, not the key. Shape 4: misses that faster hardware erodes computational security (that is true only of a properly used Vernam cipher). Right: breakable in theory, but far too slow in practice. Then ask the class why Vernam isn't used for everything: getting a truly random key as long as every message to the receiver securely in advance."
+ },
+ {
+  "title": "Worksheet time",
+  "mode": "display",
+  "media": {
+   "type": "text",
+   "value": "Open the worksheet: Encryption: Caesar and Vernam.\nCheck → Challenge → Apply → Create."
+  },
+  "script": "Open the worksheet in admin (Lessons → Year 12 → your class → Paper 2 → Term 2). Then end the board so its answers are deleted."
+ }
+]""")
 json.dump(DECK, open(os.path.join(HERE, "board_decks", "a12-t2-l11.json"), "w"), ensure_ascii=False, indent=1)
 sql = ("-- Teacher-board deck for Year 12 Paper 2 Term 2 Lesson 11, Caesar and Vernam (built by _tools/build_board_a12.py)\n"
        "insert into abity.board_decks (title, course, scenes)\nselect $t$" + DECK["title"] + "$t$, 'alevel', $deck$" + json.dumps(DECK["scenes"], ensure_ascii=False) +
