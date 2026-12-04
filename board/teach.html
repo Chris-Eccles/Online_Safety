@@ -18,8 +18,10 @@
 <script src="/api.js"></script>
 <script src="/board/board.js"></script>
 <script>
-/* Teacher laptop. Start: choose a group and a deck (or upload one), then Start. Running: the scene list, the private
-   script, live answer counts and every drawing (anonymous), and the controls for the class screen.
+/* Teacher laptop. Start: choose a group and a deck (or upload one), then Start. Running: the slide list (grouped into
+   lesson sections when the deck has them), the private script, live answers (typed answers grouped, with names, which
+   only ever appear here), every drawing (anonymous), the results panel with suggested routes once answers close, and
+   the controls for the class screen.
    Starting uses this laptop's staff key (made the first time admin or the board is logged in to), or the admin password. Once running, this page uses the
    session's own key, kept in the address (#t=...) so a reload carries on where you were. */
 (function () {
@@ -88,49 +90,135 @@
   }
 
   // ---------- running ----------
-  function run(key) { T = key; history.replaceState(null, "", "#t=" + key); idx = -1; sig = ""; $("home").classList.remove("hidden"); poll(); }
+  var tab = "all", bkey = "", typedTexts = [];
+  var MODE_NAME = { display: "Show", shapes: "Shapes", tf: "True/false", draw: "Draw", type: "Typed" };
+  var ROUTE_KIND = { wrong: "Targeted reteach", split: "Full reteach", correct: "Skip ahead" };
+  function run(key) { T = key; history.replaceState(null, "", "#t=" + key); idx = -1; bkey = ""; sig = ""; $("home").classList.remove("hidden"); poll(); }
   function poll() {
     clearTimeout(timer);
     return teach("state").then(show).then(function (ok) { if (ok) timer = setTimeout(poll, 1500); }).catch(function () { timer = setTimeout(poll, 3000); });
   }
   function act(action, args) { clearTimeout(timer); return teach(action, args).then(function (r) { if (r && r.ended) { T = null; history.replaceState(null, "", "#"); if (screenWin) try { screenWin.close(); } catch (e) {} launcher(); return; } poll(); }); }
+  // The question on the board now: the slide, or the chosen route's check question
+  function main() { return S.scenes[S.idx]; }
+  function route() { var rs = main().routes || []; return S.route != null ? rs[S.route] : null; }
+  function cur() { var r = route(); return S.sub && r && r.check ? Object.assign({ title: "Check question" }, r.check) : main(); }
   function show(r) {
     if (!r || !r.ok) { T = null; history.replaceState(null, "", "#"); launcher(); return false; }
-    S = r;
-    if (r.idx !== idx) { idx = r.idx; sig = ""; build(); }
-    var s2 = JSON.stringify([r.counts, r.drawings, r.answered, r.devices, r.overlay, r.spot, r.reveal, r.locked]);
+    S = r; idx = r.idx;
+    var k = [r.idx, r.sub, r.route, r.step, tab].join("|");
+    if (k !== bkey) { bkey = k; sig = ""; build(); }
+    var s2 = JSON.stringify([r.counts, r.drawings, r.who, r.marks, r.answered, r.devices, r.overlay, r.spot, r.spot_text, r.reveal, r.locked]);
     if (s2 !== sig) { sig = s2; update(); }
     return true;
   }
+  function navList() {
+    var secs = S.scenes.some(function (s) { return s.section; }), last = null, h = "";
+    if (secs) {
+      var present = B.SECTIONS.filter(function (x) { return S.scenes.some(function (s) { return s.section === x[0]; }); });
+      h += '<div class="bd-tabs" role="tablist" aria-label="Lesson sections"><button type="button" data-tab="all" aria-selected="' + (tab === "all") + '">Running order</button>' +
+        present.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
+    }
+    h += '<div class="bd-list">';
+    S.scenes.forEach(function (s, i) {
+      if (secs && tab !== "all" && s.section !== tab) return;
+      if (secs && tab === "all" && (s.section || "") !== last) { last = s.section || ""; var nm = B.SECTIONS.filter(function (x) { return x[0] === last; })[0]; h += '<p class="bd-sec">' + esc(nm ? nm[1] : "Slides") + '</p>'; }
+      h += '<button type="button" data-go="' + i + '"' + (i === S.idx ? ' aria-current="true"' : "") + '><span class="n">' + (i + 1) + '</span><span>' + esc(s.title) + '</span><span class="m">' +
+        MODE_NAME[s.mode || "display"] + (s.routes && s.routes.length ? " · " + s.routes.length + " routes" : "") + '</span></button>';
+    });
+    return h + '</div>';
+  }
+  // Teacher-only notes under the question: what each wrong option means, accepted typed answers
+  function keyNotes(sc) {
+    var mode = sc.mode || "display";
+    if (mode === "shapes" || mode === "tf") return '<ul class="bd-keynotes">' + B.choices(mode).map(function (c, i) {
+      var ok = sc.correct != null && Number(sc.correct) === i, mis = (sc.misconceptions || [])[i];
+      return '<li><span style="color:' + c.c + '">' + c.g + '</span> <b>' + esc((sc.options && sc.options[i]) || c.name) + '</b>' + (ok ? ' <em class="ok">✓ correct</em>' : mis ? ' <span class="mis">' + esc(mis) + '</span>' : "") + '</li>'; }).join("") + '</ul>';
+    if (mode === "type") return '<ul class="bd-keynotes"><li><em class="ok">Accepted:</em> ' + (sc.accept || []).map(esc).join(" · ") + '</li>' +
+      (sc.wrong || []).map(function (w) { return '<li><b>' + esc((w.answers || [w.answer]).join(" / ")) + '</b> <span class="mis">' + esc(w.misconception || "") + '</span></li>'; }).join("") + '</ul>';
+    return "";
+  }
   function build() {
-    var sc = S.scenes[S.idx], mode = sc.mode || "display", n = S.scenes.length;
-    var modeName = { display: "Show", shapes: "Shapes", tf: "True/false", draw: "Draw" };
-    app.innerHTML = '<div class="bd-grid">' +
-      '<nav aria-label="Slides"><p class="bd-meta" style="margin:0 0 8px">' + esc(S.group) + ' · ' + esc(S.deck) + '</p><div class="bd-list">' + S.scenes.map(function (s, i) {
-        return '<button type="button" data-go="' + i + '"' + (i === S.idx ? ' aria-current="true"' : "") + '><span class="n">' + (i + 1) + '</span><span>' + esc(s.title) + '</span><span class="m">' + modeName[s.mode || "display"] + '</span></button>'; }).join("") + '</div></nav>' +
-      '<section><div class="bd-row" style="margin:0 0 10px;align-items:center"><button class="bd-btn" data-go="' + (S.idx - 1) + '"' + (S.idx ? "" : " disabled") + '>← Back</button>' +
-        '<button class="bd-btn main" data-go="' + (S.idx + 1) + '"' + (S.idx < n - 1 ? "" : " disabled") + '>Next →</button><span class="bd-meta">Slide ' + (S.idx + 1) + ' of ' + n + ' · ' + modeName[mode] + '</span>' +
-        '<button class="bd-btn" id="scr" style="margin-left:auto">Open class screen ↗</button></div>' +
-        B.stage(sc, false) + (sc.prompt ? '<p class="bd-prompt">' + esc(sc.prompt) + '</p>' : "") +
-        (mode === "shapes" || mode === "tf" ? '<div class="bd-meta" style="margin-top:8px">' + B.choices(mode).map(function (c, i) {
-          return '<span style="color:' + c.c + '">' + c.g + '</span> ' + esc((sc.options && sc.options[i]) || c.name) + (sc.correct != null && Number(sc.correct) === i ? " ✓" : ""); }).join(" · ") + '</div>' : "") +
-        '<div class="bd-script"><h3>Your script (only on this laptop)</h3>' + esc(sc.script || "No notes for this slide.") + '</div></section>' +
+    var m = main(), sc = cur(), mode = sc.mode || "display", n = S.scenes.length, r = route();
+    var h = '<div class="bd-grid"><nav aria-label="Slides"><p class="bd-meta" style="margin:0 0 8px">' + esc(S.group) + ' · ' + esc(S.deck) + '</p>' + navList() + '</nav><section>' +
+      '<div class="bd-row" style="margin:0 0 10px;align-items:center"><button class="bd-btn" data-go="' + (S.idx - 1) + '"' + (S.idx ? "" : " disabled") + '>← Back</button>' +
+      '<button class="bd-btn main" data-go="' + (S.idx + 1) + '"' + (S.idx < n - 1 ? "" : " disabled") + '>Next →</button><span class="bd-meta">Slide ' + (S.idx + 1) + ' of ' + n + ' · ' + MODE_NAME[mode] + '</span>' +
+      '<button class="bd-btn" id="scr" style="margin-left:auto">Open class screen ↗</button></div>';
+    if (r) h += '<div class="bd-routebar"><div><small>' + esc(ROUTE_KIND[(r.trigger || {}).type] || "Route") + '</small><b>' + esc(r.label) + '</b>' +
+      (S.sub ? '<span class="bd-meta">Check question on the board</span>' : "") + '</div><div class="bd-row" style="margin:0">' +
+      (S.sub ? '<button class="bd-btn" data-act="back">Back to the slide question</button>' : r.check ? '<button class="bd-btn" data-route="' + S.route + '">Check question to the board</button>' : "") +
+      '<button class="bd-btn" data-act="unroute">Leave this route</button></div></div>';
+    h += B.stage(sc, false) + (sc.prompt ? '<p class="bd-prompt">' + esc(sc.prompt) + '</p>' : "") + keyNotes(sc);
+    if (sc.steps && sc.steps.length) {
+      h += '<div class="bd-panel" style="margin-top:12px"><h3>Worked solution: ' + S.step + ' of ' + sc.steps.length + ' steps on the board</h3><ol class="bd-steps teach">' +
+        sc.steps.map(function (s, i) { return '<li class="' + (i < S.step ? "on" : "") + '">' + esc(s) + '</li>'; }).join("") + '</ol><div class="bd-row">' +
+        '<button class="bd-btn main" data-step="' + (S.step + 1) + '"' + (S.step < sc.steps.length ? "" : " disabled") + '>Show next step</button>' +
+        '<button class="bd-btn" data-step="' + (S.step - 1) + '"' + (S.step > 0 ? "" : " disabled") + '>Hide last step</button>' +
+        '<button class="bd-btn" data-step="' + sc.steps.length + '"' + (S.step < sc.steps.length ? "" : " disabled") + '>Show all</button></div></div>';
+    }
+    h += '<div id="res"></div>';
+    if (r) h += '<div class="bd-script route"><h3>Route script (only on this laptop)</h3>' + esc(r.script || "No script for this route.") + '</div>';
+    h += '<div class="bd-script"><h3>' + (r ? "Slide script" : "Your script (only on this laptop)") + '</h3>' + esc(m.script || "No notes for this slide.") + '</div></section>' +
       '<aside><div class="bd-panel"><h3>Class screen shows</h3><div class="bd-row" id="ov"></div><div class="bd-row" id="ctl"></div></div>' +
-        '<div class="bd-panel"><h3 id="ah">Answers</h3><div id="live"></div></div>' +
-        '<div class="bd-panel"><div class="bd-row" style="margin:0"><button class="bd-btn warn" id="end">End the board</button></div><p class="bd-meta" style="margin:8px 0 0">Ending deletes every answer from this board.</p></div></aside></div>';
+      '<div class="bd-panel"><h3 id="ah">Answers</h3><div id="live"></div></div>' +
+      '<div class="bd-panel"><div class="bd-row" style="margin:0"><button class="bd-btn warn" id="end">End the board</button></div><p class="bd-meta" style="margin:8px 0 0">Ending deletes every answer and name from this board.</p></div></aside></div>';
+    app.innerHTML = h;
+  }
+  function who(p) { return esc(p.name || "Student " + p.n); }
+  // The results panel: after answers close on a question with routes, the suggested route first, the rest underneath
+  function results(sc) {
+    var mode = sc.mode || "display";
+    if (!S.locked || ["shapes", "tf", "type"].indexOf(mode) < 0) return "";
+    if (S.sub) return '<div class="bd-panel bd-results"><h3>Check question results</h3><p>' + S.answered + ' answers' +
+      (mode === "type" ? ": " + esc(B.summary(B.typedGroups(sc, S.marks, S.who))) : "") + '.</p><div class="bd-row"><button class="bd-btn main" data-act="back">Back to the slide question</button><button class="bd-btn" data-act="unroute">Leave this route</button></div></div>';
+    var rs = sc.routes || [];
+    if (!rs.length) return "";
+    var ev = B.routes(sc, S.counts, S.who, S.marks);
+    var card = function (x, kind) {
+      var t = (x.r.trigger || {}).type, chosen = S.route === x.i;
+      return '<div class="bd-rcard ' + kind + (chosen ? " chosen" : "") + '"><div class="bd-rhead"><small>' + esc(ROUTE_KIND[t] || "Route") + '</small><b>' + esc(x.r.label) + '</b></div>' +
+        '<p class="bd-meta" style="margin:4px 0 0">' + esc(x.why) + '</p><div class="bd-row"><button class="bd-btn' + (kind === "suggested" ? " main" : "") + '" data-route="' + x.i + '"' + (chosen && !x.r.check ? " disabled" : "") + '>' +
+        (chosen ? "Chosen" + (x.r.check ? ": put the check question up again" : "") : "Use this route") + '</button>' + (x.r.check ? '<span class="bd-meta">Sends a check question to the board</span>' : '<span class="bd-meta">Script only</span>') + '</div></div>';
+    };
+    var h = '<div class="bd-panel bd-results"><h3>Results (only on this laptop)</h3><p class="bd-big">' + ev.total + ' answers · ' + ev.pct + '% correct</p>';
+    if (!ev.total) h += '<p class="bd-meta">No answers yet, so no route is suggested.</p>';
+    else if (!ev.fired.length) h += '<p class="bd-meta">No route is triggered by these results. Choose one below if you want to.</p>';
+    ev.fired.forEach(function (x, i) { h += (i === 1 ? '<p class="bd-sub">Also triggered</p>' : "") + card(x, i ? "also" : "suggested"); });
+    if (ev.others.length) h += '<p class="bd-sub">Other routes</p>' + ev.others.map(function (x) { return card(x, "other"); }).join("");
+    return h + '</div>';
   }
   function update() {
-    var sc = S.scenes[S.idx], mode = sc.mode || "display", ov = $("ov"), ctl = $("ctl"), live = $("live");
-    var opts = mode === "draw" ? [["none", "The diagram"], ["heatmap", "Heatmap of every drawing"]] : mode === "display" ? [["none", "The slide"]] : [["none", "The question"], ["chart", "The answer chart"]];
+    var sc = cur(), mode = sc.mode || "display", ov = $("ov"), ctl = $("ctl"), live = $("live");
+    var opts = mode === "draw" ? [["none", "The diagram"], ["heatmap", "Heatmap of every drawing"]] : mode === "display" ? [["none", "The slide"]]
+      : mode === "type" ? [["none", "The question"], ["chart", "Grouped answers"]] : [["none", "The question"], ["chart", "The answer chart"]];
     ov.innerHTML = opts.map(function (o) { return '<button class="bd-btn" data-ov="' + o[0] + '" aria-pressed="' + (S.overlay === o[0]) + '">' + o[1] + '</button>'; }).join("") +
-      (S.overlay === "spotlight" ? '<button class="bd-btn" aria-pressed="true" data-ov="none">Student ' + S.spot + ' (spotlight): stop</button>' : "");
+      (S.overlay === "spotlight" ? '<button class="bd-btn" aria-pressed="true" data-ov="none">Student ' + S.spot + ' (spotlight): stop</button>' : "") +
+      (S.overlay === "response" ? '<button class="bd-btn" aria-pressed="true" data-ov="none">One answer, no name: stop</button>' : "");
+    var canReveal = (mode === "shapes" || mode === "tf") && sc.correct != null || mode === "type" && sc.accept && sc.accept.length;
     ctl.innerHTML = mode === "display" ? "" :
       '<button class="bd-btn" id="lock">' + (S.locked ? "Reopen answers" : "Close answers") + '</button>' +
-      (mode !== "draw" && sc.correct != null ? '<button class="bd-btn" id="rev" aria-pressed="' + S.reveal + '">' + (S.reveal ? "Answer revealed" : "Reveal the answer") + '</button>' : "") +
+      (canReveal ? '<button class="bd-btn" id="rev" aria-pressed="' + S.reveal + '">' + (S.reveal ? "Answer revealed" : "Reveal the answer") + '</button>' : "") +
       '<button class="bd-btn warn" id="clr">Clear answers</button>';
     $("ah").textContent = mode === "display" ? "Answers" : "Answers: " + S.answered + " of " + S.devices + " signed in";
-    if (mode === "shapes" || mode === "tf") live.innerHTML = B.chart(mode, S.counts, sc.correct, sc.options);
-    else if (mode === "draw") {
+    $("res").innerHTML = results(sc);
+    if (mode === "shapes" || mode === "tf") {
+      live.innerHTML = B.chart(mode, S.counts, sc.correct, sc.options) + (S.who.length ? '<details class="bd-names"><summary>Who chose what (names only here)</summary>' +
+        B.choices(mode).map(function (c, i) { var ps = S.who.filter(function (p) { return p.choice === i; });
+          return ps.length ? '<p><span style="color:' + c.c + '">' + c.g + '</span> <b>' + esc((sc.options && sc.options[i]) || c.name) + '</b>: ' + ps.map(who).join(", ") + '</p>' : ""; }).join("") + '</details>' : "");
+    } else if (mode === "type") {
+      var gs = B.typedGroups(sc, S.marks, S.who); typedTexts = [];
+      live.innerHTML = !gs.length ? '<p class="bd-meta" style="margin:0">Typed answers appear here, grouped, as students send them.</p>' :
+        '<p class="bd-sum">' + esc(B.summary(gs)) + '</p><p class="bd-meta" style="margin:0 0 6px">Tap an answer to show it on the class screen without a name.</p>' + gs.map(function (g) {
+          var head = g.kind === "ok" ? "Correct" : g.kind === "wrong" ? "Said '" + g.label + "'" : "'" + g.label + "'";
+          var tools = g.kind === "other" ? '<button class="bd-mini-btn" data-mark="' + typedTexts.push(g.label) + '">Mark correct</button>' : "";
+          return '<div class="bd-group ' + g.kind + '"><div class="bd-ghead"><b>' + esc(head) + '</b><span class="bd-count">' + g.people.length + '</span>' + tools + '</div>' +
+            (g.misconception ? '<p class="mis">' + esc(g.misconception) + '</p>' : "") +
+            (g.kind === "ok" ? '<details><summary>Show names and answers</summary>' : "") + '<ul>' + g.people.map(function (p) { var k = typedTexts.push(p.text);
+              var on = S.overlay === "response" && S.spot_text === p.text;
+              return '<li><button type="button" class="bd-resp" data-show="' + k + '" aria-pressed="' + on + '"><span class="who">' + who(p) + '</span><span class="txt">' + esc(p.text) + '</span></button></li>'; }).join("") + '</ul>' + (g.kind === "ok" ? '</details>' : "") +
+            (S.marks.length && g.kind === "ok" ? S.marks.map(function (mk) { return '<button class="bd-mini-btn" data-unmark="' + typedTexts.push(mk) + '">Unmark \'' + esc(mk) + '\'</button>'; }).join(" ") : "") + '</div>';
+        }).join("");
+    } else if (mode === "draw") {
       live.innerHTML = S.drawings.length ? '<p class="bd-meta" style="margin:0">Click a drawing to show it on the class screen (no names).</p><div class="bd-thumbs">' + S.drawings.map(function (d) {
         return '<button type="button" class="bd-thumb" data-spot="' + d.n + '" aria-pressed="' + (S.overlay === "spotlight" && S.spot === d.n) + '" aria-label="Show student ' + d.n + '\'s drawing"><span>' + d.n + '</span><div class="bd-mini">' + B.media(sc.media) + '<canvas></canvas></div></button>'; }).join("") + '</div>'
         : '<p class="bd-meta" style="margin:0">Drawings appear here as students send them.</p>';
@@ -143,9 +231,16 @@
   }
   app.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !T || !S) return;
-    if (b.dataset.go !== undefined) act("goto", { idx: Number(b.dataset.go) });
+    if (b.dataset.tab) { tab = b.dataset.tab; bkey = ""; show(S); }
+    else if (b.dataset.go !== undefined) act("goto", { idx: Number(b.dataset.go) });
     else if (b.dataset.ov) act("overlay", { mode: b.dataset.ov });
     else if (b.dataset.spot) act("overlay", S.overlay === "spotlight" && String(S.spot) === b.dataset.spot ? { mode: "none" } : { mode: "spotlight", n: Number(b.dataset.spot) });
+    else if (b.dataset.show) { var t = typedTexts[b.dataset.show - 1]; act("overlay", S.overlay === "response" && S.spot_text === t ? { mode: "none" } : { mode: "response", text: t }); }
+    else if (b.dataset.mark) act("markok", { text: typedTexts[b.dataset.mark - 1], on: true });
+    else if (b.dataset.unmark) act("markok", { text: typedTexts[b.dataset.unmark - 1], on: false });
+    else if (b.dataset.route !== undefined) act("route", { r: Number(b.dataset.route) });
+    else if (b.dataset.step !== undefined) act("step", { n: Number(b.dataset.step) });
+    else if (b.dataset.act) act(b.dataset.act);
     else if (b.id === "lock") act("lock", { on: !S.locked });
     else if (b.id === "rev") act("reveal", { on: !S.reveal });
     else if (b.id === "clr") { if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to clear"; return; } act("clear"); }

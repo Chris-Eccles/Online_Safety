@@ -47,6 +47,14 @@ anonymous drawing, and can close answers, reveal the answer and clear. Students 
 when the board ends and always within a day. Decks are JSON files uploaded on `/board/teach` (format and a sample in
 `_tools/board_decks/`, built by `_tools/build_board_deck.py`). Database: `supabase/migrations/20261203100000_teacher_board.sql`.
 
+Board v2 (Dec 2026, `supabase/migrations/20261205090000_board_v2_typed_routes.sql`): typed-answer questions (grouped on the
+laptop with names, which appear nowhere else; tap one to show it on the class screen without a name; mark an answer correct
+by hand), routes (a results panel after answers close suggests skip ahead, a targeted reteach or a full reteach, and pushes
+the route's check question to the board), lesson sections (Hinge Questions, Going Deeper, Modelled Exam Answer, Compare and
+Contrast, Bridge Task), step-by-step reveals and side-by-side comparisons. Every new field is optional; the guide is
+`_tools/board_decks/README.md`. Lessons are written to `_tools/lesson_template.md`; the first is
+`_tools/build_board_a12_l11_v2.py` (Y12 P2 T2 L11).
+
 ## Back end
 
 Supabase project "Abity CPD" (London), schema `abity` (not exposed). The browser calls `site_link` (class link), `site_state`, `site_course`, `site_admin` and the homework, board and badge
