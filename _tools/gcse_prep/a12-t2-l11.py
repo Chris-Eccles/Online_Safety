@@ -7,7 +7,7 @@
 COURSE = "alevel"
 SPEC = "AQA 7517 4.5.6.10 Encryption"
 LESSON = "Year 12 · Paper 2 · Term 2 · Lesson 11"
-VIDEO = ""          # e.g. "/gcse/video/a12-t2-l11.mp4" once the video is made
+VIDEO = "/gcse/video/a12-t2-l11.mp4"
 MINUTES = 8
 
 PAGE = {

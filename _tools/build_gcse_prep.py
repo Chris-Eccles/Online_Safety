@@ -79,7 +79,7 @@ def build(lid):
 <body>
 <header class="top">
   <div class="top-inner">
-    <div class="brand"><a href="/group" style="font-weight:800;color:var(--teal);text-decoration:none;font-size:.85rem">← My work</a><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>{html.escape(M.PAGE['title'])}</b><a class="wsbtn shut" id="wsbtn" hidden>📝 Worksheet</a></span><small>{html.escape(M.SPEC)} · {html.escape(M.LESSON)} · Prep</small></div>
+    <div class="brand"><a href="/group" style="font-weight:800;color:var(--teal);text-decoration:none;font-size:.85rem">← My work</a><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>{html.escape(M.PAGE['title'])}</b><a class="wsbtn shut" id="wsbtn" hidden>📝 Worksheet</a><a class="wsbtn open" href="/board" title="Join the class board in the lesson">📺 Class board</a></span><small>{html.escape(M.SPEC)} · {html.escape(M.LESSON)} · Prep</small></div>
     <div class="xpwrap"><div class="xprow"><span class="rank" id="rank">{html.escape(M.PAGE['ranks'][0])}</span><span id="xptext">0 XP</span></div><div class="xpbar"><i id="xpbar"></i></div></div>
   </div>
   <nav class="chips" id="chips"></nav>
