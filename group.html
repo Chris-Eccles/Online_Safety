@@ -38,7 +38,7 @@
     var el = document.getElementById("term-" + t.dataset.term); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("signout").addEventListener("click", function () {
-    if (confirm("Sign out of this device? You'll need the site and group passwords to come back.")) Abity.signOut();
+    if (confirm("Sign out of this device? Open your class link to come back.")) Abity.signOut();
   });
 
   Abity.state().then(function (st) {
@@ -51,9 +51,9 @@
 
     // Years 10 to 13: the class board banner at the top, then the worksheets opened for this group, term by term,
     // newest first. The newest is pinned with a NEW badge; completed ones (on this device) get a tick.
-    if (st.year >= 10) {
+    if (st.course ? st.course !== "ks3" : st.year >= 10) {
       $("lede").textContent = st.group === "DEMO" ? "Demo group (Year " + st.year + "): every worksheet is open. Press Sign out to leave the demo."
-        : "Your worksheets, newest first. They open when your teacher starts them in the lesson.";
+        : "Your lessons, newest first. Do each prep before the lesson; the worksheet opens in class.";
       Abity.badge("hello");
       var sc = document.createElement("script"); sc.src = "/answers.js"; document.body.appendChild(sc);
       $("terms").innerHTML = '<a class="board-hero" id="board-hero" href="/board" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b>Class board</b><small id="board-sub">Not running right now</small></span><span class="go">Join →</span></a>' +
@@ -72,22 +72,34 @@
         boardState(c.board);
         setInterval(function () { if (!document.hidden) course().then(function (x) { if (x && x.ok) boardState(x.board); }).catch(function () {}); }, 15000);
         return fetch("/sow/" + c.course + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (sow) {
-          var lessons = {}, built = (sow && sow.built && sow.built.ws) || [];
+          // Every lesson whose prep is showing or whose worksheet is open, newest first, grouped by term
+          var lessons = {}, B = (sow && sow.built) || {}, bp = B.prep || [], bw = B.ws || [], by = {};
           if (sow) Object.keys(sow.years).forEach(function (y) { sow.years[y].lessons.forEach(function (l) { lessons[l.id] = { l: l, y: Number(y) }; }); });
-          var opened = c.demo ? built.map(function (id) { return { ref: id, at: null }; }) : c.opened.filter(function (o) { return o.kind === "ws" && built.indexOf(o.ref) >= 0; });
-          if (!opened.length) { $("feed").innerHTML = '<div class="term empty">No worksheets are open yet. Your teacher opens each one at the start of its lesson.</div>'; return; }
+          var list = c.demo ? bp.concat(bw).map(function (id) { return { ref: id, kind: "ws", at: null }; }) : c.opened;
+          list.forEach(function (o) {
+            if (!lessons[o.ref]) return;
+            var x = by[o.ref] || (by[o.ref] = { id: o.ref, at: o.at, prep: false, ws: false });
+            if (o.kind === "prep" || c.demo) x.prep = bp.indexOf(o.ref) >= 0;
+            if (o.kind === "ws" || c.demo) x.ws = bw.indexOf(o.ref) >= 0;
+            if (o.at && (!x.at || o.at > x.at)) x.at = o.at;
+          });
+          var opened = Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.prep || x.ws; })
+            .sort(function (a, b) { return (b.at || "").localeCompare(a.at || "") || b.id.localeCompare(a.id); });
+          if (!opened.length) { $("feed").innerHTML = '<div class="term empty">Nothing here yet. Your teacher adds each lesson\'s prep before the lesson.</div>'; return; }
           var today = new Date().toDateString(), byTerm = {}, html = "";
-          opened.forEach(function (o, k) { var L = lessons[o.ref]; if (!L) return; var key = L.y + "-" + L.l.term; (byTerm[key] = byTerm[key] || { y: L.y, t: L.l.term, name: sow.years[L.y].terms[L.l.term] || "", list: [] }).list.push({ o: o, l: L.l, first: k === 0 }); });
+          opened.forEach(function (o, k) { var L = lessons[o.id], key = L.y + "-" + L.l.term; (byTerm[key] = byTerm[key] || { y: L.y, t: L.l.term, name: sow.years[L.y].terms[L.l.term] || "", list: [] }).list.push({ o: o, l: L.l, first: k === 0 }); });
           Object.keys(byTerm).sort().reverse().forEach(function (key) {
             var T = byTerm[key];
             html += '<section class="term"><div class="term-h"><div><div class="eyebrow">Year ' + T.y + ' · Term ' + T.t + '</div><h2>' + esc(T.name) + '</h2></div></div><div class="ws-list">' +
               T.list.map(function (x) {
                 var done = null; try { done = localStorage.getItem("abity-gcse-done-" + x.l.id); } catch (e) {}
                 var isNew = x.first && !done, when = x.o.at ? new Date(x.o.at) : null;
-                return '<a class="ws-item' + (isNew ? " new" : "") + (done ? " done" : "") + '" href="/gcse/ws/' + esc(x.l.id) + '">' +
+                var href = x.o.prep ? "/gcse/" + x.l.id : "/gcse/ws/" + x.l.id;
+                var go = done ? "✓ Worksheet done · " + esc(done) : x.o.ws ? "Worksheet open · start →" : "Do the prep →";
+                return '<a class="ws-item' + (isNew ? " new" : "") + (done ? " done" : "") + '" href="' + esc(href) + '">' +
                   (isNew ? '<span class="badge-new">' + (when && when.toDateString() === today ? "NEW · TODAY" : "NEW") + '</span>' : "") +
                   '<b>' + esc(x.l.focus) + '</b><small>Lesson ' + x.l.lesson + ' · ' + esc(x.l.topic) + ' · spec ' + esc(x.l.spec) + '</small>' +
-                  '<span class="ws-go">' + (done ? "✓ Done · " + esc(done) : isNew ? "Start worksheet →" : "Open →") + '</span></a>';
+                  '<span class="ws-go">' + go + '</span></a>';
               }).join("") + '</div></section>';
           });
           $("feed").innerHTML = html;

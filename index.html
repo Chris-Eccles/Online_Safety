@@ -15,144 +15,31 @@
   <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
   <span class="who">Computer Science</span>
 </div></header>
-
 <main>
-  <!-- 1. Site password -->
-  <section id="s-gate" class="narrow">
-    <h1 class="page-title">Welcome</h1>
-    <p class="lede">Type the site password your teacher gave you.</p>
-    <form class="card stack" id="f-gate" novalidate>
-      <label for="gate-pw">Site password</label>
-      <input id="gate-pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-      <p class="err" id="gate-err" role="alert"></p>
-      <button class="btn" type="submit">Enter</button>
-    </form>
-  </section>
-
-  <!-- 2. Year -->
-  <section id="s-year" class="hidden">
-    <h1 class="page-title">What year are you in?</h1>
-    <h2 class="section-h">Key Stage 3</h2>
-    <div class="grid">
-      <button class="tile" type="button" data-year="7">Year 7</button>
-      <button class="tile" type="button" data-year="8">Year 8</button>
-      <button class="tile" type="button" data-year="9">Year 9</button>
-    </div>
-    <h2 class="section-h">GCSE and A Level</h2>
-    <div class="grid">
-      <button class="tile" type="button" data-year="10">Year 10</button>
-      <button class="tile" type="button" data-year="11">Year 11</button>
-      <button class="tile" type="button" data-year="12">Year 12</button>
-      <button class="tile" type="button" data-year="13">Year 13</button>
-    </div>
-  </section>
-
-  <!-- 3. Group, name, group password -->
-  <section id="s-group" class="hidden">
-    <button class="back" type="button" id="to-years">← Back to years</button>
-    <h1 class="page-title" id="group-title">Pick your learning group</h1>
-    <p class="lede">Choose your group, type your name and the group password, then press Enter.</p>
-    <div class="groups" id="group-list" role="group" aria-label="Learning groups"></div>
-    <form class="card stack" id="f-join" style="margin-top:20px;max-width:520px" novalidate>
-      <label for="my-name">Your full name</label>
-      <input id="my-name" type="text" autocomplete="off" placeholder="First name and surname" maxlength="60">
-      <p class="hint">Kept on this device only. It is never sent to the website.</p>
-      <label for="group-pw" id="group-pw-label">Group password</label>
-      <input id="group-pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <p class="err" id="join-err" role="alert"></p>
-      <button class="btn" type="submit">Enter</button>
-    </form>
+  <section class="narrow">
+    <h1 class="page-title">Computer Science</h1>
+    <p class="lede" id="msg">Open the class link your teacher shared in your class team on Teams. It takes you straight to your work.</p>
+    <a class="btn hidden" id="go" href="/group">Go to my work</a>
   </section>
 </main>
-
 <footer><div class="in">
   <span>Abity · Computer Science at Maidstone Grammar School</span>
   <span><a href="/privacy">Privacy notice</a> · <a href="/admin">Staff</a></span>
 </div></footer>
-
 <script src="/api.js"></script>
 <script>
 (function () {
   "use strict";
-  var $ = function (id) { return document.getElementById(id); };
-  var q = new URLSearchParams(location.search);
-  var next = q.get("next") || "";
-  if (!/^\/(group|ks3\/[a-z-]+|hw\/[a-z0-9]{6,12})(#[A-Za-z0-9]*)?$/.test(next)) next = "/group";
-  var year = null, group = null;
-
-  // Already signed in on this device: straight to the group page (or where they were going).
-  if (Abity.me()) { location.replace(next); return; }
-
-  function show(id) {
-    ["s-gate", "s-year", "s-group"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); });
-    var f = document.querySelector("#" + id + " input, #" + id + " button");
-    if (f) f.focus();
+  // Signed in on this device already: carry on to where they were going
+  var next = new URLSearchParams(location.search).get("next") || "";
+  if (!/^\/(group|ks3\/[a-z-]+|hw\/[a-z0-9]{6,12})(#[A-Za-z0-9]*)?$/.test(next)) next = "";
+  var me = Abity.me();
+  if (me && me.token) {
+    if (next) { location.replace(next); return; }
+    var go = document.getElementById("go");
+    go.textContent = "Go to my work (" + me.year + me.group + ")"; go.classList.remove("hidden");
   }
-  function busy(form, on) { form.querySelector("button[type=submit]").disabled = on; }
-  var NET = "We can't reach the website's server. Check your internet connection and try again.";
-  var WAIT = "Too many wrong tries. Wait 15 minutes, then try again.";
-
-  if (Abity.pass()) show("s-year"); else show("s-gate");
-
-  $("f-gate").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var pw = $("gate-pw").value.trim();
-    if (!pw) { $("gate-err").textContent = "Type the site password."; return; }
-    busy(this, true); $("gate-err").textContent = "";
-    var form = this;
-    Abity.rpc("site_gate", { p_pw: pw }).then(function (r) {
-      if (r.ok) { Abity.setPass(pw); show("s-year"); }
-      else $("gate-err").textContent = r.wait ? WAIT : "That's not the right password. Check with your teacher.";
-    }).catch(function () { $("gate-err").textContent = NET; }).then(function () { busy(form, false); });
-  });
-
-  document.querySelectorAll("[data-year]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      year = +b.dataset.year; group = null;
-      $("group-title").textContent = "Year " + year + " · Pick your learning group";
-      $("group-list").innerHTML = "";
-      $("join-err").textContent = "";
-      show("s-group");
-      Abity.rpc("site_groups", { p_pw: Abity.pass(), p_year: year }).then(function (list) {
-        if (list === null) { Abity.setPass(null); show("s-gate"); return; }
-        if (list.wait) { $("join-err").textContent = WAIT; return; }
-        if (!list.length) { $("join-err").textContent = "There are no groups for Year " + year + " yet."; return; }
-        list.forEach(function (g) {
-          var btn = document.createElement("button");
-          btn.type = "button"; btn.textContent = g; btn.setAttribute("aria-pressed", "false");
-          btn.setAttribute("aria-label", "Group " + year + g);
-          btn.addEventListener("click", function () {
-            group = g;
-            $("group-list").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === btn)); });
-            $("group-pw-label").textContent = "Password for " + year + g;
-            $("my-name").focus();
-          });
-          $("group-list").appendChild(btn);
-        });
-      }).catch(function () { $("join-err").textContent = NET; });
-    });
-  });
-  $("to-years").addEventListener("click", function () { show("s-year"); });
-
-  $("f-join").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var err = $("join-err"), name = Abity.nameCase($("my-name").value), gpw = $("group-pw").value.trim();
-    if (!group) { err.textContent = "Pick your learning group first."; return; }
-    if (name.length < 3 || name.indexOf(" ") < 0) { err.textContent = "Type your first name and surname."; $("my-name").focus(); return; }
-    if (!gpw) { err.textContent = "Type the password for " + year + group + "."; $("group-pw").focus(); return; }
-    var form = this; busy(form, true); err.textContent = "";
-    Abity.rpc("site_join", { p_pw: Abity.pass(), p_year: year, p_group: group, p_gpw: gpw }).then(function (r) {
-      if (r.ok) {
-        Abity.setMe({ token: r.token, year: r.year, group: r.group, name: name });
-        location.replace(next);
-      } else {
-        err.textContent = r.wait ? WAIT : "That's not the password for " + year + group + ". Check with your teacher.";
-        busy(form, false);
-      }
-    }).catch(function () { err.textContent = NET; busy(form, false); });
-  });
 })();
 </script>
-<script src="/nav.js"></script>
 </body>
 </html>

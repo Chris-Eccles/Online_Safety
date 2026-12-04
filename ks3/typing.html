@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch typing trainer · Abity</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/ks3/fonts.css">
+<script src="/a11y.js" defer></script>
+<style>
+main{max-width:1000px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 24px}
+.stage{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);position:relative}
+.stage:hover:not(:disabled){border-color:var(--navy)}
+.stage b{display:block;font-family:var(--head);font-weight:600;font-size:1.1rem;color:var(--navy)}
+.stage small{display:block;color:var(--muted);font-size:14px}
+.stage .stars{position:absolute;top:12px;right:14px;font-size:15px;letter-spacing:1px;color:#d97706}
+.stage:disabled{cursor:not-allowed;background:var(--lock-soft);border-color:var(--lock-soft)}
+.stage:disabled b{color:var(--lock)}
+.stage[aria-current=true]{border-color:var(--navy);box-shadow:0 0 0 3px var(--navy-soft)}
+
+.trainer{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.top h2{color:var(--navy);font-size:1.4rem}
+.stats{display:flex;gap:16px;font-weight:800;color:var(--muted);font-size:15px}
+.stats b{color:var(--ink);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.line{font-size:clamp(20px,3.2vw,30px);line-height:1.8;letter-spacing:.02em;background:var(--navy-soft);border-radius:12px;padding:18px 20px;min-height:110px;word-break:break-word;cursor:text;outline:none}
+.line:focus{box-shadow:0 0 0 3px var(--navy)}
+.line span{border-radius:3px}
+.line .ok{color:var(--ok)}
+.line .bad{color:#fff;background:var(--bad)}
+.line .fixed{color:#b45309}
+.line .cur{background:#fde68a;box-shadow:0 3px 0 var(--navy)}
+.line .todo{color:#334155}
+.tip{margin:10px 0 0;color:var(--muted);font-weight:700;min-height:1.6em}
+.tip b{color:var(--navy)}
+.bar3{height:8px;border-radius:999px;background:var(--lock-soft);overflow:hidden;margin:12px 0 0}.bar3 i{display:block;height:100%;background:var(--navy);transition:width .2s}
+
+.kb{margin:18px auto 0;display:flex;flex-direction:column;gap:6px;align-items:center;user-select:none}
+.kr{display:flex;gap:6px}
+.k{width:46px;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;border:1px solid rgba(15,23,42,.12);color:#1f2937;transition:transform .08s}
+.k.wide{width:auto;padding:0 12px}
+.k.space{width:300px}
+.k.home::after{content:"";position:absolute;width:10px;height:2px;background:#1f2937;margin-top:28px;border-radius:2px}
+.k.next{outline:3px solid var(--navy);transform:translateY(-3px);box-shadow:0 6px 12px rgba(30,58,95,.3)}
+.k.hit{transform:scale(.92)}
+.f0{background:#fbcfe8}.f1{background:#fde68a}.f2{background:#bbf7d0}.f3{background:#bfdbfe}.f4{background:#e9d5ff}.f5{background:#e5e7eb}
+.legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+@media (max-width:700px){.k{width:28px;height:36px;font-size:13px}.k.space{width:170px}}
+
+.done{text-align:center;padding:10px 0}
+.done .big{font-family:var(--head);font-size:2.4rem;color:var(--navy);margin:0}
+.done .stars{font-size:2rem;color:#d97706;letter-spacing:4px}
+.done p{color:var(--muted)}
+.card-res{max-width:520px;margin:20px auto 0;border:2px dashed var(--navy);border-radius:16px;padding:18px 22px;text-align:left;background:#fff}
+.card-res h3{color:var(--navy);margin:0 0 8px}
+.card-res table{width:100%;border-collapse:collapse;font-size:15px}.card-res td{padding:4px 0;border-bottom:1px solid var(--line)}.card-res td:last-child{text-align:right;font-weight:800}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
+  <span class="who" id="who">Touch typing trainer</span>
+</div></header>
+<main>
+  <h1 class="page-title">Touch typing trainer</h1>
+  <p class="lede">Keep your fingers on the home row (the bumps on F and J help you find it) and look at the screen, not your hands. Each stage needs 90% accuracy to unlock the next one. Aim for three stars.</p>
+
+  <div class="stages" id="stages" role="list"></div>
+
+  <section class="trainer" id="trainer" aria-live="polite">
+    <div class="top"><h2 id="st-title">Pick a stage</h2>
+      <div class="stats"><span>Speed <b id="wpm">0</b> wpm</span><span>Accuracy <b id="acc">100</b>%</span></div></div>
+    <div id="play">
+      <div class="line mono" id="line" tabindex="0" role="textbox" aria-label="Type the text shown here"></div>
+      <div class="bar3"><i id="prog" style="width:0"></i></div>
+      <p class="tip" id="tip">Click the box above, then start typing.</p>
+      <div class="kb" id="kb" aria-hidden="true"></div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="f0"></i>Little fingers</span><span><i class="f1"></i>Ring fingers</span><span><i class="f2"></i>Middle fingers</span>
+        <span><i class="f3"></i>Left pointer</span><span><i class="f4"></i>Right pointer</span><span><i class="f5"></i>Thumbs</span>
+      </div>
+    </div>
+    <div class="done hidden" id="done"></div>
+  </section>
+</main>
+<footer><div class="in">
+  <span>Abity · Computer Science at Maidstone Grammar School</span>
+  <span>Your progress stays on this device. <a href="/privacy">Privacy notice</a></span>
+</div></footer>
+<script src="/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = "abity-typing";
+  var WORDS = ("a an and as at all also are ask back be because best big but by call can car class come could day did do does down each end even every far fast fact feel few find first for from game get give go good great had has have he help her here him his home how i if in into is it its just keep kind know last left let life like line little long look made make many may me more most much must my name need never new next nice no not now number of off old on once one only open or other our out over own part people place play point put read real right room said same saw say school see she should show side small so some sound start still such sure take tell than that the their them then there these they thing think this those three time to too try turn two under until up us use very want was water way we well went were what when where which while who why will with word work world would write year yes you your").split(" ");
+  var SENTENCES = [
+    "The quick brown fox jumps over the lazy dog.",
+    "Computers follow instructions in the exact order they are given.",
+    "A loop repeats code until a condition tells it to stop.",
+    "Save your work often and give every file a sensible name.",
+    "Good passwords are long, hard to guess and never shared.",
+    "Input goes in, the computer processes it, and output comes out.",
+    "Pack my box with five dozen liquor jugs.",
+    "Every bug you fix teaches you something new about code.",
+    "Type with all ten fingers and keep your eyes on the screen.",
+    "Binary uses only two digits, zero and one."
+  ];
+  // Stage: title, help, which letters, how to build the text, length, a speed for the third star
+  var STAGES = [
+    { t: "Home row: left hand", s: "a s d f", keys: "asdf", mode: "drill", n: 40, wpm: 12 },
+    { t: "Home row: right hand", s: "j k l ;", keys: "jkl;", mode: "drill", n: 40, wpm: 12 },
+    { t: "Whole home row", s: "a s d f g h j k l ;", keys: "asdfghjkl;", mode: "drill", n: 50, wpm: 14 },
+    { t: "Home row words", s: "words using the home row", keys: "asdfghjkl", mode: "words", n: 12, wpm: 15 },
+    { t: "Top row", s: "q w e r t y u i o p", keys: "asdfghjklqwertyuiop", focus: "qwertyuiop", mode: "drill", n: 50, wpm: 15 },
+    { t: "Top and home words", s: "real words, two rows", keys: "asdfghjklqwertyuiop", mode: "words", n: 14, wpm: 17 },
+    { t: "Bottom row", s: "z x c v b n m , .", keys: "asdfghjklzxcvbnm,.", focus: "zxcvbnm,.", mode: "drill", n: 50, wpm: 15 },
+    { t: "All the letters", s: "common words", keys: "abcdefghijklmnopqrstuvwxyz", mode: "words", n: 16, wpm: 20 },
+    { t: "Capitals and full stops", s: "Shift with the other hand", keys: "*", mode: "caps", n: 4, wpm: 18 },
+    { t: "Sentences", s: "punctuation and flow", keys: "*", mode: "sent", n: 3, wpm: 22 },
+    { t: "One-minute challenge", s: "as far as you can in 60 seconds", keys: "*", mode: "timed", n: 60, wpm: 25 }
+  ];
+  // Fingers: 0 little, 1 ring, 2 middle, 3 left pointer, 4 right pointer, 5 thumbs
+  var ROWS = [
+    [["q",0],["w",1],["e",2],["r",3],["t",3],["y",4],["u",4],["i",2],["o",1],["p",0]],
+    [["a",0],["s",1],["d",2],["f",3],["g",3],["h",4],["j",4],["k",2],["l",1],[";",0]],
+    [["⇧",0,"wide"],["z",0],["x",1],["c",2],["v",3],["b",3],["n",4],["m",4],[",",2],[".",1],["⇧",0,"wide"]]
+  ];
+  var FINGER = { 0: "little finger", 1: "ring finger", 2: "middle finger", 3: "left pointer finger", 4: "right pointer finger", 5: "thumb" };
+  var LEFT = "qwertasdfgzxcvb";
+
+  var P = load(), cur = null, text = "", pos = 0, marks = [], typed = 0, errors = 0, t0 = 0, timer = null, ended = false;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null") || { best: {}, wpm: 0 }; } catch (e) { return { best: {}, wpm: 0 }; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+  function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var me = window.Abity && Abity.me();
+  if (me && me.name) $("who").innerHTML = "<b>" + me.name.replace(/[<>&]/g, "") + "</b>";
+
+  // ---------- Stage list ----------
+  function unlocked(i) { return i === 0 || (P.best[i - 1] && P.best[i - 1].stars > 0); }
+  function drawStages() {
+    $("stages").innerHTML = STAGES.map(function (s, i) {
+      var b = P.best[i], st = b ? "★★★".slice(0, b.stars) + "☆☆☆".slice(b.stars) : "";
+      return '<button type="button" class="stage" role="listitem" data-st="' + i + '"' + (unlocked(i) ? "" : " disabled") + (cur === i ? ' aria-current="true"' : "") + '>' +
+        '<span class="stars" aria-label="' + (b ? b.stars + " stars" : "not done") + '">' + st + '</span><b>' + (i + 1) + '. ' + s.t + '</b><small>' + (unlocked(i) ? s.s : "Pass stage " + i + " to unlock") + (b ? " · best " + b.wpm + " wpm" : "") + '</small></button>';
+    }).join("");
+  }
+
+  // ---------- Building the text ----------
+  function build(s) {
+    if (s.mode === "drill") {
+      var pool = s.keys.split(""), focus = (s.focus || s.keys).split(""), out = [];
+      while (out.join(" ").length < s.n) {
+        var len = 2 + Math.floor(Math.random() * 3), w = "";
+        for (var i = 0; i < len; i++) w += Math.random() < 0.6 ? rnd(focus) : rnd(pool);
+        out.push(w);
+      }
+      return out.join(" ");
+    }
+    if (s.mode === "words" || s.mode === "timed") {
+      var ok = WORDS.filter(function (w) { return s.keys === "*" || w.split("").every(function (c) { return s.keys.indexOf(c) >= 0; }); });
+      var list = []; for (var j = 0; j < (s.mode === "timed" ? 120 : s.n); j++) list.push(rnd(ok));
+      return list.join(" ");
+    }
+    if (s.mode === "caps") {
+      var sent = [];
+      for (var k = 0; k < s.n; k++) { var ws = []; for (var m = 0; m < 4 + Math.floor(Math.random() * 3); m++) ws.push(rnd(WORDS)); ws[0] = ws[0][0].toUpperCase() + ws[0].slice(1); sent.push(ws.join(" ") + "."); }
+      return sent.join(" ");
+    }
+    var pick = SENTENCES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, s.n);
+    return pick.join(" ");
+  }
+
+  function start(i) {
+    cur = i; var s = STAGES[i];
+    text = build(s); pos = 0; marks = []; typed = 0; errors = 0; t0 = 0; ended = false;
+    clearInterval(timer); timer = null;
+    $("st-title").textContent = (i + 1) + ". " + s.t;
+    $("play").classList.remove("hidden"); $("done").classList.add("hidden");
+    $("tip").innerHTML = s.mode === "timed" ? "The clock starts when you press the first key. Type as much as you can in 60 seconds." : "Start typing when you're ready. Get a key wrong and it turns red: just type the right one.";
+    drawStages(); drawLine(); stats();
+    $("line").focus();
+  }
+
+  function drawLine() {
+    var html = "", from = 0;
+    if (text.length > 160) from = Math.max(0, text.lastIndexOf(" ", Math.max(0, pos - 40)) + 1);
+    var to = Math.min(text.length, from + 160);
+    for (var i = from; i < to; i++) {
+      var c = text[i] === " " ? "&nbsp;" : text[i].replace("<", "&lt;");
+      var cls = i < pos ? (marks[i] ? "fixed" : "ok") : i === pos ? "cur" + (marks[i] ? " bad" : "") : "todo";
+      html += '<span class="' + cls + '">' + c + '</span>';
+    }
+    $("line").innerHTML = html;
+    $("prog").style.width = (STAGES[cur].mode === "timed" ? 0 : Math.round(100 * pos / text.length)) + "%";
+    drawKb();
+  }
+
+  function drawKb() {
+    var next = text[pos] || "", lower = next.toLowerCase(), shift = next !== lower;
+    var html = ROWS.map(function (r, ri) {
+      return '<div class="kr" style="margin-left:' + [0, 14, 0][ri] + 'px">' + r.map(function (k) {
+        var on = k[0] === lower || (shift && k[0] === "⇧" && ((LEFT.indexOf(lower) >= 0) !== (r.indexOf(k) === 0)));
+        return '<span class="k f' + k[1] + (k[2] ? " " + k[2] : "") + (on ? " next" : "") + '" style="position:relative">' + k[0] + (k[0] === "f" || k[0] === "j" ? '<span style="position:absolute;bottom:6px;width:10px;height:2px;background:#1f2937;border-radius:2px"></span>' : "") + '</span>';
+      }).join("") + '</div>';
+    }).join("") + '<div class="kr"><span class="k space f5' + (next === " " ? " next" : "") + '">space</span></div>';
+    $("kb").innerHTML = html;
+    if (!ended && next && t0) {
+      var f = next === " " ? 5 : null;
+      ROWS.forEach(function (r) { r.forEach(function (k) { if (k[0] === lower) f = k[1]; }); });
+      if (f != null) $("tip").innerHTML = "Next: <b>" + (next === " " ? "space" : next) + "</b> with your " + (f === 0 ? (LEFT.indexOf(lower) >= 0 ? "left " : "right ") : (f === 1 || f === 2) ? (LEFT.indexOf(lower) >= 0 ? "left " : "right ") : "") + FINGER[f] + (shift ? ", holding Shift with the other hand" : "");
+    }
+  }
+
+  function wpm() { var mins = t0 ? (Date.now() - t0) / 60000 : 0; return mins > 0.02 ? Math.round((pos / 5) / mins) : 0; }
+  function accuracy() { return typed ? Math.max(0, Math.round(100 * (typed - errors) / typed)) : 100; }
+  function stats() { $("wpm").textContent = wpm(); $("acc").textContent = accuracy(); }
+
+  $("line").addEventListener("keydown", function (e) {
+    if (cur == null || ended) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) { if (/^[vV]$/.test(e.key)) e.preventDefault(); return; }
+    if (e.key.length !== 1) { if (e.key === "Backspace") e.preventDefault(); return; }
+    e.preventDefault();
+    if (!t0) {
+      t0 = Date.now();
+      timer = setInterval(function () {
+        stats();
+        if (STAGES[cur].mode === "timed") { var left = 60 - Math.floor((Date.now() - t0) / 1000); $("prog").style.width = Math.min(100, Math.round(100 * (60 - left) / 60)) + "%"; if (left <= 0) finish(); }
+      }, 250);
+    }
+    typed++;
+    if (e.key === text[pos]) { pos++; if (pos >= text.length) { if (STAGES[cur].mode === "timed") text += " " + build(STAGES[cur]); else return finish(); } }
+    else { errors++; marks[pos] = true; }
+    drawLine(); stats();
+  });
+  $("line").addEventListener("paste", function (e) { e.preventDefault(); });
+  $("line").addEventListener("click", function () { $("line").focus(); });
+
+  function finish() {
+    ended = true; clearInterval(timer); timer = null; stats();
+    var s = STAGES[cur], a = accuracy(), w = wpm();
+    var stars = a < 90 ? 0 : a >= 97 && w >= s.wpm ? 3 : a >= 95 ? 2 : 1;
+    var b = P.best[cur];
+    if (!b || stars > b.stars || (stars === b.stars && w > b.wpm)) P.best[cur] = { stars: stars, wpm: w, acc: a, at: new Date().toISOString().slice(0, 10) };
+    if (s.mode === "timed" && a >= 90) P.wpm = Math.max(P.wpm || 0, w);
+    save(); drawStages();
+    var nextOk = cur + 1 < STAGES.length && unlocked(cur + 1);
+    $("play").classList.add("hidden"); $("done").classList.remove("hidden");
+    $("done").innerHTML = '<p class="stars">' + (stars ? "★★★".slice(0, stars) + "☆☆☆".slice(stars) : "☆☆☆") + '</p><p class="big">' + w + ' wpm · ' + a + '%</p>' +
+      '<p>' + (stars === 0 ? "You need 90% accuracy to pass. Slow down a little: accuracy first, speed comes later." : stars === 3 ? "Brilliant. Three stars." : stars === 2 ? "Great accuracy. For three stars, reach 97% and " + s.wpm + " wpm." : "Passed. For more stars, aim for 95% accuracy or better.") + '</p>' +
+      '<div class="acts"><button class="btn ghost" type="button" data-st="' + cur + '">Try again</button>' + (nextOk ? '<button class="btn" type="button" data-st="' + (cur + 1) + '">Next stage →</button>' : "") +
+      '<button class="btn ghost" type="button" id="show">My progress card</button></div>';
+  }
+
+  function card() {
+    var done = Object.keys(P.best).length, stars = Object.keys(P.best).reduce(function (t, k) { return t + P.best[k].stars; }, 0);
+    var best = Object.keys(P.best).reduce(function (t, k) { return Math.max(t, P.best[k].wpm); }, 0);
+    $("play").classList.add("hidden"); $("done").classList.remove("hidden");
+    $("done").innerHTML = '<div class="card-res"><h3>Touch typing progress</h3><table>' +
+      '<tr><td>Name</td><td>' + (me && me.name ? me.name.replace(/[<>&]/g, "") + (me.year ? " · " + me.year + me.group : "") : "Not signed in") + '</td></tr>' +
+      '<tr><td>Date</td><td>' + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</td></tr>' +
+      '<tr><td>Stages passed</td><td>' + Object.keys(P.best).filter(function (k) { return P.best[k].stars > 0; }).length + ' of ' + STAGES.length + '</td></tr>' +
+      '<tr><td>Stars</td><td>' + stars + ' of ' + STAGES.length * 3 + '</td></tr>' +
+      '<tr><td>Fastest stage</td><td>' + best + ' wpm</td></tr>' +
+      '<tr><td>One-minute challenge</td><td>' + (P.wpm ? P.wpm + " wpm" : "Not done yet") + '</td></tr></table>' +
+      '<p class="hint" style="margin:10px 0 0">If your teacher asks for proof, take a screenshot of this card.</p></div>' +
+      '<div class="acts"><button class="btn" type="button" data-st="' + (cur == null ? firstOpen() : cur) + '">Back to typing</button></div>';
+  }
+  function firstOpen() { for (var i = 0; i < STAGES.length; i++) if (!P.best[i] || P.best[i].stars < 3) { if (unlocked(i)) return i; } return 0; }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-st]"); if (b && !b.disabled) { start(+b.dataset.st); return; }
+    if (e.target.closest("#show")) card();
+  });
+  drawStages(); start(firstOpen());
+})();
+</script>
+</body>
+</html>

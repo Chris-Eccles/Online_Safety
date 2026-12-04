@@ -2,17 +2,21 @@
 
 The student site for Computer Science at Maidstone Grammar School. Stage 1: Key Stage 3 (Years 7–9).
 
-Student route: site password → year → learning group, full name and group password → group page (Terms 1–6) → workbook.
-Each workbook lesson opens only when it is switched on for that group in admin (`/admin`).
+Student route: each learning group has its own class link, `abity.co.uk/c/<code>`, shared in Teams. Opening it asks for the
+student's name once (kept on the device) and signs the device in to that group. KS3 goes straight into the current workbook;
+GCSE goes to the group page, which lists the preps and worksheets switched on for that class.
+No site or group passwords. Everything is switched on per group in admin (`/admin`).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | Front door: site password, year, group, name, group password |
+| `index.html` | Front page: tells students to use their class link |
+| `c.html` | Class link (`/c/<code>`): name once, then signs the device in to the group |
+| `ks3/typing.html` | Touch typing trainer (KS3 homework). Progress stays on the device |
 | `group.html` | A group's terms and projects, with each lesson shown open or locked |
 | `ks3/level-up.html`, `ks3/pitch-it.html` | The Year 7 workbooks. Lessons 3–7 and the Workshop are encrypted in the page; the key for a lesson is sent only when it is switched on for the student's group |
-| `admin.html` | Lesson switches per group (or whole year), groups and their passwords, site and admin passwords, links to CPD and Teach Tools |
+| `admin.html` | Lessons tab (KS3 workbook switches; GCSE prep and worksheet switches), Homework tab (set homework, copy links, upload), Settings (teachers, group teachers and courses, class links, admin password) |
 | `api.js` | Calls the database and keeps this device's sign-in (name stays on the device) |
 | `site.css`, `ks3/fonts.css`, `fonts/`, `brand/` | Look, self-hosted fonts and MGS logos |
 | `privacy.html` | Privacy notice |
@@ -45,8 +49,8 @@ when the board ends and always within a day. Decks are JSON files uploaded on `/
 
 ## Back end
 
-Supabase project "Abity CPD" (London), schema `abity` (not exposed). The browser calls five functions with the publishable key:
-`site_gate`, `site_groups`, `site_join`, `site_state`, `site_admin`. Passwords for the site and admin are bcrypt-hashed in `abity.config`.
+Supabase project "Abity CPD" (London), schema `abity` (not exposed). The browser calls `site_link` (class link), `site_state`, `site_course`, `site_admin` and the homework, board and badge
+functions with the publishable key. Admin and master passwords are bcrypt-hashed in `abity.config`.
 Lesson keys live in `abity.lessons`. No personal data is stored.
 
 Adding a new KS3 project later: add the page under `ks3/`, then rows in `abity.items` and `abity.lessons`.

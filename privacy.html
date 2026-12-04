@@ -30,21 +30,21 @@
 <main class="doc">
   <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href = '/'">← Back</button>
   <h1>Privacy notice</h1>
-  <p class="lede">Last updated 27 November 2026</p>
+  <p class="lede">Last updated 4 December 2026</p>
 
   <div class="summary">
     <p><b>In short:</b> abity.co.uk keeps almost nothing about anyone. There are no accounts, adverts, tracking or analytics. On the main site your name stays on your own device. When you hand in a homework, your name goes only into an email to your teacher and is not kept by the website.</p>
   </div>
 
   <h2>Who runs this site</h2>
-  <p>Abity (abity.co.uk) is run by Chris Eccles, Computer Science teacher at Maidstone Grammar School, for teaching Computer Science at the school. At present it holds the Key Stage 3 (Years 7 to 9) projects. Staff CPD (cpd.abity.co.uk) is covered by the section near the end.</p>
+  <p>Abity (abity.co.uk) is run by Chris Eccles, Computer Science teacher at Maidstone Grammar School, for teaching Computer Science at the school. It holds the Key Stage 3 (Years 7 to 9) projects and GCSE lessons and homework. The touch typing trainer keeps your progress on your device only. Staff CPD (cpd.abity.co.uk) is covered by the section near the end.</p>
 
   <h2>What students type, and where it goes</h2>
   <table>
     <thead><tr><th>What</th><th>Where it is kept</th></tr></thead>
     <tbody>
-      <tr><td>Site password and group password</td><td>Checked by the website's database and not kept. The site password is remembered by your browser only until you close it.</td></tr>
-      <tr><td>Your name</td><td>Saved in your browser on this device only, so the workbooks can show it. It is <b>never</b> sent to the website.</td></tr>
+      <tr><td>Your class link</td><td>Each learning group has its own link, shared by the teacher in the class team. Opening it signs this device in to that group. Nothing about you is sent.</td></tr>
+      <tr><td>Your name</td><td>Saved in your browser on this device only, so your pages can show it. It is not sent to the website's database; it goes to your teacher only inside a homework or worksheet you hand in (see below).</td></tr>
       <tr><td>Your year and learning group (for example 7Q)</td><td>Saved in your browser. The group is not you: every student in 7Q has the same group.</td></tr>
       <tr><td>A sign-in code for this device</td><td>A random code that tells the website which group this device belongs to, so it can show the right lessons. It is saved in your browser and in the website's database, linked to the group only, never to a name.</td></tr>
       <tr><td>Quiz answers in the workbooks (do now, hinge and exit questions)</td><td>Which option you picked is sent to the website so your teacher can see how the <b>group</b> did, for example "18 of 25 got it right". It is linked to this device's sign-in code and group, never to a name, and only the first answer from each device is counted. Exit ticket "How confident are you?" ratings are sent the same way when you press Send to my teacher.</td></tr>
@@ -72,18 +72,18 @@
   <p><b>Personal review.</b> If you get a question wrong, this device remembers it and brings it back in a later homework after a few days, then a week, three weeks and two months. That list is kept only in your browser on this device; the website does not know which questions anyone got wrong.</p>
   <p><b>Follow-up tasks.</b> After you hand in, you may be given one short task based on your feedback. The homework goes to your teacher when you send that task. Until then, the website holds your marked answers for up to 7 days <b>without your name</b>, linked to a random code kept on your device. If you don't finish the task within 7 days, they are deleted.</p>
   <p>The website does <b>not</b> keep your name or answers after the email is sent. It keeps only a scrambled code made from your name, group and the homework, which cannot be turned back into your name. It is used only to stop the same homework being handed in twice, and it is deleted every 1 August. Your answers are saved in your browser while you work, so you can come back to them.</p>
-  <p>To hand in, your device must be signed in to the website with your group's password. The hand-in checks the device's random sign-in code (which holds no name) to confirm the year and group. To stop anyone flooding the system, the website keeps a scrambled form of that code for each hand-in, follow-up or mark query for one day, then deletes it.</p>
+  <p>To hand in, your device must be signed in to the website through your class link. The hand-in checks the device's random sign-in code (which holds no name) to confirm the year and group. To stop anyone flooding the system, the website keeps a scrambled form of that code for each hand-in, follow-up or mark query for one day, then deletes it.</p>
   <p>Written answers are marked by an AI (Cloudflare Workers AI), which receives only the question, the mark scheme and your answer, never your name. The AI's marks are suggestions: your teacher's mark is the one that counts. Multiple-choice, true/false and short "quick" answers are marked automatically without AI.</p>
 
   <h2>What the website's database holds</h2>
   <ul>
-    <li>The learning groups (for example 7Q) and each group's password, set by the teacher.</li>
+    <li>The learning groups (for example 7Q), each group's class link code and teacher.</li>
     <li>Which lessons the teacher has switched on for each group, and the keys that open those lessons in the page.</li>
     <li>The random sign-in codes described above, linked to a group only.</li>
     <li>Quiz answers (the option picked), linked to a sign-in code. Your teacher sees only totals for a group or year.</li>
     <li>The homework questions and mark schemes, and the scrambled hand-in codes described above.</li>
     <li>For one day after a hand-in, follow-up or mark query, a scrambled form of the device's sign-in code, used only to limit how many can be sent.</li>
-    <li>After a wrong password, a scrambled (salted and hashed) form of the device's internet address, kept for 15 minutes to block guessing. It cannot be turned back into the address.</li>
+    <li>After a wrong password or class link, a scrambled (salted and hashed) form of the device's internet address, kept for 15 minutes to block guessing. It cannot be turned back into the address.</li>
   </ul>
   <p>None of this identifies a student.</p>
 
@@ -111,10 +111,10 @@
       <tr><td>Marked answers waiting for a follow-up task (no name)</td><td>Until you send the follow-up, and never more than 7 days</td></tr>
       <tr><td>Scrambled homework hand-in codes</td><td>Until 1 August each year, or sooner if your teacher allows a redo or deletes the homework</td></tr>
       <tr><td>Class board answers and drawings</td><td>Deleted when the teacher ends the board, and always within a day</td></tr>
-      <tr><td>Badges and class question answers (Years 10 to 13)</td><td>Deleted with the sign-in code they belong to, and always on 1 August</td></tr>
+      <tr><td>Badges and class question answers (GCSE and A Level)</td><td>Deleted with the sign-in code they belong to, and always on 1 August</td></tr>
       <tr><td>Quiz answers</td><td>Deleted with the sign-in code they belong to, and always on 1 August. Your teacher can also clear a lesson's results.</td></tr>
-      <tr><td>Sign-in codes</td><td>Until the teacher changes the group password or deletes the group, and always deleted on 1 August each year</td></tr>
-      <tr><td>Scrambled internet addresses after a wrong password</td><td>15 minutes</td></tr>
+      <tr><td>Sign-in codes</td><td>Until the teacher signs the group's devices out or deletes the group, and always deleted on 1 August each year</td></tr>
+      <tr><td>Scrambled internet addresses after a wrong password or link</td><td>15 minutes</td></tr>
       <tr><td>Groups and switches</td><td>Until the teacher changes or deletes them</td></tr>
       <tr><td>Hosting logs</td><td>The providers' standard periods</td></tr>
     </tbody>
@@ -123,8 +123,8 @@
   <h2>Security</h2>
   <ul>
     <li>HTTPS everywhere.</li>
-    <li>Two passwords to get in: one for the site and one for the learning group. Admin has its own password.</li>
-    <li>Ten wrong passwords from one device in 15 minutes blocks that device for 15 minutes.</li>
+    <li>Each learning group has its own class link, which the teacher can replace at any time. Admin has its own password.</li>
+    <li>Too many wrong admin passwords or class links from one internet address in 15 minutes blocks it for 15 minutes.</li>
     <li>Lessons that are not switched on stay encrypted in the page.</li>
     <li>Because the website holds nothing that names a student, a break-in would expose no student's personal information.</li>
   </ul>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Science · Abity</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+<script src="/a11y.js" defer></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
+  <span class="who">Computer Science</span>
+</div></header>
+<main>
+  <section class="narrow" id="s-name">
+    <h1 class="page-title">Welcome</h1>
+    <p class="lede">Type your name once and press Enter. This device then remembers you.</p>
+    <form class="card stack" id="f-name" novalidate>
+      <label for="my-name">Your full name</label>
+      <input id="my-name" type="text" autocomplete="off" placeholder="First name and surname" maxlength="60">
+      <p class="hint">Kept on this device only. It goes to your teacher only when you hand work in.</p>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit">Enter</button>
+    </form>
+  </section>
+</main>
+<footer><div class="in">
+  <span>Abity · Computer Science at Maidstone Grammar School</span>
+  <span><a href="/privacy">Privacy notice</a></span>
+</div></footer>
+<script src="/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var code = (location.pathname.match(/^\/c\/([a-z0-9]{8})\/?$/i) || [])[1];
+  var me = Abity.me();
+  var NET = "We can't reach the website. Check your internet connection and try again.";
+
+  // Where a class link goes: KS3 straight into the current workbook, GCSE to the group's list of preps and worksheets
+  function go(m) {
+    if (m.course && m.course !== "ks3") { location.replace("/group"); return; }
+    Abity.state().then(function (st) {
+      var href = "/group", best = 0;
+      if (st) st.items.forEach(function (it) { if (it.term >= best && it.href && it.lessons.some(function (l) { return l.open; })) { best = it.term; href = it.href; } });
+      location.replace(href);
+    }).catch(function () { location.replace("/group"); });
+  }
+
+  if (!code) { location.replace("/"); return; }
+  if (me && me.token && me.link === code) { go(me); return; }       // this device already uses this link
+  if (me && me.name) $("my-name").value = me.name;
+
+  $("f-name").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = Abity.nameCase($("my-name").value), btn = this.querySelector("button");
+    if (name.length < 3 || name.indexOf(" ") < 0) { $("err").textContent = "Type your first name and surname."; $("my-name").focus(); return; }
+    btn.disabled = true; $("err").textContent = "";
+    Abity.rpc("site_link", { p_code: code }).then(function (r) {
+      if (!r.ok) {
+        $("err").textContent = r.wait ? "Too many tries from this school network. Wait 15 minutes." : "This class link doesn't work any more. Ask your teacher for the new one.";
+        btn.disabled = false; return;
+      }
+      var m = { token: r.token, year: r.year, group: r.group, course: r.course, name: name, link: code };
+      Abity.setMe(m); go(m);
+    }).catch(function () { $("err").textContent = NET; btn.disabled = false; });
+  });
+  $("my-name").focus();
+})();
+</script>
+</body>
+</html>
