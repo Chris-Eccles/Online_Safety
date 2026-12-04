@@ -20,12 +20,13 @@
 <script>
 /* Teacher laptop. Start: choose a group and a deck (or upload one), then Start. Running: the scene list, the private
    script, live answer counts and every drawing (anonymous), and the controls for the class screen.
-   Starting uses the admin password (shared with /admin in this browser tab). Once running, this page uses the
+   Starting uses this laptop's staff key (made the first time admin or the board is logged in to), or the admin password. Once running, this page uses the
    session's own key, kept in the address (#t=...) so a reload carries on where you were. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); }, B = window.Board, esc = B.esc, app = $("app");
-  var PW = null; try { PW = sessionStorage.getItem("abity-admin"); } catch (e) {}
+  // No password on a laptop that has logged in to admin once (its staff key is kept in this browser)
+  var PW = null; try { PW = localStorage.getItem("abity-staff") || sessionStorage.getItem("abity-admin"); } catch (e) {}
   var T = (location.hash.match(/t=([0-9a-f]{40,})/) || [])[1], S = null, idx = -1, timer = null, sig = "", screenWin = null;
 
   function admin(action, args) { return Abity.rpc("site_admin", { p_pw: PW, p_action: action, p_args: args || {} }); }
@@ -41,8 +42,13 @@
     $("home").classList.add("hidden");
     if (!PW) return login();
     admin("board_list").then(function (r) {
-      if (!r || !r.ok) { PW = null; return login(r && r.wait ? "Too many tries. Wait a few minutes." : "That password isn't right."); }
+      if (!r || !r.ok) {
+        var wasKey = /^sk_/.test(PW || ""); PW = null;
+        if (wasKey) try { localStorage.removeItem("abity-staff"); sessionStorage.removeItem("abity-admin"); } catch (e) {}
+        return login(r && r.wait ? "Too many tries. Wait a few minutes." : wasKey ? "This laptop has been signed out. Log in once more." : "That password isn't right.");
+      }
       try { sessionStorage.setItem("abity-admin", PW); } catch (e) {}
+      if (!/^sk_/.test(PW)) admin("remember").then(function (k) { if (k && k.ok) { PW = k.key; try { localStorage.setItem("abity-staff", PW); sessionStorage.setItem("abity-admin", PW); } catch (e) {} } }).catch(function () {});
       var gname = function (g) { return g.year + g.name + (g.demo ? " (demo)" : ""); };
       var live = r.live.map(function (l) { var g = r.groups.filter(function (x) { return x.id === l.group_id; })[0], d = r.decks.filter(function (x) { return x.id === l.deck_id; })[0];
         return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button></div></div>'; }).join("");
