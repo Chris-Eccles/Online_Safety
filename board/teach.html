@@ -158,7 +158,8 @@
     }
     h += '<div id="res"></div>';
     if (r) h += '<div class="bd-script route"><h3>Route script (only on this laptop)</h3>' + esc(r.script || "No script for this route.") + '</div>';
-    h += '<div class="bd-script"><h3>' + (r ? "Slide script" : "Your script (only on this laptop)") + '</h3>' + esc(m.script || "No notes for this slide.") + '</div></section>' +
+    h += '<div class="bd-script"><h3>' + (r ? "Slide script" : "Your script (only on this laptop)") + '</h3>' + esc(m.script || "No notes for this slide.") + '</div>' +
+      (m.info ? '<div class="bd-script info"><h3>Background (only on this laptop)</h3>' + esc(m.info) + '</div>' : "") + '</section>' +
       '<aside><div class="bd-panel"><h3>Class screen shows</h3><div class="bd-row" id="ov"></div><div class="bd-row" id="ctl"></div></div>' +
       '<div class="bd-panel"><h3 id="ah">Answers</h3><div id="live"></div></div>' +
       '<div class="bd-panel"><div class="bd-row" style="margin:0"><button class="bd-btn warn" id="end">End the board</button></div><p class="bd-meta" style="margin:8px 0 0">Ending deletes every answer and name from this board.</p></div></aside></div>';

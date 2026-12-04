@@ -161,3 +161,4 @@
 .bd-teach aside .bd-bar.ok .bd-lab::after{content:' ✓';color:var(--ok)}
 .bd-group details summary{cursor:pointer;font-size:.88rem;color:var(--navy);font-weight:700;margin-top:2px}
 .bd-screen .bd-side .bd-text{font-size:1.7rem}.bd-screen .bd-side h3{font-size:1.6rem}.bd-screen .bd-side .bd-code{font-size:18px}
+.bd-script.info{background:#f8fafc;border-color:var(--line)}.bd-script.info h3{color:var(--navy)}

@@ -73,6 +73,8 @@ Every slide has `"section"` set, so the teacher laptop shows the running order w
   `node` with `Board.checkDeck`). The build should work out every answer in code and stop if one is wrong.
 - UK English. Plain and direct. No rhetorical questions in scripts.
 - Scripts short enough to say aloud, not read: two to four short sentences.
+- Every slide also has `info`: background for the teacher (key facts, why the answer is right, exam pointers).
+- Vary where the right answer sits. Never leave it on the same shape every time: the build shuffles the options.
 - Every misconception is specific to the topic. "Doesn't understand X" is not a misconception; "Thinks RAM keeps data
   when the power is off" is.
 - Name the examiners' wording where it matters (e.g. "the key", never "it").
@@ -87,4 +89,5 @@ Every slide has `"section"` set, so the teacher laptop shows the running order w
 - [ ] The modelled answer shows notice, rule out, plan, and the finished answer with marks
 - [ ] The Bridge Task matches the hardest worksheet question and is split into steps
 - [ ] No question marks in any script
+- [ ] Every slide has `info`, and the right answers are spread across the shapes
 - [ ] The deck passes the checker

@@ -10,7 +10,8 @@
     "type": "text",
     "value": "Two symmetric ciphers at opposite extremes.\nCaesar: cracked in moments.\nVernam: perfectly secure, if the key is used properly."
    },
-   "script": "Join at abity.co.uk/board. You did the prep, so I'm not reteaching it. Five quick questions first. Answer on your own, then I'll decide where we go next."
+   "script": "Join at abity.co.uk/board. You did the prep, so I'm not reteaching it. Five quick questions first. Answer on your own, then I'll decide where we go next.",
+   "info": "Spec AQA 7517 4.5.6.10. Caesar and Vernam sit at opposite extremes: Caesar has no real security, Vernam has perfect security. Ciphers in between (AES, RSA) rely on computational security. Both Caesar and Vernam are symmetric: the same key encrypts and decrypts. Students are assessed on both, and other ciphers may appear in questions to test the same ideas."
   },
   {
    "section": "hinge",
@@ -22,17 +23,17 @@
     "value": "SECURITY, key 4"
    },
    "options": [
-    "WIGYVMXC",
     "WIGYVMXB",
-    "VHFXULWB",
-    "OAYQNEPU"
+    "OAYQNEPU",
+    "WIGYVMXC",
+    "VHFXULWB"
    ],
-   "correct": 0,
+   "correct": 2,
    "misconceptions": [
-    null,
     "Loses a step when wrapping from Z back to A",
-    "Counts the starting letter as the first step of the shift",
-    "Shifts backwards: mixes up encrypting and decrypting"
+    "Shifts backwards: mixes up encrypting and decrypting",
+    null,
+    "Counts the starting letter as the first step of the shift"
    ],
    "script": "AQA June 2023 3.1. Most wrong answers had one slip, on the Y. WIGYVMXB: the Y only moved 3. VHFXULWB: every letter moved 3. OAYQNEPU: shifted the wrong way.",
    "routes": [
@@ -56,17 +57,17 @@
       "mode": "shapes",
       "prompt": "Encrypt XYZ with a Caesar key of 3.",
       "options": [
+       "UVW",
        "ABC",
        "ZAB",
-       "BCD",
-       "UVW"
+       "BCD"
       ],
-      "correct": 0,
+      "correct": 1,
       "misconceptions": [
+       "Shifts backwards",
        null,
        "Loses a step at the wrap-round",
-       "Adds an extra step",
-       "Shifts backwards"
+       "Adds an extra step"
       ]
      }
     },
@@ -153,7 +154,8 @@
       ]
      }
     }
-   ]
+   ],
+   "info": "Caesar: shift every letter by the key, wrapping Z round to A, so it works mod 26. SECURITY with key 4: S→W, E→I, C→G, U→Y, R→V, I→M, T→X, Y→C, giving WIGYVMXC. Only Y needs to wrap (Y, Z, A, B, C). AQA 7517/2 June 2023 3.1 was worth 1 mark, all letters right. Only 25 useful keys (0 and 26 change nothing)."
   },
   {
    "section": "hinge",
@@ -161,17 +163,17 @@
    "mode": "shapes",
    "prompt": "A substitution cipher swaps each letter using a randomly arranged alphabet. Which weakness does it share with the Caesar cipher?",
    "options": [
-    "Each letter is always replaced by the same letter, so frequency analysis works",
-    "It has only 25 keys",
+    "Its method is public, so anyone can undo it",
     "It can be cracked by trying every key in seconds",
-    "Its method is public, so anyone can undo it"
+    "It has only 25 keys",
+    "Each letter is always replaced by the same letter, so frequency analysis works"
    ],
-   "correct": 0,
+   "correct": 3,
    "misconceptions": [
-    null,
-    "Assumes every substitution cipher has as few keys as Caesar",
+    "Thinks security comes from keeping the method secret",
     "Thinks brute force works whatever the number of keys",
-    "Thinks security comes from keeping the method secret"
+    "Assumes every substitution cipher has as few keys as Caesar",
+    null
    ],
    "script": "AQA June 2023 3.2. The examiners said the common error was few keys or brute force. True of Caesar, false here: this cipher has about 4 × 10²⁶ keys.",
    "routes": [
@@ -211,8 +213,8 @@
       "prompt": "Which attack breaks a random-alphabet substitution cipher quickly?",
       "options": [
        "Frequency analysis",
-       "Brute force",
        "Guessing the algorithm",
+       "Brute force",
        "None: it can't be broken"
       ],
       "correct": 0
@@ -259,7 +261,8 @@
       ]
      }
     }
-   ]
+   ],
+   "info": "Any simple substitution cipher maps each plaintext letter to one fixed ciphertext letter, so letter frequencies survive encryption and frequency analysis works (E is about 12% of English text, then T, A, O). A random-alphabet substitution has 26! (about 4 × 10²⁶) keys, so brute force is useless against it, unlike Caesar's 25. June 2023 3.2: 'few keys' or 'brute force' got no mark because they are not true of both ciphers. 3.3 (why it is harder than Caesar): more keys, or knowing one letter's mapping reveals nothing about the others. 'More random' on its own was too vague."
   },
   {
    "section": "hinge",
@@ -398,7 +401,8 @@
       ]
      }
     }
-   ]
+   ],
+   "info": "Vernam (one-time pad) works on binary codes: each plaintext bit is XORed with the matching key bit. XOR truth table: 0⊕0=0, 0⊕1=1, 1⊕0=1, 1⊕1=0 (same gives 0, different gives 1). XOR is its own inverse: (P ⊕ K) ⊕ K = P, so decrypting uses the same operation and the same key. AND and OR can't be undone like this: AND with a key bit of 0 always gives 0, OR with a key bit of 1 always gives 1, so information is lost."
   },
   {
    "section": "hinge",
@@ -406,17 +410,17 @@
    "mode": "shapes",
    "prompt": "Which of these is NOT needed for the Vernam cipher to be perfectly secure?",
    "options": [
+    "The key is at least as long as the plaintext",
     "The algorithm is kept secret",
-    "The key is truly random",
     "The key is used only once",
-    "The key is at least as long as the plaintext"
+    "The key is truly random"
    ],
-   "correct": 0,
+   "correct": 1,
    "misconceptions": [
+    "Thinks a short key can be repeated to cover the message",
     null,
-    "Thinks any unpredictable-looking key will do",
     "Thinks a secret key can safely be reused",
-    "Thinks a short key can be repeated to cover the message"
+    "Thinks any unpredictable-looking key will do"
    ],
    "script": "The method is public. All four conditions are about the key: truly random, at least as long as the message, used once, kept secret.",
    "routes": [
@@ -484,15 +488,16 @@
       "mode": "shapes",
       "prompt": "Which condition is about the algorithm, not the key?",
       "options": [
-       "None of them",
+       "At least as long as the plaintext",
        "Truly random",
        "Used only once",
-       "At least as long as the plaintext"
+       "None of them"
       ],
-      "correct": 0
+      "correct": 3
      }
     }
-   ]
+   ],
+   "info": "Perfect security needs all four key conditions: truly random (every key equally likely), at least as long as the plaintext, used only once, kept secret (known only to sender and receiver). The algorithm (XOR) is public. June 2023 3.4: about half the cohort got 2/2; the commonest loss was writing 'it must be used once' instead of 'the key'. Pseudo-random generators are deterministic from a seed, so they are not truly random."
   },
   {
    "section": "hinge",
@@ -501,16 +506,16 @@
    "prompt": "A cipher with a 256-bit key is computationally secure. What does this mean?",
    "options": [
     "It could be broken in theory, but it would take far too long in practice",
-    "It can never be broken",
     "It is secure because a computer runs it",
-    "It stays secure however fast computers become"
+    "It stays secure however fast computers become",
+    "It can never be broken"
    ],
    "correct": 0,
    "misconceptions": [
     null,
-    "Confuses computational security with perfect security",
     "Reads 'computational' as 'done by a computer'",
-    "Thinks faster hardware makes no difference to it"
+    "Thinks faster hardware makes no difference to it",
+    "Confuses computational security with perfect security"
    ],
    "script": "Spec: every cipher except Vernam can in theory be broken, given enough ciphertext and time.",
    "routes": [
@@ -549,12 +554,12 @@
       "mode": "shapes",
       "prompt": "'Computationally secure' describes…",
       "options": [
-       "How much work it takes to break the cipher",
        "Which computer runs the cipher",
        "How fast the cipher encrypts",
+       "How much work it takes to break the cipher",
        "Whether the cipher uses binary"
       ],
-      "correct": 0
+      "correct": 2
      }
     },
     {
@@ -583,15 +588,16 @@
       "mode": "shapes",
       "prompt": "Which cipher stays secure however much computing power the attacker has?",
       "options": [
-       "Vernam with a truly random one-time key",
+       "Caesar",
        "A cipher with a 256-bit key",
        "A random-alphabet substitution cipher",
-       "Caesar"
+       "Vernam with a truly random one-time key"
       ],
-      "correct": 0
+      "correct": 3
      }
     }
-   ]
+   ],
+   "info": "Spec wording: Vernam is the only cipher mathematically proved to be completely secure; every other cipher's worth rests on computational security. In theory any of them can be broken given enough ciphertext and time, but with a big enough key the time is impractical. Faster hardware (and better attacks) shrink that time, which is why key lengths grow over the years. A properly used one-time pad is unaffected by computing power."
   },
   {
    "section": "deeper",
@@ -606,7 +612,8 @@
     "C1 XOR C2 and M1 XOR M2 are identical.",
     "The attacker never saw the key, but now holds the two messages XORed together."
    ],
-   "script": "Going beyond the prep: a changed condition. Same key, two messages. Reveal the steps once they've compared the bottom two rows. Then cold call on the next three slides."
+   "script": "Going beyond the prep: a changed condition. Same key, two messages. Reveal the steps once they've compared the bottom two rows. Then cold call on the next three slides.",
+   "info": "XOR rules used here: K ⊕ K = 0, X ⊕ 0 = X, and XOR can be done in any order. C1 = M1 ⊕ K and C2 = M2 ⊕ K, so C1 ⊕ C2 = M1 ⊕ M2. Worked numbers on the slide: H (01001000) and E (01000101) with key Z (01011010). Historical link: the Venona project broke Soviet messages in the 1940s because one-time pad pages had been reused."
   },
   {
    "section": "deeper",
@@ -616,7 +623,8 @@
    "steps": [
     "Model answer: C1 XOR C2 = M1 XOR K XOR M2 XOR K. K XOR K = 0, and anything XOR 0 is unchanged. So the key cancels and M1 XOR M2 is left."
    ],
-   "script": "Cold call. Thinking time first, then name someone. Listen for 'K XOR K is 0'. Reveal the model answer after two or three answers."
+   "script": "Cold call. Thinking time first, then name someone. Listen for 'K XOR K is 0'. Reveal the model answer after two or three answers.",
+   "info": "C1 ⊕ C2 = (M1 ⊕ K) ⊕ (M2 ⊕ K) = M1 ⊕ M2 ⊕ (K ⊕ K) = M1 ⊕ M2 ⊕ 0 = M1 ⊕ M2. Bit by bit: wherever the key bit is 1 it flips both messages' bits, and flipping twice undoes it. Credit any answer that says the key cancels because K XOR K is 0."
   },
   {
    "section": "deeper",
@@ -626,7 +634,8 @@
    "steps": [
     "Model answer: the attacker XORs their guess of M1 with M1 XOR M2. M1 XOR M1 cancels, leaving M2. So one known or guessed message unlocks the other, with no key needed."
    ],
-   "script": "Cold call. Push for the mechanism, not 'they can work it out'. This is why the key must be used only once."
+   "script": "Cold call. Push for the mechanism, not 'they can work it out'. This is why the key must be used only once.",
+   "info": "Known-plaintext ('crib dragging'): the attacker slides a likely word such as 'Dear', 'the' or a date along M1 ⊕ M2. Where the guess is right, XORing gives readable text from M2. Each recovered piece of M2 then helps guess more of M1, and so on. No key is ever needed."
   },
   {
    "section": "deeper",
@@ -636,7 +645,8 @@
    "steps": [
     "Model answer: perfect security needs every key to be equally likely, so that every plaintext is equally likely. A predictable generator makes some keys far more likely, so the ciphertext now gives the attacker information about the plaintext."
    ],
-   "script": "Cold call. Edge case: three conditions met, one missed. Link back to the spec: the key is chosen uniformly at random, so the ciphertext is uniformly distributed."
+   "script": "Cold call. Edge case: three conditions met, one missed. Link back to the spec: the key is chosen uniformly at random, so the ciphertext is uniformly distributed.",
+   "info": "Spec: since the key is chosen uniformly at random, the ciphertext is also uniformly distributed. A pseudo-random generator produces a long key from a short seed, so the real key space is only the number of possible seeds. That is computational security at best, not perfect security. Hardware random sources (thermal noise, radioactive decay) are used for real one-time pads."
   },
   {
    "section": "modelled",
@@ -654,7 +664,8 @@
     "Rule out: 'it can't be cracked'. That repeats the question.",
     "Rule out: 'the method is more random'. The 2023 examiners gave that nothing."
    ],
-   "script": "Think aloud. Read the question twice. Underline Explain and why. Reveal one step at a time as you say it. Then cross out the three things you'd be tempted to write."
+   "script": "Think aloud. Read the question twice. Underline Explain and why. Reveal one step at a time as you say it. Then cross out the three things you'd be tempted to write.",
+   "info": "Command words: State (a fact, no reason), Describe (what it is or does), Explain (why or how: each point needs a reason), Compare (similarities and differences, both sides). For a 3-mark Explain, the mark scheme usually wants a chain of three linked points. Examiners don't credit restating the question."
   },
   {
    "section": "modelled",
@@ -669,7 +680,8 @@
     "2. So every ciphertext, and every plaintext, is equally likely.",
     "3. So the ciphertext gives no information. Trying every key just gives every possible message."
    ],
-   "script": "Plan as a chain: cause, effect, consequence. Each link is one mark. This is the spec's wording: key chosen uniformly at random, so the ciphertext is uniformly distributed."
+   "script": "Plan as a chain: cause, effect, consequence. Each link is one mark. This is the spec's wording: key chosen uniformly at random, so the ciphertext is uniformly distributed.",
+   "info": "Mark points to aim for (my scheme, in AQA's style): key truly random / chosen uniformly so every key is equally likely (1); so every plaintext of that length is equally likely / ciphertext is uniformly distributed (1); so the ciphertext gives no information about the plaintext / brute force just produces every possible message with no way to choose (1). Also accept: key used once, so no patterns build up across messages."
   },
   {
    "section": "modelled",
@@ -684,7 +696,8 @@
     "This means every possible plaintext of that length is equally likely to have produced the ciphertext: the ciphertext is uniformly distributed. [1]",
     "So the ciphertext gives an attacker no information about the plaintext. Trying every key just produces every possible message, with no way to tell which one was sent. [1]"
    ],
-   "script": "Write it with them, one sentence per mark. Point out 'the key' every time, never 'it'. Then ask which sentence they'd have missed."
+   "script": "Write it with them, one sentence per mark. Point out 'the key' every time, never 'it'. Then ask which sentence they'd have missed.",
+   "info": "Three sentences, one per mark, each starting from the previous one. 'The key' is named every time. Common ways to lose marks: listing conditions with no reason, 'it can't be cracked' (restates the question), and vague use of 'random' about the method rather than the key."
   },
   {
    "section": "compare",
@@ -705,7 +718,8 @@
    "steps": [
     "Model answer: both use the 25 keys point, but B gives a second, different weakness with its consequence: the same letter always maps to the same letter, so frequency analysis works. A's second point, 'not random enough', is vague and names no way of cracking the cipher, so it scores nothing."
    ],
-   "script": "Pairs for one minute, then cold call. Listen for 'different reason' and 'consequence'. Reveal the model answer. Link to Hinge 2: frequency analysis is the weakness that survives a bigger key space."
+   "script": "Pairs for one minute, then cold call. Listen for 'different reason' and 'consequence'. Reveal the model answer. Link to Hinge 2: frequency analysis is the weakness that survives a bigger key space.",
+   "info": "Mark scheme points for 'why Caesar is easily cracked' (2 marks): only 25 keys (1), so every key can be tried quickly / brute force (1); each letter always becomes the same letter (1), so frequency analysis works (1). Max 2. Answer A gets 1 for the 25 keys point. 'Not random enough' names no weakness, so it scores nothing."
   },
   {
    "section": "bridge",
@@ -722,7 +736,8 @@
     "01001100 is 76 in denary, which is ASCII L. The second letter is L.",
     "Why it matters: the attacker found M2 without ever knowing the key. So the key must be used only once."
    ],
-   "script": "Same type as the worksheet's hardest question. Fade the support: do step 1 together, ask the class for step 2, reveal step 3 only if needed, then they finish steps 4 and 5 alone before you reveal."
+   "script": "Same type as the worksheet's hardest question. Fade the support: do step 1 together, ask the class for step 2, reveal step 3 only if needed, then they finish steps 4 and 5 alone before you reveal.",
+   "info": "Worked values: key K = 01010010, M1 = I (01001001), M2 = L (01001100). C1 = 00011011, C2 = 00011110. C1 ⊕ C2 = 00000101 = M1 ⊕ M2. M1 ⊕ 00000101 = 01001100 = 76 = 'L'. The worksheet's hardest question (3 marks) asks what C1 XOR C2 gives the attacker and why it matters: the key cancels (1), giving M1 XOR M2 (1), so a known or guessed message reveals the other and the key must only be used once (1)."
   },
   {
    "section": "bridge",
@@ -732,7 +747,8 @@
     "type": "text",
     "value": "Open the worksheet: Encryption: Caesar and Vernam.\nCheck → Challenge → Apply → Create."
    },
-   "script": "Open the worksheet in admin. Then end the board so its answers and names are deleted."
+   "script": "Open the worksheet in admin. Then end the board so its answers and names are deleted.",
+   "info": "The worksheet runs Check, Challenge, Apply, Create. Apply includes the reused-key question just modelled in the Bridge Task, a Be the Examiner on the 'it must be used once' wording, and a C# Caesar program. Ending the board deletes every answer and name."
   }
  ]
 }
