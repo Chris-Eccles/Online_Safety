@@ -450,7 +450,7 @@ function buildStoryLab(L,k){const root=document.getElementById('lab'+k);const st
     document.getElementById('lab'+k+'again').onclick=start;
     tests.forEach((f,j)=>{let ok=false;try{ok=!!f(v,E.id||E.title,path)}catch(e){}if(ok)winChal(k,j)});}
   start();(L.explain||[]).forEach((x,j)=>wireAsk('lab'+k+'e'+j,x.q,x.m,x.scheme));}
-LABS.forEach((L,k)=>{try{(L.kind==='field'?buildFieldLab:L.kind==='story'?buildStoryLab:L.kind==='code'?buildCodeLab:L.kind==='ipo'?buildIpoLab:L.kind==='cipher'?buildCipherLab:buildModelLab)(L,k)}catch(e){console.error(e);document.getElementById('lab'+k).innerHTML='<p>This lab could not load.</p>'}});
+LABS.forEach((L,k)=>{try{(L.kind==='field'?buildFieldLab:L.kind==='story'?buildStoryLab:L.kind==='code'?buildCodeLab:L.kind==='ipo'?buildIpoLab:L.kind==='cipher'?buildCipherLab:L.kind==='table'?buildTableLab:L.kind==='logic'?buildLogicLab:L.kind==='fp'?buildFpLab:buildModelLab)(L,k)}catch(e){console.error(e);document.getElementById('lab'+k).innerHTML='<p>This lab could not load.</p>'}});
 
 /* ---- abity additions: code labs (CodeBox), the IPO cash machine lab, and the worksheet button ---- */
 document.head.insertAdjacentHTML('beforeend','<style>'+
@@ -591,6 +591,127 @@ function buildCipherLab(L,k){const el=document.getElementById('lab'+k),st=S.lab[
     const m2=(L.second||'NO').slice(0,last.p.length).padEnd(last.p.length,'X'),k2=codes(last.key),c2=codes(m2).map((x,i)=>x^k2[i]),both=last.cc.map((x,i)=>x^c2[i]),pp=codes(last.p).map((x,i)=>x^codes(m2)[i]);
     vO.innerHTML=table([['Ciphertext 1',last.cc.map(bits)],['Ciphertext 2 ("'+esc(m2)+'")',c2.map(bits)],['C1 XOR C2',both.map(bits),1],['M1 XOR M2',pp.map(bits),1]])+
       '<p class="warn">The key has vanished: C1 XOR C2 is exactly M1 XOR M2. An attacker who has both ciphertexts can work on the two messages without ever knowing the key. This is why a one-time pad key must be used only once.</p>';win('reuse')};}
+
+/* ---- Year 12 Term 3 labs: a table explorer (keys and functional dependencies), a Boolean expression checker and a
+   floating point bench. Challenge results:
+   table: key (select exactly c.cols and it is a minimal key), notkey (select c.cols and see a duplicate), dep (select c.from and c.to is shown as determined)
+   logic: simplify (an expression equivalent to c.a with at most c.max operators), demorgan (equivalent to c.a with NOT only on single letters),
+          differ (load c.a and c.b and tap a row where they differ)
+   fp:    make (store c.value; c.norm: it must also be normalised), extreme (c.which: max, mostneg, minpos, leastneg, normalised), closest (closest normalised value to c.value) ---- */
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.tlab table{border-collapse:collapse;font-size:.9rem;margin:8px 0;min-width:100%}.tlab th,.tlab td{border:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}'+
+'.tlab th{background:#EDF2F8;cursor:pointer;user-select:none}.tlab th.sel{background:#1E3A5F;color:#fff}.tlab th.dep{background:#dcfce7}.tlab tr.dup td{background:#fee2e2}.tlab td.selc{background:#E8EEF6}'+
+'.tlab .tw{overflow-x:auto}.tlab .msg{font-weight:700;margin:6px 0}.tlab .msg.ok{color:#15803d}.tlab .msg.bad{color:#b91c1c}'+
+'.blab input{width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font-family:"JetBrains Mono",monospace;font-size:1rem;margin:4px 0}'+
+'.blab .keys{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.blab .keys button{font-family:"JetBrains Mono",monospace;border:2px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-weight:700}'+
+'.blab table{border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:.9rem;margin-top:8px}.blab th,.blab td{border:1px solid var(--line);padding:3px 10px;text-align:center}.blab th{background:#EDF2F8}'+
+'.blab tr.diff td{background:#fee2e2;cursor:pointer}.blab tr.diff td.o{font-weight:800;color:#b91c1c}'+
+'.fpl .bits{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.fpl .bits button{width:38px;height:40px;border-radius:8px;border:2px solid #334155;background:#fff;font-family:"JetBrains Mono",monospace;font-size:1.1rem;font-weight:800}'+
+'.fpl .bits button.one{background:#1E3A5F;color:#fff}.fpl .bits .pt{font-size:1.6rem;font-weight:900;margin:0 2px}.fpl .bits .lab{min-width:90px;font-weight:800}.fpl .bits small{display:block;font-size:.6rem;font-weight:600}'+
+'.fpl .out{font-family:"JetBrains Mono",monospace;background:#0f172a;color:#a7f3d0;border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin-top:8px}'+
+'</style>');
+function labWin(L,k,r,test){(L.challenges||[]).forEach((c,j)=>{if(c.result===r&&(!test||test(c)))winChal(k,j)});updateChips()}
+
+/* Table explorer. L.table = {cols:[...], rows:[[...]]}. Tap headings to choose attributes. */
+function buildTableLab(L,k){const el=document.getElementById('lab'+k),T=L.table,n=T.cols.length;let sel=[];
+  el.innerHTML='<h3>'+(L.icon||'🗃️')+' '+L.title+'</h3>'+(L.intro?'<div class="box learn"><span class="tag">The set-up</span>'+L.intro+'</div>':'')+
+   '<div class="tlab"><p>Tap column headings to choose attributes, then use the buttons.</p><div class="tw" id="tl'+k+'t"></div>'+
+   '<div class="btnrow"><button class="btn small" id="tl'+k+'k">🔑 Is this a key</button><button class="btn small" id="tl'+k+'d">➡️ What does this determine</button><button class="btn small alt" id="tl'+k+'c">Clear</button></div>'+
+   '<p class="msg" id="tl'+k+'m" aria-live="polite"></p></div>'+chalHTML(L,k)+(L.explain||[]).map((x,j)=>askHTML('lab'+k+'e'+j,x.q,x.m)).join('');
+  (L.explain||[]).forEach((x,j)=>wireAsk('lab'+k+'e'+j,x.q,x.m,x.scheme));
+  const key=(r,cs)=>cs.map(c=>String(r[c])).join('\u0001');
+  const unique=cs=>{const seen={};for(const r of T.rows){const v=key(r,cs);if(seen[v]!=null)return [seen[v],T.rows.indexOf(r)];seen[v]=T.rows.indexOf(r)}return null};
+  const determines=(cs,t)=>{const m={};for(const r of T.rows){const a=key(r,cs),b=String(r[t]);if(m[a]!=null&&m[a]!==b)return false;m[a]=b}return true};
+  const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+  let dups=null,deps=[];
+  const draw=()=>{document.getElementById('tl'+k+'t').innerHTML='<table><thead><tr>'+T.cols.map((c,i)=>'<th data-i="'+i+'" class="'+(sel.includes(i)?'sel':deps.includes(i)?'dep':'')+'" tabindex="0" role="button" aria-pressed="'+sel.includes(i)+'">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+    T.rows.map((r,ri)=>'<tr'+(dups&&dups.includes(ri)?' class="dup"':'')+'>'+r.map((v,i)=>'<td'+(sel.includes(i)?' class="selc"':'')+'>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    el.querySelectorAll('#tl'+k+'t th').forEach(th=>{const f=()=>{const i=+th.dataset.i;sel=sel.includes(i)?sel.filter(x=>x!==i):sel.concat(i);dups=null;deps=[];msg('', '');draw()};th.onclick=f;th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})};
+  const msg=(t,c)=>{const m=document.getElementById('tl'+k+'m');m.className='msg '+(c||'');m.innerHTML=t};
+  const names=cs=>cs.map(i=>T.cols[i]).join(' + ');
+  document.getElementById('tl'+k+'c').onclick=()=>{sel=[];dups=null;deps=[];msg('');draw()};
+  document.getElementById('tl'+k+'k').onclick=()=>{if(!sel.length)return msg('Choose at least one attribute first.','bad');const d=unique(sel);
+    if(d){dups=d;draw();msg(names(sel)+' is not a key: the two red rows have the same value'+(sel.length>1?'s':'')+' for it.','bad');labWin(L,k,'notkey',c=>same(c.cols.map(x=>T.cols.indexOf(x)),sel));return}
+    const smaller=sel.filter(i=>!unique(sel.filter(x=>x!==i)));
+    if(sel.length>1&&smaller.length<sel.length){const drop=sel.find(i=>!unique(sel.filter(x=>x!==i)));msg(names(sel)+' is unique in this data, but it isn\'t minimal: it still works without '+esc(T.cols[drop])+'. A key has no spare attributes.','bad');return}
+    msg(names(sel)+' identifies every row and has no spare attributes, so it works as '+(sel.length>1?'a composite key':'a key')+' for this data.','ok');labWin(L,k,'key',c=>same(c.cols.map(x=>T.cols.indexOf(x)),sel))};
+  document.getElementById('tl'+k+'d').onclick=()=>{if(!sel.length)return msg('Choose the attribute(s) on the left of the arrow first.','bad');
+    deps=T.cols.map((_,i)=>i).filter(i=>!sel.includes(i)&&determines(sel,i));draw();
+    msg(deps.length?names(sel)+' → '+deps.map(i=>esc(T.cols[i])).join(', ')+'. Each value of '+names(sel)+' always comes with the same value of '+(deps.length>1?'each of these':'this')+'.':'In this data, '+names(sel)+' doesn\'t determine any other attribute.',deps.length?'ok':'');
+    labWin(L,k,'dep',c=>same(c.from.map(x=>T.cols.indexOf(x)),sel)&&deps.includes(T.cols.indexOf(c.to)))};
+  draw()}
+
+/* Boolean expressions: A to D, 0, 1, brackets; AND as . * &; OR as +; XOR as ^ or ⊕; NOT as ¬ ~ ! before, or ' after. */
+function boolParse(src){let s=String(src).replace(/\s+/g,'').toUpperCase().replace(/⋅|·|∙|×/g,'.').replace(/⊕/g,'^'),i=0;
+  const err=m=>{throw new Error(m)};
+  const prim=()=>{const c=s[i];if(!c)err('The expression ends too early.');
+    if('¬~!'.includes(c)){i++;return post({t:'not',a:prim()})}
+    if(c==='('){i++;const e=or();if(s[i]!==')')err('A bracket isn\'t closed.');i++;return post(e)}
+    if(/[A-D]/.test(c)){i++;return post({t:'v',n:c})}
+    if(c==='0'||c==='1'){i++;return post({t:'k',v:+c})}
+    err('"'+c+'" isn\'t allowed. Use A to D, 0, 1, brackets and the operators shown.')};
+  const post=e=>{while(s[i]==="'"){i++;e={t:'not',a:e}}return e};
+  const and=()=>{let e=prim();while(i<s.length&&(s[i]==='.'||s[i]==='*'||s[i]==='&'||/[A-D01(¬~!]/.test(s[i]))){if('.*&'.includes(s[i]))i++;e={t:'and',a:e,b:prim()}}return e};
+  const xor=()=>{let e=and();while(s[i]==='^'){i++;e={t:'xor',a:e,b:and()}}return e};
+  const or=()=>{let e=xor();while(s[i]==='+'){i++;e={t:'or',a:e,b:xor()}}return e};
+  if(!s)err('Type an expression.');const e=or();if(i<s.length)err('Something is wrong near "'+s.slice(i)+'".');return e}
+function boolEval(e,v){switch(e.t){case'v':return v[e.n];case'k':return e.v;case'not':return 1-boolEval(e.a,v);case'and':return boolEval(e.a,v)&boolEval(e.b,v);case'or':return boolEval(e.a,v)|boolEval(e.b,v);default:return boolEval(e.a,v)^boolEval(e.b,v)}}
+function boolOps(e){return e.t==='v'||e.t==='k'?0:e.t==='not'?1+boolOps(e.a):1+boolOps(e.a)+boolOps(e.b)}
+function boolVars(e,o){o=o||{};if(e.t==='v')o[e.n]=1;if(e.a)boolVars(e.a,o);if(e.b)boolVars(e.b,o);return o}
+function boolNotOnLetters(e){return e.t==='not'?e.a.t==='v':(!e.a||boolNotOnLetters(e.a))&&(!e.b||boolNotOnLetters(e.b))}
+function buildLogicLab(L,k){const el=document.getElementById('lab'+k);let cur=null;
+  el.innerHTML='<h3>'+(L.icon||'🧮')+' '+L.title+'</h3>'+(L.intro?'<div class="box learn"><span class="tag">The set-up</span>'+L.intro+'</div>':'')+
+   '<div class="blab"><p class="muted">Letters A to D. AND: <code>.</code> &nbsp; OR: <code>+</code> &nbsp; NOT: <code>¬A</code> or <code>A\'</code> &nbsp; XOR: <code>^</code>. Brackets work as usual; AND is done before OR.</p>'+
+   (L.load&&L.load.length?'<div class="keys">'+L.load.map((p,j)=>'<button type="button" data-l="'+j+'">'+esc(p.label)+'</button>').join('')+'</div>':'')+
+   '<label for="bl'+k+'a"><b>Expression 1</b></label><input id="bl'+k+'a" autocomplete="off" spellcheck="false"><label for="bl'+k+'b"><b>Expression 2</b> (your simplified version)</label><input id="bl'+k+'b" autocomplete="off" spellcheck="false">'+
+   '<div class="btnrow"><button class="btn small" id="bl'+k+'go">Compare truth tables</button></div><p class="feedback" id="bl'+k+'f" aria-live="polite"></p><div id="bl'+k+'t" style="overflow-x:auto"></div></div>'+
+   chalHTML(L,k)+(L.explain||[]).map((x,j)=>askHTML('lab'+k+'e'+j,x.q,x.m)).join('');
+  (L.explain||[]).forEach((x,j)=>wireAsk('lab'+k+'e'+j,x.q,x.m,x.scheme));
+  const A=document.getElementById('bl'+k+'a'),B=document.getElementById('bl'+k+'b'),F=document.getElementById('bl'+k+'f');
+  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const p=L.load[+b.dataset.l];A.value=p.a;B.value=p.b||'';cur=p;F.textContent='';document.getElementById('bl'+k+'t').innerHTML=''});
+  document.getElementById('bl'+k+'go').onclick=()=>{let ea,eb;
+    try{ea=boolParse(A.value)}catch(e){F.className='feedback bad';F.textContent='Expression 1: '+e.message;return}
+    try{eb=boolParse(B.value)}catch(e){F.className='feedback bad';F.textContent='Expression 2: '+e.message;return}
+    const vs=Object.keys(Object.assign(boolVars(ea),boolVars(eb))).sort();if(!vs.length)vs.push('A');
+    const rows=[];for(let m=0;m<1<<vs.length;m++){const v={};vs.forEach((x,j)=>v[x]=(m>>(vs.length-1-j))&1);rows.push([v,boolEval(ea,v),boolEval(eb,v)])}
+    const diff=rows.filter(r=>r[1]!==r[2]).length;
+    document.getElementById('bl'+k+'t').innerHTML='<table><thead><tr>'+vs.map(x=>'<th>'+x+'</th>').join('')+'<th>Expr 1</th><th>Expr 2</th></tr></thead><tbody>'+
+      rows.map((r,ri)=>'<tr'+(r[1]!==r[2]?' class="diff" data-r="'+ri+'"':'')+'>'+vs.map(x=>'<td>'+r[0][x]+'</td>').join('')+'<td class="o">'+r[1]+'</td><td class="o">'+r[2]+'</td></tr>').join('')+'</tbody></table>';
+    const oa=boolOps(ea),ob=boolOps(eb);
+    if(diff){F.className='feedback bad';F.innerHTML='Not equivalent: they differ on '+diff+' row'+(diff>1?'s':'')+' (in red). Tap a red row to see the inputs.'}
+    else{F.className='feedback ok';F.innerHTML='Equivalent: the outputs match on every row. Expression 1 uses '+oa+' operator'+(oa===1?'':'s')+', expression 2 uses '+ob+'.'+(boolNotOnLetters(eb)?'':' Expression 2 still has a NOT over more than one letter.')}
+    el.querySelectorAll('#bl'+k+'t tr.diff').forEach(tr=>tr.onclick=()=>{const r=rows[+tr.dataset.r];F.innerHTML='With '+vs.map(x=>x+' = '+r[0][x]).join(', ')+': expression 1 gives '+r[1]+' and expression 2 gives '+r[2]+'.';
+      (L.challenges||[]).forEach((c,j)=>{if(c.result!=='differ')return;try{if(boolSame(boolParse(c.a),ea)&&boolSame(boolParse(c.b),eb))winChal(k,j)}catch(e){}});updateChips()});
+    if(!diff){(L.challenges||[]).forEach((c,j)=>{try{if(!boolSame(boolParse(c.a),ea))return;
+      if(c.result==='simplify'&&ob<=c.max)winChal(k,j);if(c.result==='demorgan'&&boolNotOnLetters(eb)&&ob<=(c.max||99))winChal(k,j)}catch(e){}});updateChips()}}}
+function boolSame(x,y){const vs=Object.keys(Object.assign(boolVars(x),boolVars(y)));for(let m=0;m<1<<vs.length;m++){const v={};vs.forEach((n,j)=>v[n]=(m>>j)&1);if(boolEval(x,v)!==boolEval(y,v))return false}return true}
+
+/* Floating point bench: L.m mantissa bits, L.e exponent bits, both two's complement, binary point after the mantissa's first bit. */
+function fpVal(mb,eb){const m=mb.length,e=eb.length;let mv=-mb[0];for(let i=1;i<m;i++)mv+=mb[i]*Math.pow(2,-i);let ev=-eb[0]*Math.pow(2,e-1);for(let i=1;i<e;i++)ev+=eb[i]*Math.pow(2,e-1-i);return {mv,ev,v:mv*Math.pow(2,ev),norm:mb[0]!==mb[1]}}
+function fpAll(m,e){const out=[];for(let a=0;a<1<<m;a++)for(let b=0;b<1<<e;b++){const mb=[...Array(m)].map((_,i)=>(a>>(m-1-i))&1),eb=[...Array(e)].map((_,i)=>(b>>(e-1-i))&1);const r=fpVal(mb,eb);if(r.norm)out.push(r.v)}return out}
+function buildFpLab(L,k){const el=document.getElementById('lab'+k),M=L.m||8,E=L.e||4;let mb=Array(M).fill(0),eb=Array(E).fill(0);const ALL=fpAll(M,E);
+  const mx=Math.max(...ALL),mn=Math.min(...ALL),mp=Math.min(...ALL.filter(x=>x>0)),ln=Math.max(...ALL.filter(x=>x<0));
+  el.innerHTML='<h3>'+(L.icon||'🔢')+' '+L.title+'</h3>'+(L.intro?'<div class="box learn"><span class="tag">The set-up</span>'+L.intro+'</div>':'')+
+   '<div class="fpl"><p class="muted">'+M+'-bit mantissa and '+E+'-bit exponent, both two\'s complement. Tap a bit to flip it.</p><div class="bits" id="fp'+k+'m"></div><div class="bits" id="fp'+k+'e"></div>'+
+   '<div class="btnrow"><button class="btn small alt" id="fp'+k+'z">All zero</button><button class="btn small alt" id="fp'+k+'n">Normalise it for me</button></div><div class="out" id="fp'+k+'o" aria-live="polite"></div></div>'+
+   chalHTML(L,k)+(L.explain||[]).map((x,j)=>askHTML('lab'+k+'e'+j,x.q,x.m)).join('');
+  (L.explain||[]).forEach((x,j)=>wireAsk('lab'+k+'e'+j,x.q,x.m,x.scheme));
+  const draw=()=>{document.getElementById('fp'+k+'m').innerHTML='<span class="lab">Mantissa</span>'+mb.map((b,i)=>(i===1?'<span class="pt">.</span>':'')+'<button type="button" data-m="'+i+'" class="'+(b?'one':'')+'" aria-label="Mantissa bit '+(i+1)+' is '+b+'">'+b+'<small>'+(i===0?'−1':'2⁻'+'¹²³⁴⁵⁶⁷⁸⁹'[i-1])+'</small></button>').join('');
+    document.getElementById('fp'+k+'e').innerHTML='<span class="lab">Exponent</span>'+eb.map((b,i)=>'<button type="button" data-e="'+i+'" class="'+(b?'one':'')+'" aria-label="Exponent bit '+(i+1)+' is '+b+'">'+b+'<small>'+(i===0?'−'+Math.pow(2,E-1):Math.pow(2,E-1-i))+'</small></button>').join('');
+    el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mb[+b.dataset.m]^=1;draw();check()});el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{eb[+b.dataset.e]^=1;draw();check()});
+    const r=fpVal(mb,eb);document.getElementById('fp'+k+'o').textContent='Mantissa '+mb[0]+'.'+mb.slice(1).join('')+' = '+r.mv+'\nExponent '+eb.join('')+' = '+r.ev+'\nValue = '+r.mv+' × 2^'+r.ev+' = '+r.v+
+      '\n'+(r.norm?'Normalised: the first two mantissa bits are different.':r.mv===0?'Zero: there is no normalised form of zero.':'Not normalised: the first two mantissa bits are the same, so a bit of precision is wasted.')};
+  const check=()=>{const r=fpVal(mb,eb),eq=(a,b)=>Math.abs(a-b)<1e-12;
+    (L.challenges||[]).forEach((c,j)=>{let ok=false;
+      if(c.result==='make')ok=eq(r.v,c.value)&&(!c.norm||r.norm);
+      if(c.result==='extreme')ok=r.norm&&eq(r.v,{max:mx,mostneg:mn,minpos:mp,leastneg:ln}[c.which]);
+      if(c.result==='closest'){const best=ALL.reduce((a,x)=>Math.abs(x-c.value)<Math.abs(a-c.value)?x:a,ALL[0]);ok=r.norm&&eq(r.v,best)}
+      if(ok)winChal(k,j)});updateChips()};
+  document.getElementById('fp'+k+'z').onclick=()=>{mb.fill(0);eb.fill(0);draw()};
+  document.getElementById('fp'+k+'n').onclick=()=>{let r=fpVal(mb,eb);if(r.mv===0)return;let n=0;while(mb[0]===mb[1]&&n<M){mb=mb.slice(1).concat(0);n++}
+    let ev=r.ev-n;const lo=-Math.pow(2,E-1);if(ev<lo){document.getElementById('fp'+k+'o').textContent='The exponent would go below '+lo+', so this number can\'t be normalised in '+E+' bits (underflow).';return}
+    eb=[...Array(E)].map((_,i)=>((ev+Math.pow(2,E))>>(E-1-i))&1);draw();document.getElementById('fp'+k+'o').textContent+='\n(Shifted the mantissa '+n+' place'+(n===1?'':'s')+' left and took '+n+' off the exponent.)';check()};
+  draw()}
 
 /* Worksheet button: grey until the teacher opens the worksheet for this student's group */
 function wsButton(){const b=document.getElementById('wsbtn');if(!b||!D.ws)return;

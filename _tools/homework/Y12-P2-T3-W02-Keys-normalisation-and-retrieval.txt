@@ -1,0 +1,158 @@
+Title: Keys and normalisation, with spaced retrieval
+Spec: AQA 7517 · 4.10.1, 4.10.2, 4.10.3 (retrieval: 4.5.6.10, 4.5.5.3, 4.7.1, 4.5.4)
+Intro: Most of this homework is on last week's databases lessons and the encryption lesson before them. The Retrieval section brings back older topics. Write keys as (key) after the attribute, because you can't underline here. In describe and explain questions, say what happens in the question's context: a label on its own scores nothing.
+
+## Remember
+
+1. In a one-to-many relationship, which relation holds the foreign key? [1]
+A) The relation on the "one" side
+B) The relation on the "many" side
+C) Both relations
+D) A link entity
+Answer: B
+
+2. A relation in third normal form can have a composite primary key. True or false? [1]
+Answer: True
+
+3. Type the name for a dependency on only part of a composite primary key. [1]
+Type: quick
+Answer: partial | partial dependency | a partial dependency
+
+4. Which of these breaks first normal form? [1]
+A) Pupil(PupilID (key), Name, Form)
+B) Order(OrderID (key), CustomerID, Items) where Items holds "Pen, Ruler, Glue"
+C) OrderLine(OrderID, ProductID (composite key), Qty)
+D) Form(Form (key), FormTutor)
+Answer: B
+
+## Understand
+
+5. Explain why FirstName + LastName is not a suitable entity identifier for a Customer relation. [1]
+Type: written
+Mark scheme:
+- Two or more customers could have the same first name and last name, so it would not uniquely identify each customer (1)
+
+6. Merit(StudentID, TeacherID, DateAwarded, Reason) uses StudentID, TeacherID and DateAwarded together as its entity identifier. Describe the limitation this causes. [1]
+Type: written
+Mark scheme:
+- The same teacher could not award the same student more than one merit on the same day (1)
+- NE: "it might not be unique" with no situation given
+
+7. Describe two problems that can occur with databases that are not fully normalised. [2]
+Type: written
+Mark scheme:
+- Data stored more than once wastes storage space (1)
+- If data is stored more than once, the copies could hold different values (1)
+- Every copy must be updated when the data changes (1)
+- Data about one entity cannot be stored without creating a record for another entity (1)
+- Deleting a record for one entity may delete the only data about another entity (1)
+- NE: "data redundancy", "data inconsistency", "update anomalies" or "harder to query" on their own
+- Max 2
+
+## Apply
+
+8. Hire(HireID (key), HireDate, BikeID, BikeModel, CustomerID, CustomerPhone). Normalise this relation to third normal form. Write each relation and show its key. [3]
+Type: written
+Mark scheme:
+- Hire(HireID (key), HireDate, BikeID, CustomerID) with both foreign keys kept (1)
+- Bike(BikeID (key), BikeModel) (1)
+- Customer(CustomerID (key), CustomerPhone) (1)
+Follow-up: Check your Hire relation from question 8. Does it still say which bike and which customer each hire was for? Rewrite it if it doesn't, and explain why those attributes must stay. [2]
+Follow-up answer:
+- Hire keeps BikeID and CustomerID (1)
+- They are foreign keys: without them the link between each hire and its bike or customer is lost (1)
+Follow-up: Normalise this similar relation to 3NF: Loan(LoanID (key), LoanDate, BookID, BookTitle, MemberID, MemberEmail). [3]
+Follow-up answer:
+- Loan(LoanID (key), LoanDate, BookID, MemberID) (1)
+- Book(BookID (key), BookTitle) (1)
+- Member(MemberID (key), MemberEmail) (1)
+
+9. A gym's classes are run by instructors. Each class has one instructor; an instructor runs many classes. Members can book many classes and each class has many members. Write entity descriptions for Instructor, Class, Member and any other relation needed, showing keys and foreign keys. [4]
+Type: written
+Mark scheme:
+- Instructor(InstructorID (key), Name) and Member(MemberID (key), Name) with made-up identifiers (1)
+- Class(ClassID (key), ..., InstructorID) with the foreign key on the many side (1)
+- A link entity for the many-to-many, e.g. Booking(MemberID, ClassID) (1)
+- Correct identifiers throughout, including a composite key (or BookingID) for the link entity (1)
+- Reject names as identifiers; reject a list of ClassIDs inside Member
+Follow-up: Members and classes are many-to-many. Explain why this can't be stored by putting a list of ClassIDs in Member, and write the relation that stores it instead. [2]
+Follow-up answer:
+- An attribute can hold only one (atomic) value / a list breaks first normal form (1)
+- A link entity such as Booking(MemberID, ClassID) with a composite key (1)
+
+10. Be the examiner. Mark this answer and explain your mark. [3]
+Type: examiner
+Original: Describe two problems that can occur with databases that are not fully normalised. [2]
+Candidate:
+    Problem 1: Data redundancy.
+    Problem 2: If a product's price is stored in lots of order rows and one row is changed but another isn't, the rows will show different prices.
+Shown scheme:
+- Data stored more than once wastes storage space (1)
+- Copies of the same data could hold different values (1)
+- Every copy must be updated when the data changes (1)
+- NE: names of problems on their own, such as "data redundancy"
+Examiner mark: 1
+Examiner comment: Problem 2 describes what goes wrong in context, so it earns the mark. Problem 1 only names the problem, which the mark scheme says is not enough.
+
+## Analyse
+
+11. A zoo database stores AnimalLocation(AnimalID, ZooName (composite key), DateArrived, DateLeft). Describe a situation that this design cannot store, and suggest a change to the key that fixes it. [2]
+Type: written
+Mark scheme:
+- An animal returning to a zoo it has lived at before (the second stay repeats AnimalID + ZooName) (1)
+- Add DateArrived to the key, or add a made-up StayID / LocationID as the key (1)
+
+## Evaluate
+
+12. A shop's database is in third normal form. To speed up its delivery reports, the manager wants to copy each customer's town into every Order record as well as keeping it in Customer. Evaluate this idea. [3]
+Type: written
+Mark scheme:
+- Advantage: the town can be read from Order without looking up / joining the Customer relation, so the report runs more quickly (1)
+- Disadvantage: the town is stored more than once, so if a customer moves every copy must be updated (1)
+- If one copy is missed the copies disagree / the data becomes inconsistent, and nothing shows which is correct (1)
+- Accept a justified conclusion, e.g. only worth it if reports are frequent and customers rarely move
+- Max 3
+Follow-up: Your answer to question 12 may give the advantage but not the risk. Describe exactly what goes wrong when a customer who has placed five orders moves house, if the town is copied into Order. [2]
+Follow-up answer:
+- All five orders and the Customer record must be updated (1)
+- If any one is missed, the records show different towns for the same customer (1)
+
+## Retrieval
+
+13. Encrypt the word VEXED using the Caesar cipher with a key of 4. [1]
+Type: quick
+Answer: ZIBIH
+
+14. State two conditions the key must meet for the Vernam cipher to offer perfect security. [2]
+Type: written
+Mark scheme:
+- The key must be at least as long as the plaintext (1)
+- The key must only be used once (1)
+- The key must be truly random (1)
+- The key must be kept secret / known only to the sender and receiver (1)
+- No credit for answers that say "it" instead of "the key"
+- Max 2
+
+15. A character is sent using even parity. Which bit pattern shows that an error has occurred? [1]
+A) 01100110
+B) 10000001
+C) 11100000
+D) 00000000
+Answer: C
+
+16. In the Harvard architecture, instructions and data are stored in separate memories with separate buses. True or false? [1]
+Answer: True
+
+17. Convert the 8-bit two's complement number 11101100 into denary. [1]
+Type: quick
+Answer: -20
+
+18. Explain one reason why a check digit is added to the end of an ID number such as a StudentID. [2]
+Type: written
+Mark scheme:
+- The check digit is calculated from the other digits (using an agreed algorithm) (1)
+- When the ID is entered the check digit is recalculated, so most typing errors (e.g. a wrong or swapped digit) are detected (1)
+
+19. Convert the hexadecimal number 3C into denary. [1]
+Type: quick
+Answer: 60

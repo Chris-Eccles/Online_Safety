@@ -1,0 +1,744 @@
+{
+ "title": "Data modelling: exam practice (Y12 P2 T3 L3)",
+ "course": "alevel",
+ "prep": "a12-t3-l03",
+ "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l03) and do Build the design while the class answers the hinge questions. Then join back in.",
+ "scenes": [
+  {
+   "section": "hinge",
+   "title": "Data modelling exam practice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Nouns → relations\nOne-to-many both ways\nLists get their own relation\nRemove redundancy\nKeys\n\nJoin at abity.co.uk/board"
+   },
+   "script": "Join at abity.co.uk/board. Exam practice today. Five questions first, on your own, then tap how sure you are.",
+   "info": "The method on the slide is the one in the prep. Exam design questions (4.10.1 to 4.10.3) usually give some relations and ask for the rest. June 2023 5.1 (5 marks): relatively few got full marks.",
+   "minutes": 1
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 1: several seats in one booking",
+   "mode": "shapes",
+   "prompt": "A customer books three seats for one showing. How does a fully normalised design store the seats.",
+   "script": "The commonest design error in June 2023 was squeezing several seats into one relation.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 2",
+     "script": "One Booking row and three AssignedSeat rows. AQA June 2023 5.1."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks an attribute can hold a list",
+      "min": 25
+     },
+     "label": "Reteach: lists are repeating groups",
+     "script": "Three seats in one field feels tidy. A relational attribute holds one value, and a list breaks 1NF: you can't search for who has seat B7. Each seat gets its own row in AssignedSeat.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Seats = 'B6, B7, B8' in one Booking field is in first normal form.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Repeats customer details in every row",
+      "min": 25
+     },
+     "label": "Reteach: one booking, many seats",
+     "script": "A row per seat feels natural. But each row then repeats the customer and showing, so the same facts are stored three times. Keep one Booking row and hang the seats off it.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Repeating the customer's details on every seat row is redundant.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks seats can be worked out instead of stored",
+      "min": 25
+     },
+     "label": "Reteach: specific seats are data",
+     "script": "Capacity tells you how many seats exist, so it seems you could work them out. The booking is for particular seats, B6 to B8, and that choice has to be stored.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A screen's capacity tells you which seats a customer chose.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: the restaurant",
+     "script": "Fresh example: a restaurant order for three dishes. One Order row: who, which table, when. Three OrderItem rows: OrderID and DishID. Same shape as Booking and AssignedSeat.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "A delivery has five parcels. How are the parcels stored.",
+      "options": [
+       "One Parcel row each, holding the DeliveryID",
+       "Five Delivery rows that repeat the address",
+       "A list of all parcels in one Delivery field",
+       "A ParcelCount field in the Delivery relation"
+      ],
+      "correct": 0
+     }
+    }
+   ],
+   "options": [
+    "A Booking row per seat, each with the customer's name copied",
+    "A Seats field in Booking holding all the seat numbers",
+    "One Booking row plus one AssignedSeat row per seat",
+    "The seats are worked out from the screen's capacity"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Repeats customer details in every row",
+    "Thinks an attribute can hold a list",
+    null,
+    "Thinks seats can be worked out instead of stored"
+   ],
+   "info": "AQA June 2023 5.1: Customer, Booking(BookingID, ShowingID, CustomerID), AssignedSeat(BookingID, SeatNumber). Examiners: 'trying to represent a booking using just one relation' was a common mistake.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 2: read the assumption",
+   "mode": "type",
+   "prompt": "Student(StudentID, Name, TutorID). Complete the assumption: each student has only one ____. Type one word.",
+   "script": "Typed, short. Accept tutor or form tutor.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 3",
+     "script": "Tutor. Each foreign key is a 'has exactly one' rule."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Reads the assumption from the wrong attribute",
+      "min": 20
+     },
+     "label": "Reteach: read the foreign key",
+     "script": "Name and StudentID belong to the student, so they don't tell you about anything else. The foreign key, TutorID, is the link to another entity, and it holds one value. So each student has one tutor.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Product(ProductID, Name, SupplierID). Each product has only one ____. Type one word.",
+      "accept": [
+       "supplier"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "name",
+         "product"
+        ],
+        "misconception": "Reads the assumption from the wrong attribute"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: foreign keys as sentences",
+     "script": "Read each foreign key aloud: 'each student has exactly one TutorID'. Then ask if real life could break it, for example a student with two tutors after a form change. That's the assumption.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Animal(AnimalID, Name, ZooName). Each animal is at only one ____. Type one word.",
+      "accept": [
+       "zoo"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "name",
+         "animal"
+        ],
+        "misconception": "Reads the assumption from the wrong attribute"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "tutor",
+    "form tutor",
+    "personal tutor",
+    "tutorid",
+    "one tutor"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "name",
+      "student",
+      "studentid",
+      "id"
+     ],
+     "misconception": "Reads the assumption from the wrong attribute"
+    }
+   ],
+   "info": "Each foreign key: each record has exactly one of that thing. AQA June 2024 8.1 (each product has one supplier): most students got it.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 3: the E-R diagram",
+   "mode": "shapes",
+   "prompt": "Merit(MeritID, StudentID, TeacherID, DateAwarded). Which E-R diagram matches the database.",
+   "script": "AQA June 2025 6.2: well done overall; extra Student–Teacher many-to-many lines were ignored, but wrong degrees scored 0.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 4",
+     "script": "Merit is on the many side of both. AQA June 2025 6.2."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Puts the crow's foot on the wrong end",
+      "min": 25
+     },
+     "label": "Reteach: the foreign key marks the many end",
+     "script": "The crow's foot looks like it points at the important entity. It marks the many end, and the many end is the relation holding the foreign key. Merit holds StudentID, so the crow's foot touches Merit.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "The crow's foot goes on the end of the relation that holds the foreign key.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks every link is one-to-one",
+      "min": 25
+     },
+     "label": "Reteach: ask both ways",
+     "script": "Each merit has one student, so it feels one-to-one. Ask the other way: one student has many merits. One-to-many.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "One student can have many merits.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Models real life rather than the stored links",
+      "min": 25
+     },
+     "label": "Reteach: draw what is stored",
+     "script": "Students and teachers do meet in real life, so a link between them feels right. The database stores that only through Merit. The question asks for the relationships the relations store.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Student and Teacher are linked directly in these relations.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: from relations to lines",
+     "script": "For each foreign key draw one line from its own relation to the relation it points at, with the crow's foot on the end that holds it. Merit has two foreign keys, so two lines.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Showing(ShowingID, ScreenNumber, FilmID). How many relationship lines does Showing need.",
+      "options": [
+       "Three",
+       "Two",
+       "One",
+       "None"
+      ],
+      "correct": 1
+     }
+    }
+   ],
+   "options": [
+    "Merit 1–many Student and Merit 1–many Teacher",
+    "Student many–many Teacher, with no Merit lines",
+    "Student 1–1 Merit and Teacher 1–1 Merit lines",
+    "Student 1–many Merit and Teacher 1–many Merit"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Puts the crow's foot on the wrong end",
+    "Models real life rather than the stored links",
+    "Thinks every link is one-to-one",
+    null
+   ],
+   "info": "AQA June 2025 6.2 (1 mark): Student 1–M Merit and Teacher 1–M Merit; 0 if any incorrect relationship drawn; an added Student–Teacher many-to-many was ignored.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 4: denormalising",
+   "mode": "shapes",
+   "prompt": "A zoo adds CurrentZoo to Animal as well as keeping AnimalLocation. Which is a valid disadvantage.",
+   "script": "June 2022 7.5: one advantage, one disadvantage.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 5",
+     "script": "Two copies of one fact can disagree. AQA June 2022 7.5."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks redundancy stops data changing",
+      "min": 25
+     },
+     "label": "Reteach: copies can still change",
+     "script": "Duplicating data can feel like it locks it in place. Animals still move. Now each move needs two updates, and a missed one leaves two answers.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Adding CurrentZoo to Animal stops animals being moved between zoos.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks extra copies make searching harder",
+      "min": 25
+     },
+     "label": "Reteach: the other table still works",
+     "script": "More data sounds like more to search. AnimalLocation is unchanged and searchable. The cost is keeping two copies the same.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "AnimalLocation can still be searched after CurrentZoo is added.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks redundancy makes lookups slower",
+      "min": 25
+     },
+     "label": "Reteach: the lookup gets faster",
+     "script": "Extra data sounds like extra work. The current zoo is now read straight from Animal, so that lookup is quicker. That's why designers do it; the price is the risk of inconsistency.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Adding CurrentZoo makes finding an animal's current zoo quicker.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: the trade",
+     "script": "Denormalising trades safety for speed. Gain: fewer relations to search. Cost: the same fact stored twice, two updates per change, copies that can disagree.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "A shop copies each customer's town into every Order row. Which is the disadvantage.",
+      "options": [
+       "Orders can no longer be placed by customers",
+       "The Customer relation can't be searched now",
+       "Finding a customer's town gets much slower",
+       "A change of town must be made in many rows"
+      ],
+      "correct": 3
+     }
+    }
+   ],
+   "options": [
+    "Animals can no longer be moved from one zoo to another",
+    "The current zoo is stored twice, so the copies could disagree",
+    "AnimalLocation can no longer be searched by the database",
+    "Finding an animal's current zoo will now be much slower"
+   ],
+   "correct": 1,
+   "misconceptions": [
+    "Thinks redundancy stops data changing",
+    null,
+    "Thinks extra copies make searching harder",
+    "Thinks redundancy makes lookups slower"
+   ],
+   "info": "AQA June 2022 7.5: advantage quicker lookup / one relation searched (NE easier); disadvantage extra storage, redundancy, inconsistency, more updates, no longer normalised.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 5: how many new relations",
+   "mode": "type",
+   "prompt": "Customer, Stylist and Service(ServiceID, Name, Price) exist. An appointment is for one customer with one stylist and can include several services. Type how many more relations a normalised design needs.",
+   "script": "Typed number. Accept 2 or two.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Going Deeper",
+     "script": "Two: Appointment and AppointmentService."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks several services fit in one appointment record",
+      "min": 20
+     },
+     "label": "Reteach: several of something = a new relation",
+     "script": "One appointment feels like one record. But it can have several services, which is a repeating group. Appointment stores who, with whom, when; AppointmentService stores one row per service.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Appointment(AppointmentID, CustomerID, StylistID, ServiceIDs) is normalised.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Adds a relation for every pair of entities",
+      "min": 20
+     },
+     "label": "Reteach: only many-to-many needs a link",
+     "script": "Linking everything feels thorough. Customer and Stylist already link through Appointment's foreign keys. Only appointments and services are many-to-many.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Customer to Appointment needs a link entity.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: count the relationships",
+     "script": "List them. Customer to Appointment: one-to-many, a foreign key. Stylist to Appointment: one-to-many, a foreign key. Appointment to Service: many-to-many, a link entity. Appointment plus the link entity: two.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Order and Product exist. An order has many products. Type how many more relations are needed.",
+      "accept": [
+       "1",
+       "one"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "0",
+         "none",
+         "zero"
+        ],
+        "misconception": "Thinks several services fit in one appointment record"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "2",
+    "two"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "1",
+      "one"
+     ],
+     "misconception": "Thinks several services fit in one appointment record"
+    },
+    {
+     "answers": [
+      "3",
+      "three",
+      "4",
+      "four"
+     ],
+     "misconception": "Adds a relation for every pair of entities"
+    }
+   ],
+   "info": "Appointment(AppointmentID, CustomerID, StylistID, Date, Time) and AppointmentService(AppointmentID, ServiceID). Customer, Stylist and Service are given, so the answer is 2. Use Mark correct for 3 only if a student explains a valid extra relation.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "What if a seat is sold twice",
+   "mode": "display",
+   "media": {
+    "type": "code",
+    "value": "AssignedSeat(BookingID, SeatNumber)   key: BookingID + SeatNumber\n\nB501  F7     <- booking 501 for showing S20\nB502  F7     <- booking 502 for showing S20\n\nBoth rows are accepted."
+   },
+   "prompt": "Two bookings for the same showing both claim seat F7.",
+   "steps": [
+    "The key only stops one booking listing F7 twice.",
+    "Nothing stops two bookings for the same showing taking the same seat."
+   ],
+   "script": "Going beyond the prep: the AQA answer is normalised, but it doesn't enforce the rule a cinema needs most. Everyone types an answer to the next three.",
+   "info": "The AQA scheme accepts BookingID + SeatNumber or ShowingID + SeatNumber (or AssignedSeatID) for AssignedSeat. Only ShowingID + SeatNumber stops double-selling, at the price of storing ShowingID twice.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the key allows it",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why BookingID + SeatNumber can't stop a seat being sold twice for one showing.",
+   "steps": [
+    "Model answer: the two rows have different BookingIDs, so their keys differ and both are valid. The key has no ShowingID in it, so it can't compare bookings for the same showing."
+   ],
+   "script": "Everyone types, then show a strong and a weak answer without names.",
+   "info": "Credit: different BookingIDs make different keys; ShowingID isn't in the key, so the database can't compare seats across bookings for one showing.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: a better key",
+   "mode": "type",
+   "long": true,
+   "prompt": "AQA also accepted ShowingID + SeatNumber as the key. Explain how that stops the double sale.",
+   "steps": [
+    "Model answer: with ShowingID + SeatNumber as the key, a second F7 row for showing S20 repeats the key and is rejected, so each seat can be sold once per showing."
+   ],
+   "script": "Cold call after typing. This is why the mark scheme accepts both keys.",
+   "info": "Credit: a second row for the same showing and seat repeats the key and is rejected.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the price",
+   "mode": "type",
+   "long": true,
+   "prompt": "Storing ShowingID in AssignedSeat as well as in Booking adds a risk. Explain it.",
+   "steps": [
+    "Model answer: ShowingID can already be found through BookingID, so it is stored twice. If a booking is moved to another showing and AssignedSeat isn't updated, the two disagree."
+   ],
+   "script": "Link to Hinge 4: every copy is a promise to update it.",
+   "info": "Credit: ShowingID is derivable from BookingID (redundant); moving a booking needs both updated or they disagree. Link to the June 2022 denormalising question.",
+   "minutes": 3
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: what I notice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "A hairdresser books appointments. Each is for one customer with one stylist and can include several services. Stylist(StylistID, Name) and Service(ServiceID, ServiceName, Price) exist. List the other relations needed, showing keys. [5 marks]"
+   },
+   "steps": [
+    "Nouns: customer, appointment, service, stylist. Two already exist.",
+    "Customer has no relation yet.",
+    "'Several services' means a repeating group: its own relation.",
+    "Rule out: Price copied into the link entity (it's in Service).",
+    "Rule out: a customer's name as a key."
+   ],
+   "script": "Think aloud with the method. Tick each step as you say it.",
+   "info": "Method from the prep. 'Several' or 'one or more' in a scenario is the signal for a repeating group.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: my plan",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "A hairdresser books appointments. Each is for one customer with one stylist and can include several services. Stylist(StylistID, Name) and Service(ServiceID, ServiceName, Price) exist. List the other relations needed, showing keys. [5 marks]"
+   },
+   "steps": [
+    "Customer with a made-up key.",
+    "Appointment with CustomerID and StylistID.",
+    "AppointmentService with a composite key.",
+    "Redundancy check on each attribute."
+   ],
+   "script": "Five marks usually means three relations plus marks for the keys. Plan the keys now.",
+   "info": "AQA's 5-mark pattern: one mark per relation with correct attributes, plus one or two marks for the identifiers.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: the finished answer",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "A hairdresser books appointments. Each is for one customer with one stylist and can include several services. Stylist(StylistID, Name) and Service(ServiceID, ServiceName, Price) exist. List the other relations needed, showing keys. [5 marks]"
+   },
+   "steps": [
+    "Customer(CustomerID (key), Name, Phone) [1]",
+    "Appointment(AppointmentID (key), CustomerID, StylistID, Date, Time) [1]",
+    "AppointmentService(AppointmentID, ServiceID (composite key)) [1]",
+    "Identifiers right in all three relations [2]"
+   ],
+   "script": "Same shape as AQA's cinema scheme. Point out there's no Price in AppointmentService.",
+   "info": "Mirrors June 2023 5.1. Reject Price in AppointmentService (it's in Service) and names as identifiers.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Your turn",
+   "mode": "type",
+   "long": true,
+   "media": {
+    "type": "text",
+    "value": "A garage: each repair job is for one car, owned by one customer, and can use several parts. Part(PartID, Name, Cost) exists. List the other relations needed, showing keys. [5 marks]"
+   },
+   "prompt": "Your turn. Use the method and tick it off.",
+   "steps": [
+    "Model answer: Customer(CustomerID (key), Name, Phone) [1]; Car(Reg (key), Model, CustomerID) [1]; Job(JobID (key), Reg, Date) and JobPart(JobID, PartID (composite key), Quantity) [1]; identifiers correct throughout [2]."
+   ],
+   "script": "Five minutes alone. Show one with CustomerID in Job as well as in Car, without a name, and ask whether it's redundant.",
+   "info": "Mark points: Customer (1); Car with CustomerID (1); Job and JobPart (1); identifiers (2). Quantity in JobPart is fine: it depends on the whole key. CustomerID in Job would be redundant (found through Reg).",
+   "minutes": 5
+  },
+  {
+   "section": "compare",
+   "title": "Two answers side by side",
+   "mode": "shapes",
+   "media": {
+    "type": "compare",
+    "left": {
+     "title": "Answer A",
+     "value": "Customer(Name (key), Phone)\nBooking(BookingID (key), ShowingID, CustomerName, ScreenNumber, Seats)"
+    },
+    "right": {
+     "title": "Answer B",
+     "value": "Customer(CustomerID (key), FirstName, LastName, Phone)\nBooking(BookingID (key), ShowingID, CustomerID)\nAssignedSeat(BookingID, SeatNumber (composite key))"
+    }
+   },
+   "prompt": "The cinema question [5 marks]. Vote: which answer scores more. Then name every mark A loses.",
+   "options": [
+    "Answer B scores more marks",
+    "Answer A scores more marks",
+    "Neither answer scores any marks",
+    "They both score the same marks"
+   ],
+   "correct": 0,
+   "misconceptions": [
+    null,
+    "Thinks more attributes earn more marks",
+    "Thinks both designs are wrong",
+    "Thinks any relations with keys score equally"
+   ],
+   "steps": [
+    "Model answer: B scores 5. A scores 0: Name isn't a valid identifier, ScreenNumber is redundant, Seats is a list, and there's no AssignedSeat relation."
+   ],
+   "script": "Vote, then pairs. Mirrors the be-the-examiner on the worksheet.",
+   "info": "A: 0/5. B: 5/5. Matches the worksheet's be-the-examiner, where the real examiner's mark was 0.",
+   "minutes": 4
+  },
+  {
+   "section": "bridge",
+   "title": "Bridge task: train bookings",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Train(TrainID, Departs, From, To) and Coach(TrainID, CoachLetter, Class) exist.\nA passenger (name, email) books one or more reserved seats on one train.\nList the other relations needed, showing keys."
+   },
+   "steps": [
+    "Nouns still without a relation: passenger, booking, reserved seat.",
+    "Passenger(PassengerID (key), Name, Email).",
+    "Booking(BookingID (key), TrainID, PassengerID).",
+    "ReservedSeat(BookingID, CoachLetter, SeatNumber (composite key)).",
+    "Check: no Class or Departs copied into Booking; no names as keys."
+   ],
+   "script": "Same type as the worksheet's cinema question. Step 1 together, step 2 from the class, then the rest alone.",
+   "info": "Same structure as the cinema: Passenger, Booking, ReservedSeat. The seat key includes CoachLetter because seat numbers repeat across coaches.",
+   "minutes": 6
+  },
+  {
+   "section": "exit",
+   "title": "Exit 1: redundant attribute",
+   "mode": "type",
+   "prompt": "Booking(BookingID, ShowingID, CustomerID, ...). Showing(ShowingID, ScreenNumber, FilmID, ShowDate) exists. Type one attribute that would be redundant if added to Booking.",
+   "accept": [
+    "ScreenNumber",
+    "screen number",
+    "FilmID",
+    "film id",
+    "ShowDate",
+    "show date",
+    "ShowTime",
+    "show time",
+    "screen"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "ShowingID",
+      "CustomerID",
+      "BookingID"
+     ],
+     "misconception": "Thinks a foreign key is redundant data"
+    }
+   ],
+   "script": "On your own. This is the commonest June 2023 error.",
+   "info": "Accept any attribute of Showing other than ShowingID. A foreign key answer shows the 'foreign keys are links' idea needs revisiting.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Exit 2: limitation",
+   "mode": "shapes",
+   "prompt": "Booking(MemberID, ClassID, BookingDate) is keyed on MemberID + ClassID. What can it never store.",
+   "options": [
+    "One member booking two different classes",
+    "Two different members booking the same class",
+    "A member booking the same class again in a later week",
+    "A booking made on the same day as the class"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks every attribute must be unique on its own",
+    "Thinks no attribute in a composite key may repeat",
+    null,
+    "Reads a limitation into an attribute outside the key"
+   ],
+   "script": "On your own. Names go in the summary email.",
+   "info": "MemberID + ClassID can't repeat, so the same member can't book the same class twice. AQA's style: name the concrete situation.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: Data modelling: exam practice.\nCheck → Challenge → Apply → Check your own work."
+   },
+   "script": "Open the worksheet in admin. The cinema question and the self-check at the end matter most. End the board when the lesson finishes.",
+   "info": "Worksheet: Check, Challenge (limitation, assumption, denormalising, E-R, describe two problems), Apply (cinema 5-mark, be the examiner, sports club 3NF, referential integrity link, choose a Loan key), and a self-check against the method.",
+   "minutes": 7
+  }
+ ]
+}

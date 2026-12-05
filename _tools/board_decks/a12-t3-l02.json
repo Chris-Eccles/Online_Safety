@@ -1,0 +1,766 @@
+{
+ "title": "Normalisation: 1NF, 2NF and 3NF (Y12 P2 T3 L2)",
+ "course": "alevel",
+ "prep": "a12-t3-l02",
+ "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l02) and do 1NF and 2NF while the class answers the hinge questions. Then join back in.",
+ "scenes": [
+  {
+   "section": "hinge",
+   "title": "Normalisation",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "The key (1NF)\nthe whole key (2NF)\nand nothing but the key (3NF).\n\nJoin at abity.co.uk/board"
+   },
+   "script": "Join at abity.co.uk/board. Five questions on the prep first. Answer on your own, then tap how sure you are.",
+   "info": "Spec 4.10.3: normalise relations to 3NF; know the properties of a 3NF relation; understand why databases are normalised. The slogan covers all three forms.",
+   "minutes": 1
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 1: the key of a flat table",
+   "mode": "shapes",
+   "prompt": "Order lines: OrderID, OrderDate, ProductID, ProductName, Price, Qty. An order can include many products and a product is on many orders. Which is the primary key.",
+   "script": "No single attribute is unique: the key is composite.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 2",
+     "script": "OrderID + ProductID. Qty needs both to be pinned down."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks ProductID determines everything about an order line",
+      "min": 25
+     },
+     "label": "Reteach: test the key with a repeat",
+     "script": "ProductID looks like the main thing on a line. But pens appear on lots of orders, so ProductID repeats. Only the pair OrderID + ProductID picks out one line.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "ProductID alone is unique in a table of order lines.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks OrderID determines everything about an order line",
+      "min": 25
+     },
+     "label": "Reteach: one order, many lines",
+     "script": "OrderID feels like the record you're storing. But one order has a row per product, so OrderID repeats across those rows. Add ProductID to make each row unique.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "An order for three products takes three rows with the same OrderID.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Picks attributes that change rather than identify",
+      "min": 25
+     },
+     "label": "Reteach: keys identify, they don't describe",
+     "script": "Price and Qty are the numbers you care about, so they feel important. A key has to identify a row, and two lines can easily have the same price and quantity. Identify first: which order, which product.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Two order lines could have the same Price and Qty.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: find what Qty depends on",
+     "script": "Qty is the clue. How many pens on order 7 needs both the order and the product. Whatever Qty depends on is the key: OrderID + ProductID.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Exam(StudentID, PaperID, Mark). Type the primary key.",
+      "accept": [
+       "StudentID + PaperID",
+       "StudentID and PaperID",
+       "StudentID, PaperID",
+       "PaperID + StudentID",
+       "StudentID PaperID",
+       "PaperID and StudentID"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "StudentID",
+         "PaperID"
+        ],
+        "misconception": "Thinks a single attribute must always be the key"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "OrderID on its own",
+    "Price + Qty",
+    "OrderID + ProductID",
+    "ProductID on its own"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks OrderID determines everything about an order line",
+    "Picks attributes that change rather than identify",
+    null,
+    "Thinks ProductID determines everything about an order line"
+   ],
+   "info": "Order lines: OrderID and ProductID both repeat on their own; the pair is unique. Qty needs both. A composite key is allowed in a normalised design (AQA June 2022 7.1: 'the primary key consists of only one attribute' does not have to be true).",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 2: name the dependency",
+   "mode": "type",
+   "prompt": "Result(StudentID, TestID, Score, StudentName) is keyed on StudentID + TestID. Type the name for the kind of dependency StudentName has.",
+   "script": "Typed recall of the term. Accept partial, partial dependency.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 3",
+     "script": "Partial: StudentName depends on part of the key."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Mixes up partial and transitive dependencies",
+      "min": 20
+     },
+     "label": "Reteach: part of the key, or not the key at all",
+     "script": "Both are 'depends on the wrong thing', so they blur. Partial means part of a composite key, here StudentID. Transitive means another non-key attribute. StudentID is in the key, so this is partial.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A transitive dependency is on another non-key attribute.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks every attribute depends fully on the key",
+      "min": 20
+     },
+     "label": "Reteach: ask if it changes with the other part",
+     "script": "Everything in the relation seems to belong to the key. Test it: does StudentName change from test to test. No. So it doesn't need TestID: it depends on part of the key.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "StudentName is the same for every test a student sits.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: the whole key",
+     "script": "The 2NF test: for each non-key attribute, cover up one part of the key. If you can still work it out, it's partial. Cover TestID: StudentName is still known. Cover StudentID: Score isn't. So StudentName is partial and Score isn't.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Entry(RunnerID, RaceID, Time, RaceDate), key RunnerID + RaceID. Type the partially dependent attribute.",
+      "accept": [
+       "RaceDate",
+       "race date"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "Time"
+        ],
+        "misconception": "Thinks every attribute depends fully on the key"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "partial",
+    "partial dependency",
+    "a partial dependency",
+    "partially dependent",
+    "partial dependence"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "transitive",
+      "transitive dependency",
+      "non-key",
+      "non-key dependency",
+      "non key dependency"
+     ],
+     "misconception": "Mixes up partial and transitive dependencies"
+    },
+    {
+     "answers": [
+      "full",
+      "fully dependent",
+      "functional",
+      "functional dependency",
+      "full dependency"
+     ],
+     "misconception": "Thinks every attribute depends fully on the key"
+    }
+   ],
+   "info": "Partial dependency: on part of a composite key (removed in 2NF). Transitive / non-key dependency: on another non-key attribute (removed in 3NF). StudentName depends on StudentID, part of the key.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 3: which normal form",
+   "mode": "shapes",
+   "prompt": "Employee(EmpID, Name, DeptID, DeptName), keyed on EmpID. Which is the highest normal form it reaches.",
+   "script": "Ask the three questions in order: lists, part of the key, non-key to non-key.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 4",
+     "script": "2NF. One-attribute key, so no partial dependencies; DeptName depends on DeptID, so it isn't 3NF."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a single-attribute key can have a partial dependency",
+      "min": 25
+     },
+     "label": "Reteach: no parts, no partial",
+     "script": "DeptName depends on the wrong thing, and 2NF was the last rule you learned about wrong dependencies. Partial needs part of a composite key. EmpID has no parts, so it is in 2NF. The problem is a 3NF one.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A relation with a single-attribute key in 1NF is always in 2NF.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Misses dependencies between non-key attributes",
+      "min": 25
+     },
+     "label": "Reteach: look between non-key attributes",
+     "script": "Every attribute depends on EmpID, so it looks finished. But DeptName also depends on DeptID, which isn't the key. Change a department's name and every employee row in it must change.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "DeptName depends on DeptID.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a foreign key breaks 1NF",
+      "min": 25
+     },
+     "label": "Reteach: foreign keys are atomic",
+     "script": "DeptID points elsewhere, so it can feel like it isn't a proper value. It's one atomic value per row, so 1NF is fine. Foreign keys are how normalised relations link.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A foreign key holding one value per row breaks 1NF.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: three questions in order",
+     "script": "Ask in order. Any lists: no, so 1NF. Composite key with a part dependency: the key is one attribute, so 2NF. Any non-key attribute depending on another: DeptName on DeptID, so it fails 3NF.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Car(Reg, ModelID, ModelName), keyed on Reg. Highest normal form reached.",
+      "options": [
+       "1NF",
+       "3NF",
+       "Below 1NF",
+       "2NF"
+      ],
+      "correct": 3
+     }
+    }
+   ],
+   "options": [
+    "2NF",
+    "Below 1NF",
+    "3NF",
+    "1NF"
+   ],
+   "correct": 0,
+   "misconceptions": [
+    null,
+    "Thinks a foreign key breaks 1NF",
+    "Misses dependencies between non-key attributes",
+    "Thinks a single-attribute key can have a partial dependency"
+   ],
+   "info": "Employee has a single-attribute key, so it is automatically 2NF if 1NF. DeptID → DeptName is a non-key dependency, so it is not 3NF. Fix: Department(DeptID, DeptName), DeptID stays in Employee.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 4: describe the problem",
+   "mode": "shapes",
+   "prompt": "Which answer earns the mark for 'Describe one problem that can occur when a database stores the same data in several places'.",
+   "script": "AQA June 2024 8.5: under half scored. Labels on their own were NE.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 5",
+     "script": "Only the answer that says what goes wrong scores. AQA June 2024 marked the labels NE."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks naming the problem is enough",
+      "min": 25
+     },
+     "label": "Reteach: describe, don't name",
+     "script": "'Data inconsistency' is the right idea, so it feels like it should score. A describe question wants what happens: two copies of the same data end up holding different values. Turn every label into a sentence about what goes wrong.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Turn 'update anomaly' into a description in a few words.",
+      "accept": [
+       "every copy must be updated",
+       "all copies must be changed",
+       "each copy has to be updated",
+       "every row must be changed",
+       "change every copy",
+       "all copies need updating"
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "States a property instead of a problem",
+      "min": 25
+     },
+     "label": "Reteach: property versus consequence",
+     "script": "'Not every attribute depends on the key' is true of unnormalised data, so it sounds right. It describes the design, not what goes wrong. AQA wanted the consequence, such as the same price stored in many rows that could disagree.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "'Attributes don't all depend on the primary key' describes a problem caused by poor normalisation.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks normalised databases are faster",
+      "min": 25
+     },
+     "label": "Reteach: speed isn't the point",
+     "script": "Tidier sounds faster. Normalised designs often need joins, so queries can be slower. The benefit is each fact stored once, so copies can't disagree.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Normalising a database always makes queries faster.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: four problems, four sentences",
+     "script": "Write each as a sentence. Space: data stored many times wastes storage. Updates: every copy must change. Insertion: can't add a product until it's ordered. Deletion: deleting an order deletes the only record of a customer.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Which is a described problem.",
+      "options": [
+       "The relations have only reached second normal form",
+       "A new product can't be added until it is ordered",
+       "The design suffers from an insertion anomaly",
+       "Normalising the database makes its queries faster"
+      ],
+      "correct": 1
+     }
+    }
+   ],
+   "options": [
+    "Unnormalised databases will always run their queries slower",
+    "Two copies of a customer's address could hold different values",
+    "Data inconsistency could occur in the database as a result",
+    "Not every attribute in a relation depends on the primary key"
+   ],
+   "correct": 1,
+   "misconceptions": [
+    "Thinks normalised databases are faster",
+    null,
+    "Thinks naming the problem is enough",
+    "States a property instead of a problem"
+   ],
+   "info": "AQA June 2024 8.5 mark scheme: redundant data wastes storage; copies could hold different values; each copy must be updated; can't store one entity without another; deleting one entity's record deletes another's data. NE: data redundancy, data inconsistency, update/insertion/deletion anomalies, harder/slower to query, uses more space.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 5: what stays behind",
+   "mode": "type",
+   "prompt": "Hire(HireID, HireDate, BikeID, BikeModel). BikeModel moves into Bike(BikeID, BikeModel). Type the attribute that must stay in Hire to keep the link.",
+   "script": "Typed. Accept BikeID.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Going Deeper",
+     "script": "BikeID stays as a foreign key."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks the moved attribute stays behind",
+      "min": 20
+     },
+     "label": "Reteach: the determinant stays",
+     "script": "BikeModel is the thing you were looking at, so it feels like the one to keep. It's the copied fact you're removing. Its determinant, BikeID, stays so each hire still knows its bike.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "After the split, Hire still stores BikeModel.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks the split needs no link",
+      "min": 20
+     },
+     "label": "Reteach: a split without a link loses data",
+     "script": "Moving data out feels like the job is done. Without BikeID in Hire, nothing says which bike was hired. Every split keeps the determinant as a foreign key.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "After splitting, Hire can still tell you which bike was hired without BikeID.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: split and stitch",
+     "script": "Split: copy the determinant and its dependants into a new relation keyed on the determinant. Stitch: delete only the dependants from the old relation, leaving the determinant as a foreign key.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Book(ISBN, Title, PublisherID, PublisherName) → Publisher(PublisherID, PublisherName). Type the attribute that stays in Book.",
+      "accept": [
+       "PublisherID",
+       "publisher id"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "PublisherName"
+        ],
+        "misconception": "Thinks the moved attribute stays behind"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "BikeID",
+    "bike id",
+    "bike_id",
+    "bikeid"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "BikeModel",
+      "bike model",
+      "model"
+     ],
+     "misconception": "Thinks the moved attribute stays behind"
+    },
+    {
+     "answers": [
+      "none",
+      "nothing",
+      "HireID"
+     ],
+     "misconception": "Thinks the split needs no link"
+    }
+   ],
+   "info": "Splitting: the determinant moves to the new relation as its key and stays in the old relation as a foreign key. Losing it loses the link: the commonest error in normalisation answers.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "What if we denormalise on purpose",
+   "mode": "display",
+   "media": {
+    "type": "code",
+    "value": "Animal(AnimalID, Name, Species, CurrentZoo)   <- CurrentZoo added\nAnimalLocation(AnimalID, ZooName, DateArrived, DateLeft)\n\nThe current zoo is now stored twice."
+   },
+   "prompt": "AQA June 2022 7.5: a zoo adds CurrentZoo to Animal on purpose. Think about why a designer would do that.",
+   "steps": [
+    "Advantage: the current zoo is found by reading one relation, with no search of AnimalLocation.",
+    "Cost: the fact is stored twice, so a move means two updates, and the copies could disagree."
+   ],
+   "script": "Going beyond the prep: breaking the rule on purpose. Real systems sometimes trade normalisation for speed. Everyone types an answer to the next three.",
+   "info": "AQA June 2022 7.5 mark scheme: advantage, quicker lookup of current location / only one relation searched (NE 'easier'); disadvantage, extra storage, redundancy, inconsistency, more updates, no longer normalised.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the speed gain",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why adding CurrentZoo to Animal makes 'where is each animal now' quicker.",
+   "steps": [
+    "Model answer: without it the DBMS must search AnimalLocation for each animal's row with no DateLeft and join it to Animal; with it, the answer is read straight from Animal."
+   ],
+   "script": "Everyone types first, then show a strong and a weak answer without names. Reject 'easier' with no reason: AQA did.",
+   "info": "Credit: fewer relations to search / no join / no need to find the AnimalLocation row with no DateLeft. Reject 'it's easier' without a reason.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the risk",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain what could go wrong when an animal moves zoo, and why.",
+   "steps": [
+    "Model answer: the move has to be recorded in AnimalLocation and in Animal. If one update is missed, the two copies give different current zoos, and nothing tells you which is right."
+   ],
+   "script": "Push for the mechanism: two copies, one missed update.",
+   "info": "Credit: two places to update; a missed update leaves two different values; no way to know which is correct.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the decision",
+   "mode": "type",
+   "long": true,
+   "prompt": "When would a designer accept this risk, and what would they do to limit it.",
+   "steps": [
+    "Model answer: when the lookup is very frequent and moves are rare; limit the risk by updating both in one transaction / a trigger, or by treating AnimalLocation as the master copy and rebuilding CurrentZoo from it."
+   ],
+   "script": "Cold call after typing. There's no single right answer: credit a justified trade-off.",
+   "info": "Accept any justified trade-off: frequent reads and rare writes; a transaction or trigger updating both; regenerating the copy from the master data.",
+   "minutes": 3
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: what I notice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Normalise Booking(MemberID, ClassID, MemberName, ClassName, InstructorID, InstructorName, Room) to third normal form. The key is MemberID + ClassID; each class has one instructor and one room. [4 marks]"
+   },
+   "steps": [
+    "Composite key, so check for partial dependencies.",
+    "MemberName needs MemberID only: partial.",
+    "ClassName, InstructorID, Room need ClassID only: partial.",
+    "InstructorName needs InstructorID: a non-key dependency, which will show up after 2NF.",
+    "Rule out: separate relations per attribute."
+   ],
+   "script": "Think aloud. Cover each half of the key in turn and ask what you can still work out.",
+   "info": "Method: cover each part of the composite key and ask what can still be determined. Partial first (2NF), then non-key to non-key (3NF).",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: my plan",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Normalise Booking(MemberID, ClassID, MemberName, ClassName, InstructorID, InstructorName, Room) to third normal form. The key is MemberID + ClassID; each class has one instructor and one room. [4 marks]"
+   },
+   "steps": [
+    "2NF: split out Member(MemberID, ...) and Class(ClassID, ...).",
+    "3NF: split InstructorName out of Class into Instructor(InstructorID, ...).",
+    "Check every split left its determinant behind."
+   ],
+   "script": "Plan as 2NF then 3NF. Each split is one mark in most schemes.",
+   "info": "Most 4-mark normalisation schemes give one mark per correct relation with its key. Missing foreign keys usually costs the mark for that relation.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: the finished answer",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Normalise Booking(MemberID, ClassID, MemberName, ClassName, InstructorID, InstructorName, Room) to third normal form. The key is MemberID + ClassID; each class has one instructor and one room. [4 marks]"
+   },
+   "steps": [
+    "Booking(MemberID, ClassID (composite key)) [1]",
+    "Member(MemberID (key), MemberName) [1]",
+    "Class(ClassID (key), ClassName, InstructorID, Room) [1]",
+    "Instructor(InstructorID (key), InstructorName) [1]"
+   ],
+   "script": "Four relations, four marks. Point at InstructorID in Class: that's the link that stops the 3NF split losing data.",
+   "info": "Booking(MemberID, ClassID), Member(MemberID, MemberName), Class(ClassID, ClassName, InstructorID, Room), Instructor(InstructorID, InstructorName). Matches the worksheet's 4-mark gym question.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Your turn",
+   "mode": "type",
+   "long": true,
+   "media": {
+    "type": "text",
+    "value": "Normalise Enrol(StudentID, CourseID, StudentName, CourseTitle, TutorID, TutorRoom) to 3NF. The key is StudentID + CourseID; each course has one tutor; each tutor has one room. [4 marks]"
+   },
+   "prompt": "Your turn. 2NF first, then 3NF. Keep every determinant.",
+   "steps": [
+    "Model answer: Enrol(StudentID, CourseID (composite key)) [1]; Student(StudentID (key), StudentName) [1]; Course(CourseID (key), CourseTitle, TutorID) [1]; Tutor(TutorID (key), TutorRoom) [1]."
+   ],
+   "script": "Five minutes alone. Show one answer with TutorRoom still in Course, without a name, and ask what rule it breaks.",
+   "info": "Mark points: Enrol(StudentID, CourseID); Student(StudentID, StudentName); Course(CourseID, CourseTitle, TutorID); Tutor(TutorID, TutorRoom). Common error: TutorRoom left in Course.",
+   "minutes": 5
+  },
+  {
+   "section": "compare",
+   "title": "Two answers side by side",
+   "mode": "shapes",
+   "media": {
+    "type": "compare",
+    "left": {
+     "title": "Answer A",
+     "value": "Problem 1: data redundancy.\nProblem 2: update anomalies."
+    },
+    "right": {
+     "title": "Answer B",
+     "value": "Problem 1: the same price is stored in many rows, wasting space.\nProblem 2: if one row's price is changed and another isn't, they disagree."
+    }
+   },
+   "prompt": "Question: Describe two problems that can occur in a database that stores data more than once. [2 marks] Vote: which answer scores more. Then explain the difference.",
+   "options": [
+    "Neither answer scores any marks",
+    "They both score the same marks",
+    "Answer A scores more marks",
+    "Answer B scores more marks"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Thinks both answers are too vague to score",
+    "Thinks naming the problem is enough",
+    "Thinks technical labels score more than descriptions",
+    null
+   ],
+   "steps": [
+    "Model answer: B scores 2. Each problem says what happens and why. A scores 0: AQA's June 2024 scheme marks 'data redundancy' and 'update anomalies' as not enough on their own."
+   ],
+   "script": "Vote, then pairs for one minute, then cold call. Link to Hinge 4.",
+   "info": "B: 2 marks (described). A: 0 (labels are NE in the June 2024 scheme).",
+   "minutes": 4
+  },
+  {
+   "section": "bridge",
+   "title": "Bridge task: the gym",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Visit(MemberID, VisitDate, MemberName, LockerNo, LockerBlock, BlockOpenTime)\nKey: MemberID + VisitDate. Each member has one locker; each locker is in one block; each block has one opening time.\nNormalise to 3NF."
+   },
+   "steps": [
+    "Partial: MemberName and LockerNo depend on MemberID only.",
+    "2NF: Visit(MemberID, VisitDate) and Member(MemberID, MemberName, LockerNo, LockerBlock, BlockOpenTime).",
+    "Non-key: LockerBlock depends on LockerNo; BlockOpenTime depends on LockerBlock.",
+    "3NF: Member(MemberID, MemberName, LockerNo), Locker(LockerNo, LockerBlock), Block(LockerBlock, BlockOpenTime).",
+    "Check: every relation joins to another through a key; nothing is stored twice."
+   ],
+   "script": "Same type as the worksheet's gym question, with a two-step chain. Step 1 together, step 2 from the class, then 3 to 5 alone.",
+   "info": "Worked chain: MemberID → LockerNo → LockerBlock → BlockOpenTime. Two non-key dependencies, so two 3NF splits.",
+   "minutes": 6
+  },
+  {
+   "section": "exit",
+   "title": "Exit 1: name the dependency",
+   "mode": "type",
+   "prompt": "Pupil(PupilID, Name, Form, FormTutor), keyed on PupilID. Type the attribute that FormTutor depends on, other than the key.",
+   "accept": [
+    "Form"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "Name",
+      "PupilID"
+     ],
+     "misconception": "Misses dependencies between non-key attributes"
+    }
+   ],
+   "script": "On your own. This is the 3NF test from Hinge 3.",
+   "info": "Form → FormTutor. Names of students who type Name or PupilID go in the summary email.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Exit 2: describe it",
+   "mode": "shapes",
+   "prompt": "Pick the answer that describes a problem with Pupil(PupilID, Name, Form, FormTutor).",
+   "options": [
+    "A new tutor for 12A means changing every 12A pupil's row",
+    "The relation has a transitive dependency on Form",
+    "The table will suffer from update anomalies later",
+    "The relation is still only in second normal form"
+   ],
+   "correct": 0,
+   "misconceptions": [
+    null,
+    "States a property instead of a problem",
+    "Thinks naming the problem is enough",
+    "States a property instead of a problem"
+   ],
+   "script": "On your own. Wrong answers here mean the describe-not-name habit needs another go next lesson.",
+   "info": "Only the first option describes what goes wrong. Two distractors state properties and one names the anomaly.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: Normalisation: 1NF, 2NF and 3NF.\nCheck → Challenge → Apply → Create."
+   },
+   "script": "Open the worksheet in admin. Point students at the gym question and the be-the-examiner. End the board when the lesson finishes.",
+   "info": "Worksheet: Check, Challenge (sort by rule broken, Hire normalisation, describe two problems), Apply (gym 3NF, be the examiner, spot the mistakes, link to E-R, C# dependency checker), Create (own table). Follow-ups are set on any 3+ mark answer that drops marks.",
+   "minutes": 7
+  }
+ ]
+}

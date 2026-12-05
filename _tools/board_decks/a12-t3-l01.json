@@ -1,0 +1,805 @@
+{
+ "title": "E-R modelling, relationships and keys (Y12 P2 T3 L1)",
+ "course": "alevel",
+ "prep": "a12-t3-l01",
+ "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l01) and do Entities and keys, then Relationships, while the class answers the hinge questions. Then join back in.",
+ "scenes": [
+  {
+   "section": "hinge",
+   "title": "Entities, relationships and keys",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "One relation per entity.\nOne key per relation.\nForeign keys on the many side.\n\nJoin at abity.co.uk/board"
+   },
+   "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are.",
+   "info": "Spec 4.10.1 and 4.10.2: produce a data model and E-R diagram from a scenario; entity descriptions Entity(Attribute1, ...) with the identifier underlined; define attribute, primary key, composite primary key, foreign key. Exam designs are usually completed from relations given on the paper.",
+   "minutes": 1
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 1: where the foreign key goes",
+   "mode": "shapes",
+   "prompt": "Each order is placed by one customer and a customer can place many orders. Where does the foreign key go.",
+   "script": "Foreign key placement. Say why each wrong option fails: one attribute, one value.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 2",
+     "script": "Nearly everyone put CustomerID in Order. The many side holds the foreign key."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Puts the foreign key on the 'one' side",
+      "min": 25
+     },
+     "label": "Reteach: one value per attribute",
+     "script": "Customer feels like the important relation, so it seems the natural home for the link. But a customer has many orders, and one attribute can hold only one OrderID. Order can hold its one customer. The foreign key goes on the many side.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Each merit is given by one teacher; a teacher gives many merits. Where does the foreign key go.",
+      "options": [
+       "TeacherID in Merit",
+       "TeacherID in Merit's primary key",
+       "A link entity with both IDs",
+       "MeritID in Teacher"
+      ],
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Treats every relationship as many-to-many",
+      "min": 25
+     },
+     "label": "Reteach: link entities are for many-to-many only",
+     "script": "Link entities came up in the prep, so they're fresh in your mind. They're only needed when both sides are many. Ask it both ways: one order has one customer. So this is one-to-many and needs no extra relation.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A one-to-many relationship needs a link entity.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a foreign key must be part of the primary key",
+      "min": 25
+     },
+     "label": "Reteach: foreign key and primary key are separate jobs",
+     "script": "Both are called keys, so it's easy to merge them. The primary key picks out the record; OrderID does that alone. CustomerID is just an attribute that links to Customer. Its values repeat, which a key's can't.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A foreign key's values can repeat within a relation.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: a fresh example",
+     "script": "New example: Driver and Car hire. One driver makes many hires; each hire is by one driver. Write Hire(HireID, Date, DriverID). DriverID sits in Hire because each hire has exactly one driver to point at.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Each match is played at one stadium; a stadium hosts many matches. Type the relation that holds the foreign key: Match or Stadium.",
+      "accept": [
+       "Match",
+       "the match relation",
+       "match table"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "Stadium",
+         "the stadium relation"
+        ],
+        "misconception": "Puts the foreign key on the 'one' side"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "CustomerID goes in Order's primary key",
+    "A link entity holds both of the IDs",
+    "CustomerID goes in the Order relation",
+    "OrderID goes in the Customer relation"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks a foreign key must be part of the primary key",
+    "Treats every relationship as many-to-many",
+    null,
+    "Puts the foreign key on the 'one' side"
+   ],
+   "info": "One-to-many: the foreign key goes in the relation on the many side, because an attribute holds one value. Order(OrderID, OrderDate, CustomerID). A link entity is only needed for many-to-many. A foreign key needn't be part of the primary key; its values repeat.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 2: storing many-to-many",
+   "mode": "type",
+   "prompt": "Students join many clubs and each club has many students. Type the name for the extra relation needed to store this.",
+   "script": "Typed, so it's recall. Accept link entity, link table, junction table or associative entity.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 3",
+     "script": "Link entity. It turns one many-to-many into two one-to-many relationships."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks an attribute can hold a list",
+      "min": 20
+     },
+     "label": "Reteach: atomic values",
+     "script": "A list in one field feels efficient, like a spreadsheet cell. But a relational attribute holds one atomic value, and a list can't be searched or linked. Membership(StudentID, ClubID) stores one row per student per club.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Student(StudentID, Name, ClubIDs) with ClubIDs = '3, 7, 9' is a correct relational design.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Names a key instead of the extra relation",
+      "min": 20
+     },
+     "label": "Reteach: the relation, then its key",
+     "script": "Composite and foreign keys are both part of the answer, so they come to mind first. The question asks what you add: a whole new relation, the link entity. Its key happens to be composite, and both parts are foreign keys.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the key of Membership(StudentID, ClubID).",
+      "accept": [
+       "StudentID and ClubID",
+       "StudentID + ClubID",
+       "StudentID, ClubID",
+       "composite key",
+       "a composite key",
+       "both",
+       "StudentID ClubID"
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: the register",
+     "script": "Fresh example: actors and films. An actor is in many films and a film has many actors. Neither relation can hold a list, so add Casting(ActorID, FilmID). Each row says one actor was in one film. Actor to Casting is one-to-many, Film to Casting is one-to-many.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Doctors see many patients and patients see many doctors. What is added.",
+      "options": [
+       "A PatientID foreign key in the Doctor relation",
+       "A composite key added to the Patient relation",
+       "A list of PatientIDs inside the Doctor relation",
+       "A link entity, Appointment(DoctorID, PatientID)"
+      ],
+      "correct": 3
+     }
+    }
+   ],
+   "accept": [
+    "link entity",
+    "link table",
+    "linking table",
+    "link relation",
+    "junction table",
+    "associative entity",
+    "joining table",
+    "join table",
+    "linking entity",
+    "a link entity",
+    "link"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "foreign key",
+      "a foreign key",
+      "foreign keys"
+     ],
+     "misconception": "Names a key instead of the extra relation"
+    },
+    {
+     "answers": [
+      "composite key",
+      "a composite key",
+      "composite"
+     ],
+     "misconception": "Names a key instead of the extra relation"
+    },
+    {
+     "answers": [
+      "list",
+      "array",
+      "a list",
+      "an array"
+     ],
+     "misconception": "Thinks an attribute can hold a list"
+    }
+   ],
+   "info": "A relational database can't store many-to-many directly. Add a link (associative) entity with one row per pairing: Membership(StudentID, ClubID). Its key is usually composite and each part is a foreign key. Student 1–M Membership M–1 Club.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 3: what a composite key rules out",
+   "mode": "shapes",
+   "prompt": "Merit(StudentID, TeacherID, DateAwarded, Reason) is keyed on StudentID + TeacherID + DateAwarded. What can this design never store.",
+   "script": "AQA June 2025 6.1. The answer must be a concrete situation in context.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 4",
+     "script": "You found the limitation AQA asked for in June 2025, which under half of students got."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks no attribute in a composite key may repeat",
+      "min": 25
+     },
+     "label": "Reteach: the combination is unique",
+     "script": "Each attribute in the key looks like it has to be unique, because that's what keys do. Only the combination has to be unique. StudentID can repeat, as long as the teacher or the date is different. The clash only comes when all three match.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "In a composite key, each attribute must be unique on its own.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Misreads the key as limiting a teacher's dates",
+      "min": 25
+     },
+     "label": "Reteach: test with a row",
+     "script": "It's easy to read 'TeacherID + DateAwarded' as a rule about teachers. Test it with two rows: T4 gives S12 a merit on Monday and S15 a merit on Monday. The keys are different, so both are stored. The only clash is the same student, same teacher, same day.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Which pair of merits clashes on this key.",
+      "options": [
+       "S12 from T4 on 05/03, then S12 from T7 on 05/03",
+       "S12 from T4 on 05/03, then S12 from T4 on 05/03",
+       "S12 from T4 on 05/03, then S15 from T4 on 05/03",
+       "S12 from T4 on 05/03, then S12 from T4 on 06/03"
+      ],
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks every attribute must be unique on its own",
+      "min": 25
+     },
+     "label": "Reteach: key versus attribute",
+     "script": "Keys feel like 'unique things', so every part seems to need to be unique. A student has lots of merits, so StudentID repeats in Merit, and that's fine. The key works on the three values together.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A student can have many merits stored in this design.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: the gym booking",
+     "script": "Fresh example: Booking(MemberID, ClassID) keyed on both. Member 5 books yoga. Next week member 5 books yoga again: same MemberID, same ClassID, so the second booking is rejected. That's the limitation: a member can't book the same class twice.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Booking(MemberID, ClassID) is keyed on MemberID + ClassID. Type what a member can never do (a few words).",
+      "accept": [
+       "book the same class twice",
+       "book the same class again",
+       "book a class twice",
+       "book the same class more than once",
+       "rebook the same class",
+       "book the same class on different dates"
+      ]
+     }
+    }
+   ],
+   "options": [
+    "Merits from one teacher to several different students on one day",
+    "A second merit from the same teacher to the same student on one day",
+    "More than one merit for a student who already has a merit",
+    "Merits for one student from two different teachers on the same day"
+   ],
+   "correct": 1,
+   "misconceptions": [
+    "Misreads the key as limiting a teacher's dates",
+    null,
+    "Thinks every attribute must be unique on its own",
+    "Thinks no attribute in a composite key may repeat"
+   ],
+   "info": "Only the combination of key values must be unique. StudentID + TeacherID + DateAwarded rejects a second merit from the same teacher to the same student on the same day. AQA June 2025 6.1 (1 mark): under half of students gave this. Adding MeritID removed the problem.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 4: choosing an identifier",
+   "mode": "type",
+   "prompt": "Customer(?, FirstName, LastName, TelephoneNumber, Email). Type the best entity identifier to add.",
+   "script": "Typed recall. Accept CustomerID or another made-up ID.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 5",
+     "script": "A made-up ID. AQA rejects names and identifiers based on the phone number."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks names are unique",
+      "min": 20
+     },
+     "label": "Reteach: names repeat",
+     "script": "Names identify people in everyday life, so they feel like a key. But two customers can share a name, and the key has to be unique for every record that could ever be stored. One shared name breaks it.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "FirstName + LastName will always be unique if the shop is small.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks contact details are permanent and never shared",
+      "min": 20
+     },
+     "label": "Reteach: details change",
+     "script": "A phone number or email feels personal and unique. People change numbers, share family emails, and numbers get reused. A key should never need to change, so use a made-up CustomerID.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A customer's telephone number is a suitable primary key because it never changes.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: what makes a good key",
+     "script": "A good key is unique for every possible record, never changes and is always known. Test each candidate: name fails unique, phone fails never changes, email fails both. A made-up CustomerID passes all three.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the best identifier to add to Pet(Name, Species, OwnerID).",
+      "accept": [
+       "PetID",
+       "pet id",
+       "pet_id",
+       "petid"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "Name",
+         "pet name",
+         "name + species",
+         "name and species"
+        ],
+        "misconception": "Thinks names are unique"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "CustomerID",
+    "customer id",
+    "customer_id",
+    "custid",
+    "cust id",
+    "customer number",
+    "customernumber",
+    "customerno",
+    "customer no"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "name",
+      "firstname + lastname",
+      "firstname and lastname",
+      "first name and last name",
+      "lastname",
+      "full name",
+      "firstname lastname"
+     ],
+     "misconception": "Thinks names are unique"
+    },
+    {
+     "answers": [
+      "telephonenumber",
+      "telephone number",
+      "phone",
+      "phone number",
+      "email",
+      "email address"
+     ],
+     "misconception": "Thinks contact details are permanent and never shared"
+    }
+   ],
+   "info": "A key must be unique for every record that could be stored, should never change and must always be known. AQA June 2023 5.1 rejected FirstName + LastName and identifiers based on TelephoneNumber for Customer. Use CustomerID.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 5: redundancy",
+   "mode": "shapes",
+   "prompt": "Booking(BookingID, ShowingID, CustomerID, ScreenNumber). Showing(ShowingID, ScreenNumber, FilmID, ShowDate) already exists. Which attribute of Booking is redundant.",
+   "script": "AQA June 2023 5.1 examiners' report: ScreenNumber in Booking was the commonest error.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Going Deeper",
+     "script": "ScreenNumber. It was the commonest mistake in AQA's June 2023 design question."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a foreign key is redundant data",
+      "min": 25
+     },
+     "label": "Reteach: foreign keys are the links",
+     "script": "ShowingID also appears in Showing, so it looks like a copy. But it's the link: without it a booking doesn't know its showing. Redundant means you could already find the value through a key in this relation. ScreenNumber you can; ShowingID you can't.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "ShowingID in Booking is redundant because Showing already contains it.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a made-up ID adds nothing",
+      "min": 25
+     },
+     "label": "Reteach: the key is never redundant",
+     "script": "BookingID looks like an extra made-up number. It's the key: the one thing that picks out each booking. Removing it leaves Booking with no key, unless a composite key such as ShowingID + CustomerID is used.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Every relation needs an entity identifier.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks every link needs both foreign keys in one place",
+      "min": 25
+     },
+     "label": "Reteach: one link, one place",
+     "script": "It feels safe to store a link at both ends. One-to-many needs one foreign key, on the many side. CustomerID is that link for customers; removing it loses which customer made each booking.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Removing CustomerID from Booking loses which customer made each booking.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: the redundancy test",
+     "script": "For each attribute ask: can I already find this through a key in this relation. Booking has ShowingID. Showing gives the screen, the film and the date. So ScreenNumber, FilmID or ShowDate in Booking would all be redundant.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Order(OrderID, CustomerID, CustomerTown, OrderDate). Customer(CustomerID, Name, Town) exists. Which is redundant.",
+      "options": [
+       "CustomerTown",
+       "OrderID",
+       "OrderDate",
+       "CustomerID"
+      ],
+      "correct": 0
+     }
+    }
+   ],
+   "options": [
+    "BookingID",
+    "ShowingID",
+    "CustomerID",
+    "ScreenNumber"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Thinks a made-up ID adds nothing",
+    "Thinks a foreign key is redundant data",
+    "Thinks every link needs both foreign keys in one place",
+    null
+   ],
+   "info": "Redundant: an attribute that can already be found through a key in the same relation. Booking has ShowingID; Showing gives ScreenNumber. June 2023 5.1 examiners' report named ScreenNumber in Booking as the commonest mistake. Foreign keys aren't redundant: they are the links.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "What if an animal comes back",
+   "mode": "display",
+   "media": {
+    "type": "code",
+    "value": "AnimalLocation(AnimalID, ZooName, DateArrived, DateLeft)\nkey: AnimalID + ZooName\n\nA17  Chester    2021-03-01  2023-06-30\nA17  Whipsnade  2023-07-01  2025-01-31\nA17  Chester    2025-02-01  (still there)"
+   },
+   "prompt": "Animal A17 returns to Chester. Try to store the third row.",
+   "steps": [
+    "Row 3 has the same AnimalID + ZooName as row 1: the database rejects it.",
+    "The design assumed an animal never returns to a zoo it has left."
+   ],
+   "script": "Going beyond the prep: a changed condition. The key worked until real life did something new. Reveal the steps, then everyone types an answer to the next three.",
+   "info": "Based on AQA June 2022 Q7 (zoo database). A composite key on AnimalID + ZooName assumes an animal never returns to a zoo. Real data breaks keys that 'work' on today's rows, which is why keys are chosen from the rules of the real world, not from sample data.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the key breaks",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why AnimalID + ZooName can't be the key once animals can return to a zoo.",
+   "steps": [
+    "Model answer: the key must be unique for every record that could be stored. A second stay at the same zoo gives a record with the same AnimalID and ZooName, so it can't be stored without losing the first stay."
+   ],
+   "script": "Everyone types first. Show a strong and a weak answer without names. Listen for 'every record that could be stored'.",
+   "info": "Mark points to listen for: uniqueness applies to every possible record; the second stay repeats both key values; so it can't be inserted (or would overwrite the first). Credit 'the key would no longer be unique' only with the situation.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: two ways to fix it",
+   "mode": "type",
+   "long": true,
+   "prompt": "Give two different ways to change the key so returns can be stored, and say what each one assumes.",
+   "steps": [
+    "Model answer: add DateArrived to the key (AnimalID + ZooName + DateArrived), which assumes an animal never arrives at the same zoo twice on one day; or add a made-up StayID, which assumes nothing but needs the designer to stop duplicate stays some other way."
+   ],
+   "script": "Everyone types. Push for the assumption each fix makes. Every key is a rule about the real world.",
+   "info": "Fix 1: AnimalID + ZooName + DateArrived (assumes no two arrivals of one animal at one zoo on one day: reasonable). Fix 2: a surrogate StayID (always unique, but nothing then stops two identical stays being entered by mistake). Either is acceptable in an exam with a reason.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: link entities differ",
+   "mode": "type",
+   "long": true,
+   "prompt": "Membership(StudentID, ClubID) has the same kind of key. Explain when it is fine and when it would break.",
+   "steps": [
+    "Model answer: it's fine if a student joins each club once and membership has no history. If the school wants to record a student leaving and rejoining, the second membership repeats the key, so a date (or MembershipID) must be added."
+   ],
+   "script": "Everyone types, then cold call. Link back to Hinge 3: a composite key rules out exact repeats.",
+   "info": "Membership(StudentID, ClubID) is fine if each pairing happens once. Any link entity that needs history (rejoining, repeat loans, repeat bookings) needs a date or its own ID in the key. Same idea as June 2025 6.1.",
+   "minutes": 3
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: what I notice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "A vet's practice stores owners, pets and appointments. Each pet has one owner; an owner can have several pets. Each appointment is for one pet with one vet. Write entity descriptions for Owner, Pet and Appointment, showing identifiers and foreign keys. [4 marks]"
+   },
+   "steps": [
+    "Three entities named for me: Owner, Pet, Appointment.",
+    "Owner to Pet: one-to-many, so OwnerID goes in Pet.",
+    "Appointment: one pet, one vet, so PetID and VetID go in Appointment.",
+    "Rule out: names as identifiers.",
+    "Rule out: a list of pets inside Owner."
+   ],
+   "script": "Think aloud. Underline the relationship sentences: each pet has one owner, each appointment is for one pet. Those sentences place the foreign keys.",
+   "info": "Relationship sentences in the question ('each pet has one owner') decide where foreign keys go. Typical 4-mark scheme: one mark per relation with correct attributes, one for identifiers. Names as identifiers and lists of values lose marks.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: my plan",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "A vet's practice stores owners, pets and appointments. Each pet has one owner; an owner can have several pets. Each appointment is for one pet with one vet. Write entity descriptions for Owner, Pet and Appointment, showing identifiers and foreign keys. [4 marks]"
+   },
+   "steps": [
+    "1. A made-up ID for each entity.",
+    "2. One or two sensible attributes each.",
+    "3. Foreign keys on the many side: OwnerID in Pet, PetID in Appointment.",
+    "4. VetID in Appointment too, because one appointment has one vet."
+   ],
+   "script": "Plan the keys before the attributes. Each foreign key comes from reading a relationship sentence.",
+   "info": "Plan order: keys, then foreign keys from the relationship sentences, then a couple of attributes. Exam relations don't need every possible attribute, only sensible ones and the links.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: the finished answer",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "A vet's practice stores owners, pets and appointments. Each pet has one owner; an owner can have several pets. Each appointment is for one pet with one vet. Write entity descriptions for Owner, Pet and Appointment, showing identifiers and foreign keys. [4 marks]"
+   },
+   "steps": [
+    "Owner(OwnerID (key), Name, Phone) [1]",
+    "Pet(PetID (key), Name, Species, OwnerID) [1]",
+    "Appointment(AppointmentID (key), PetID, VetID, Date, Time) [1]",
+    "Every identifier is a made-up ID and every foreign key is on the many side. [1]"
+   ],
+   "script": "One relation per line. On paper you underline the key. Point at each foreign key and say which sentence in the question put it there.",
+   "info": "On paper the identifier is underlined; on the board '(key)' stands in for underlining. Accept other sensible attribute names. Appointment could also be keyed on VetID + Date + Time.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Your turn",
+   "mode": "type",
+   "long": true,
+   "media": {
+    "type": "text",
+    "value": "A dance school stores pupils, classes and enrolments. A pupil can take several classes and a class has many pupils. Each class is run by one teacher. Write entity descriptions for Pupil, Class and the relation that stores enrolments. [4 marks]"
+   },
+   "prompt": "Your turn. Same method: relationship sentences first, then keys, then attributes.",
+   "steps": [
+    "Model answer: Pupil(PupilID (key), Name, ...) [1]; Class(ClassID (key), Style, Day, TeacherID) [1]; Enrolment(PupilID, ClassID (composite key)) [1]; the many-to-many is resolved by Enrolment and TeacherID is a foreign key in Class [1]."
+   ],
+   "script": "Five minutes, on their own. Show two answers without names: one with a link entity, one with a list of classes. Then reveal the model.",
+   "info": "Mark points: Pupil with PupilID (1); Class with ClassID and TeacherID (1); Enrolment(PupilID, ClassID) with composite key (1); explains the link entity resolves the many-to-many / TeacherID is a foreign key (1). Common error: ClassIDs listed inside Pupil.",
+   "minutes": 5
+  },
+  {
+   "section": "compare",
+   "title": "Two answers side by side",
+   "mode": "shapes",
+   "media": {
+    "type": "compare",
+    "left": {
+     "title": "Answer A",
+     "value": "The ProductID must be unique for every product."
+    },
+    "right": {
+     "title": "Answer B",
+     "value": "Each product is only supplied by one supplier."
+    }
+   },
+   "prompt": "Question: Product(ProductID, ProductName, SupplierID). State an assumption made in the design. [1 mark] Vote: which answer scores. Then explain the key difference.",
+   "options": [
+    "Both answers score the mark",
+    "Answer A scores the mark",
+    "Answer B scores the mark",
+    "Neither answer scores the mark"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks any true statement about the relation scores",
+    "Thinks a property of keys is a design assumption",
+    null,
+    "Thinks the assumption must mention the key"
+   ],
+   "steps": [
+    "Model answer: B reads the foreign key as a rule about the real world: one SupplierID per product means one supplier per product. A states what every primary key does, which is true of every design, so it isn't an assumption this design makes."
+   ],
+   "script": "Vote first, then pairs for one minute, then cold call. AQA June 2024 8.1: most students got this, so push for why A fails.",
+   "info": "AQA June 2024 8.1 mark scheme: each product is supplied by only one supplier. A is a statement true of every key, so it isn't an assumption about this business. Most students got this question right.",
+   "minutes": 4
+  },
+  {
+   "section": "bridge",
+   "title": "Bridge task: driving school",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "A driving school: each lesson has one instructor, one learner and one car, at a date and time.\nInstructors can drive several cars and each car is used by several instructors.\nWrite the entity descriptions with keys and foreign keys."
+   },
+   "steps": [
+    "Entities: Instructor, Learner, Car, Lesson.",
+    "Instructor(InstructorID (key), Name), Learner(LearnerID (key), Name), Car(CarReg (key), Model).",
+    "Lesson(LessonID (key), InstructorID, LearnerID, CarReg, Date, Time): three foreign keys, one per 'one'.",
+    "Instructors and cars are many-to-many, so add InstructorCar(InstructorID, CarReg (composite key)).",
+    "Check: every many-to-many resolved, every foreign key on the many side, no names as keys."
+   ],
+   "script": "Same type as the worksheet's hardest question. Do step 1 together, take step 2 from the class, then they finish steps 3 to 5 alone before you reveal.",
+   "info": "Worked design: Instructor, Learner, Car(CarReg), Lesson(LessonID, InstructorID, LearnerID, CarReg, Date, Time), InstructorCar(InstructorID, CarReg). Mirrors the worksheet's music school question (4 marks), which adds a teacher-instrument link entity.",
+   "minutes": 6
+  },
+  {
+   "section": "exit",
+   "title": "Exit 1: foreign key",
+   "mode": "type",
+   "prompt": "Each film has many showings and each showing is of one film. Type the relation that holds the foreign key: Film or Showing.",
+   "accept": [
+    "Showing",
+    "showing relation",
+    "the showing relation",
+    "showing table"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "Film",
+      "film relation",
+      "the film relation"
+     ],
+     "misconception": "Puts the foreign key on the 'one' side"
+    }
+   ],
+   "script": "On your own, no discussion. Names behind wrong answers come in the end-of-lesson email.",
+   "info": "Showing holds FilmID. A wrong answer here after Hinge 1 means the 'one value per attribute' reason hasn't landed: their names are in the summary email.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Exit 2: a key's limitation",
+   "mode": "shapes",
+   "prompt": "Loan(BookID, MemberID, DateOut) is keyed on BookID + MemberID. What can this design never store.",
+   "options": [
+    "One member borrowing two different books",
+    "A book being lent out on a weekend",
+    "Two different members borrowing the same book",
+    "A member borrowing the same book a second time"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Thinks every attribute must be unique on its own",
+    "Reads a limitation into an attribute outside the key",
+    "Thinks no attribute in a composite key may repeat",
+    null
+   ],
+   "script": "On your own. If more than a fifth get this wrong, start next lesson with Hinge 3's reteach.",
+   "info": "BookID + MemberID can't repeat, so a member can never borrow the same book twice. Different members, or different books, are fine. Ties to Hinge 3 and Going Deeper.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: E-R modelling, relationships and keys.\nCheck → Challenge → Apply → Create."
+   },
+   "script": "Open the worksheet in admin. Spend the time on the music school design and the code task. End the board when the lesson finishes.",
+   "info": "The worksheet: Check (keys, degrees), Challenge (limitation, assumption, redundancy), Apply (music school design, be the examiner, spot the mistakes, check digits link, C# key checker), Create (trip system). Follow-up tasks are set automatically on any 3+ mark answer that drops marks.",
+   "minutes": 7
+  }
+ ]
+}
