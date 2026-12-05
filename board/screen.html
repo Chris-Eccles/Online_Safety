@@ -33,9 +33,9 @@
   }
   function build() {
     var r = data, sc = r.scene, mode = sc.mode;
-    var h = '<h1 class="bd-title">' + (r.check ? '<span class="bd-banner check">Check question</span> ' : "") + esc(r.check && sc.title === "Check question" ? "" : sc.title || "") + (r.correct != null ? '<span class="bd-banner">Answer shown</span>' : "") + '</h1>';
+    var h = '<h1 class="bd-title">' + (r.check ? '<span class="bd-banner check">Check question</span> ' : "") + (r.round === 2 ? '<span class="bd-banner round">Vote again</span> ' : "") + esc(r.check && sc.title === "Check question" ? "" : sc.title || "") + (r.correct != null ? '<span class="bd-banner">Answer shown</span>' : "") + '</h1>';
     if (r.overlay === "response") {
-      h += (sc.prompt ? '<p class="bd-prompt" style="margin:0 0 12px">' + esc(sc.prompt) + '</p>' : "") + '<div class="bd-response"><small>One answer from the class</small><p>' + esc(r.response || "") + '</p></div>';
+      h += (sc.prompt ? '<p class="bd-prompt" style="margin:0 0 12px">' + esc(sc.prompt) + '</p>' : "") + '<div class="bd-response"><small>One answer from the class</small><p' + (String(r.response || "").length > 80 ? ' class="long"' : "") + '>' + esc(r.response || "") + '</p></div>';
     } else if (r.overlay === "chart" && (mode === "shapes" || mode === "tf" || mode === "type")) {
       h += (sc.prompt ? '<p class="bd-prompt" style="margin:0 0 12px">' + esc(sc.prompt) + '</p>' : "") + '<div id="chart"></div>';
     } else {
@@ -44,7 +44,7 @@
       if (r.steps) h += '<div class="bd-stepbox">' + (r.steps.length ? B.steps(r.steps) : '<p class="bd-meta" style="margin:0">Steps appear here one at a time.</p>') + '</div>';
       if (mode === "shapes" || mode === "tf") h += '<div class="bd-opts">' + B.choices(mode).map(function (c, i) {
         return '<div class="bd-opt' + (r.correct != null && Number(r.correct) === i ? " right" : "") + '" style="--kc:' + c.c + '"><span class="g" aria-hidden="true">' + c.g + '</span>' + esc((sc.options && sc.options[i]) || c.name) + '</div>'; }).join("") + '</div>';
-      if (mode === "type") h += r.correct != null ? '<div class="bd-response ok"><small>Answer</small><p>' + esc(r.correct) + '</p></div>' : '<p class="bd-typehint">Type your answer on your device.</p>';
+      if (mode === "type") h += sc.long ? '<p class="bd-typehint">Write your answer on your device.</p>' : r.correct != null ? '<div class="bd-response ok"><small>Answer</small><p>' + esc(r.correct) + '</p></div>' : '<p class="bd-typehint">Type your answer on your device.</p>';
     }
     if (r.overlay === "chart" && mode === "type" && r.correct != null) h += '<div class="bd-response ok" style="margin-top:14px"><small>Answer</small><p>' + esc(r.correct) + '</p></div>';
     h += '<div class="bd-foot"><span>Join at <b style="color:#fff">abity.co.uk/board</b></span><span id="foot"></span><span>' + esc(r.group) + ' · slide ' + (r.idx + 1) + ' of ' + r.of + '</span></div>';

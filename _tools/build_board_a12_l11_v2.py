@@ -37,27 +37,29 @@ S = []
 # ---------- opener ----------
 S.append({"section": "hinge", "title": "Caesar and Vernam", "mode": "display",
   "media": {"type": "text", "value": "Two symmetric ciphers at opposite extremes.\nCaesar: cracked in moments.\nVernam: perfectly secure, if the key is used properly."},
-  "script": "Join at abity.co.uk/board. You did the prep, so I'm not reteaching it. Five quick questions first. Answer on your own, then I'll decide where we go next."})
+  "script": "Join at abity.co.uk/board. You did the prep, so I'm not reteaching it. Five quick questions first. Answer on your own, then tap how sure you are. Anyone who hasn't finished the prep gets a catch-up task on their screen."})
 
 # ---------- 1. HINGE QUESTIONS ----------
-S.append({"section": "hinge", "title": "Hinge 1: wrap round", "mode": "shapes",
-  "prompt": "Encrypt SECURITY with a Caesar key of 4.",
+S.append({"section": "hinge", "title": "Hinge 1: wrap round", "mode": "type",
+  "prompt": "Encrypt SECURITY with a Caesar key of 4. Type the ciphertext.",
   "media": {"type": "text", "value": "SECURITY, key 4"},
-  "options": [SEC, SEC_WRAP, SEC_START, SEC_BACK], "correct": 0,
-  "misconceptions": [None, "Loses a step when wrapping from Z back to A", "Counts the starting letter as the first step of the shift", "Shifts backwards: mixes up encrypting and decrypting"],
+  "accept": [SEC],
+  "wrong": [{"answers": [SEC_WRAP], "misconception": "Loses a step when wrapping from Z back to A"},
+            {"answers": [SEC_START], "misconception": "Counts the starting letter as the first step of the shift"},
+            {"answers": [SEC_BACK], "misconception": "Shifts backwards: mixes up encrypting and decrypting"}],
   "script": f"AQA June 2023 3.1. Most wrong answers had one slip, on the Y. {SEC_WRAP}: the Y only moved 3. {SEC_START}: every letter moved 3. {SEC_BACK}: shifted the wrong way.",
   "routes": [
     {"trigger": {"type": "correct", "min": 80}, "label": "Skip ahead to Hinge 2",
      "script": "Nearly all of you wrapped the Y round correctly. Moving on."},
-    {"trigger": {"type": "wrong", "misconception": "Loses a step when wrapping from Z back to A", "min": 25}, "label": "Reteach: the wrap-round",
+    {"trigger": {"type": "wrong", "misconception": "Loses a step when wrapping from Z back to A", "min": 20}, "label": "Reteach: the wrap-round",
      "script": "This feels right because Z looks like the end of the line, so the jump to A doesn't feel like a move. It is a move. Count on your fingers from Y: Z is one, A is two, B is three, C is four. Every step counts, including Z to A.",
      "check": {"mode": "shapes", "prompt": "Encrypt XYZ with a Caesar key of 3.", "options": [XYZ, caesar("XYZ", 2), caesar("XYZ", 4), caesar("XYZ", -3)], "correct": 0,
                "misconceptions": [None, "Loses a step at the wrap-round", "Adds an extra step", "Shifts backwards"]}},
-    {"trigger": {"type": "wrong", "misconception": "Counts the starting letter as the first step of the shift", "min": 25}, "label": "Reteach: where the count starts",
+    {"trigger": {"type": "wrong", "misconception": "Counts the starting letter as the first step of the shift", "min": 20}, "label": "Reteach: where the count starts",
      "script": "Counting the letter you start on feels natural, like counting stairs from the one you're standing on. A shift of 4 means 4 moves. S to T is the first move. So S becomes W, not V. Put your finger on S and say one as you land on T.",
      "check": {"mode": "type", "prompt": "Encrypt the letter S with a Caesar key of 4. Type one letter.", "accept": ["W"],
                "wrong": [{"answers": ["V"], "misconception": "Still counting the starting letter"}, {"answers": ["O"], "misconception": "Shifts backwards"}]}},
-    {"trigger": {"type": "wrong", "misconception": "Shifts backwards: mixes up encrypting and decrypting", "min": 25}, "label": "Reteach: which way to shift",
+    {"trigger": {"type": "wrong", "misconception": "Shifts backwards: mixes up encrypting and decrypting", "min": 20}, "label": "Reteach: which way to shift",
      "script": "Both directions use the same key, so it's easy to swap them. Encrypting moves forward through the alphabet. Decrypting moves back by the same number. Forward to hide, back to read.",
      "check": {"mode": "type", "prompt": f"Decrypt {KHOOR}. The Caesar key is 3.", "accept": ["HELLO"],
                "wrong": [{"answers": [caesar(KHOOR, 3)], "misconception": "Shifted forward instead of back"}]}},
@@ -68,7 +70,7 @@ S.append({"section": "hinge", "title": "Hinge 1: wrap round", "mode": "shapes",
 
 S.append({"section": "hinge", "title": "Hinge 2: the shared weakness", "mode": "shapes",
   "prompt": "A substitution cipher swaps each letter using a randomly arranged alphabet. Which weakness does it share with the Caesar cipher?",
-  "options": ["Each letter is always replaced by the same letter, so frequency analysis works", "It has only 25 keys", "It can be cracked by trying every key in seconds", "Its method is public, so anyone can undo it"],
+  "options": ["Each letter always becomes the same letter, so frequency analysis works", "It has only 25 possible keys, so an attacker can try every one of them", "Brute force cracks it in seconds, because computers try keys so quickly", "Its method is public, so anyone who knows the method can easily undo it"],
   "correct": 0,
   "misconceptions": [None, "Assumes every substitution cipher has as few keys as Caesar", "Thinks brute force works whatever the number of keys", "Thinks security comes from keeping the method secret"],
   "script": "AQA June 2023 3.2. The examiners said the common error was few keys or brute force. True of Caesar, false here: this cipher has about 4 × 10²⁶ keys.",
@@ -116,29 +118,33 @@ S.append({"section": "hinge", "title": "Hinge 3: the Vernam operation", "mode": 
      "check": {"mode": "type", "prompt": "What is 1 XOR 0?", "accept": ["1"], "wrong": [{"answers": ["0"], "misconception": "Thinks different bits give 0"}]}}]})
 
 S.append({"section": "hinge", "title": "Hinge 4: what perfect security needs", "mode": "shapes",
-  "prompt": "Which of these is NOT needed for the Vernam cipher to be perfectly secure?",
-  "options": ["The algorithm is kept secret", "The key is truly random", "The key is used only once", "The key is at least as long as the plaintext"], "correct": 0,
-  "misconceptions": [None, "Thinks any unpredictable-looking key will do", "Thinks a secret key can safely be reused", "Thinks a short key can be repeated to cover the message"],
-  "script": "The method is public. All four conditions are about the key: truly random, at least as long as the message, used once, kept secret.",
+  "prompt": "A Vernam key is truly random, kept secret and at least as long as the message. Which other condition gives perfect security?",
+  "options": ["The key is used only once, then destroyed", "The XOR method is kept secret from attackers", "The key is changed at least once every week", "The key is at least twice as long as the message"], "correct": 0,
+  "misconceptions": [None, "Thinks the method must be kept secret", "Thinks changing the key regularly is enough", "Thinks a longer key adds more security"],
+  "script": "The fourth condition is the key is used once. The method is public, a weekly key is reused all week, and extra length adds nothing once the key covers the message.",
   "routes": [
     {"trigger": {"type": "correct", "min": 80}, "label": "Skip ahead to Hinge 5",
      "script": "Good. Say the key every time in the exam. AQA gave no mark for 'it must be used once'."},
-    {"trigger": {"type": "wrong", "misconception": "Thinks any unpredictable-looking key will do", "min": 25}, "label": "Reteach: truly random",
-     "script": "A key that looks random feels good enough. But most computer 'random' numbers come from a formula and a seed. If an attacker can work out the seed, they can rebuild the key. Truly random means every key is equally likely, and that's what makes every message equally likely.",
-     "check": check_tf("A key made by a pseudo-random number generator gives the Vernam cipher perfect security.", 1)},
-    {"trigger": {"type": "wrong", "misconception": "Thinks a secret key can safely be reused", "min": 25}, "label": "Reteach: used only once",
-     "script": "If nobody else knows the key, reusing it feels safe. It isn't. XOR two ciphertexts made with the same key and the key cancels out. The attacker gets the two messages XORed together without ever seeing the key. We'll prove it in Going Deeper.",
-     "check": check_tf("If the same Vernam key encrypts two messages, an attacker can learn something about them without knowing the key.", 0)},
-    {"trigger": {"type": "wrong", "misconception": "Thinks a short key can be repeated to cover the message", "min": 25}, "label": "Reteach: as long as the message",
-     "script": "Repeating a short key feels like using it once per character. It's actually reusing the key. Every repeat gives the attacker two bits of plaintext XORed with the same key bit. Each plaintext bit needs its own fresh key bit.",
-     "check": check_tf("A 4-character Vernam key can safely encrypt a 12-character message if it is repeated three times.", 1)},
+    {"trigger": {"type": "wrong", "misconception": "Thinks the method must be kept secret", "min": 25}, "label": "Reteach: the method is public",
+     "script": "Hiding the method feels like extra protection. But XOR is in every textbook, and the Vernam cipher is still perfectly secure. All the secrecy is in the key. If the security relied on hiding the method, one leak would break every message.",
+     "check": check_tf("The Vernam cipher's security comes from the key, not from hiding the XOR method.", 0)},
+    {"trigger": {"type": "wrong", "misconception": "Thinks changing the key regularly is enough", "min": 25}, "label": "Reteach: once means once",
+     "script": "Changing the key every week sounds careful. But every message sent that week uses the same key, so that key is reused many times. XOR any two of those ciphertexts and the key cancels out. Each message needs its own fresh key.",
+     "check": check_tf("Using one Vernam key for every message sent in a single day is safe.", 1)},
+    {"trigger": {"type": "wrong", "misconception": "Thinks a longer key adds more security", "min": 25}, "label": "Reteach: long enough is enough",
+     "script": "Longer keys usually mean more security, so this feels right. Here, each plaintext bit is XORed with one key bit. Once every bit has its own random key bit, extra key is never used. What matters is that no key bit is ever used twice.",
+     "check": {"mode": "shapes", "prompt": "A message is 10 characters long. Which Vernam key gives perfect security?",
+               "options": ["10 random characters, used once", "20 random characters, used twice", "5 random characters, repeated", "10 characters from a dictionary"], "correct": 0,
+               "misconceptions": [None, "Thinks extra length makes reuse safe", "Thinks a short key can be repeated", "Thinks any key of the right length will do"]}},
     {"trigger": {"type": "split", "max": 40}, "label": "Full reteach: the spy's notepad",
      "script": "Fresh example. A spy and their handler each have the same pad of random letters. Each message uses a fresh page, as long as the message, and the page is burned afterwards. Random, long enough, once, secret. Nothing in that story needs the method to be hidden.",
-     "check": {"mode": "shapes", "prompt": "Which condition is about the algorithm, not the key?", "options": ["None of them", "Truly random", "Used only once", "At least as long as the plaintext"], "correct": 0}}]})
+     "check": {"mode": "type", "prompt": "How many times can a Vernam key be used? Type a word or a number.",
+               "accept": ["once", "only once", "one", "1", "one time", "used once", "used only once"],
+               "wrong": [{"answers": ["twice", "two", "2"], "misconception": "Thinks a key can be reused once"}, {"answers": ["unlimited", "any", "as many as you like", "many"], "misconception": "Thinks a secret key can be reused"}]}}]})
 
 S.append({"section": "hinge", "title": "Hinge 5: computational security", "mode": "shapes",
   "prompt": "A cipher with a 256-bit key is computationally secure. What does this mean?",
-  "options": ["It could be broken in theory, but it would take far too long in practice", "It can never be broken", "It is secure because a computer runs it", "It stays secure however fast computers become"], "correct": 0,
+  "options": ["It could be broken in theory, but it would take far too long in practice", "It can never be broken, however much time or computing power is used", "It is secure because a computer is needed to encrypt and decrypt it", "It stays just as secure however fast computers become in the future"], "correct": 0,
   "misconceptions": [None, "Confuses computational security with perfect security", "Reads 'computational' as 'done by a computer'", "Thinks faster hardware makes no difference to it"],
   "script": "Spec: every cipher except Vernam can in theory be broken, given enough ciphertext and time.",
   "routes": [
@@ -149,7 +155,7 @@ S.append({"section": "hinge", "title": "Hinge 5: computational security", "mode"
      "check": check_tf("A computationally secure cipher can be broken in theory, given enough time.", 0)},
     {"trigger": {"type": "wrong", "misconception": "Reads 'computational' as 'done by a computer'", "min": 25}, "label": "Reteach: what 'computational' means",
      "script": "The word computational makes it sound like it's about using a computer. It's about the computation an attacker would need. Secure because the amount of work to break it is impractically large.",
-     "check": {"mode": "shapes", "prompt": "'Computationally secure' describes…", "options": ["How much work it takes to break the cipher", "Which computer runs the cipher", "How fast the cipher encrypts", "Whether the cipher uses binary"], "correct": 0}},
+     "check": {"mode": "shapes", "prompt": "'Computationally secure' describes…", "options": ["How much work it takes to break the cipher", "Which computer is used to run the cipher", "How quickly the cipher encrypts a message", "Whether the cipher works on binary or letters"], "correct": 0}},
     {"trigger": {"type": "wrong", "misconception": "Thinks faster hardware makes no difference to it", "min": 25}, "label": "Reteach: faster computers erode it",
      "script": "Big key numbers feel permanent. But computational security is a race. Every time hardware gets faster, the time to break the cipher drops. Keys that were safe in the 1990s are cracked today. Only a properly used one-time pad doesn't care how fast the attacker's computer is.",
      "check": check_tf("Faster computers can make a computationally secure cipher less secure.", 0)},
@@ -162,19 +168,19 @@ S.append({"section": "deeper", "title": "What if the key is used twice?", "mode"
   "media": {"type": "code", "value": f"Key K        {Z}   (Z)\n\nMessage M1   {H}   (H)\nC1 = M1 XOR K {C_HZ}\n\nMessage M2   {E}   (E)\nC2 = M2 XOR K {C_EZ}\n\nC1 XOR C2    {xor(C_HZ, C_EZ)}\nM1 XOR M2    {xor(H, E)}"},
   "prompt": "The same key encrypted two messages. Compare the last two rows.",
   "steps": ["C1 XOR C2 and M1 XOR M2 are identical.", "The attacker never saw the key, but now holds the two messages XORed together."],
-  "script": "Going beyond the prep: a changed condition. Same key, two messages. Reveal the steps once they've compared the bottom two rows. Then cold call on the next three slides."})
-S.append({"section": "deeper", "title": "Explain why: the key cancels", "mode": "display",
+  "script": "Going beyond the prep: a changed condition. Same key, two messages. Reveal the steps once they've compared the bottom two rows. Everyone types an answer to each of the next three."})
+S.append({"section": "deeper", "title": "Explain why: the key cancels", "mode": "type", "long": True,
   "prompt": "Explain why C1 XOR C2 gives the attacker M1 XOR M2.",
   "steps": ["Model answer: C1 XOR C2 = M1 XOR K XOR M2 XOR K. K XOR K = 0, and anything XOR 0 is unchanged. So the key cancels and M1 XOR M2 is left."],
-  "script": "Cold call. Thinking time first, then name someone. Listen for 'K XOR K is 0'. Reveal the model answer after two or three answers."})
-S.append({"section": "deeper", "title": "Explain why: one message gives away the other", "mode": "display",
+  "script": "Everyone types an answer first, then cold call. Pick a strong and a weak answer to show without names. Listen for 'K XOR K is 0'. Reveal the model answer after two or three answers."})
+S.append({"section": "deeper", "title": "Explain why: one message gives away the other", "mode": "type", "long": True,
   "prompt": "The attacker guesses that M1 starts 'Dear'. Explain why this reveals the start of M2.",
   "steps": ["Model answer: the attacker XORs their guess of M1 with M1 XOR M2. M1 XOR M1 cancels, leaving M2. So one known or guessed message unlocks the other, with no key needed."],
-  "script": "Cold call. Push for the mechanism, not 'they can work it out'. This is why the key must be used only once."})
-S.append({"section": "deeper", "title": "Explain why: random, not just long", "mode": "display",
+  "script": "Everyone types, then cold call. Push for the mechanism, not 'they can work it out'. This is why the key must be used only once."})
+S.append({"section": "deeper", "title": "Explain why: random, not just long", "mode": "type", "long": True,
   "prompt": "A key is as long as the message and used once, but it comes from a predictable number generator. Explain why the cipher is no longer perfectly secure.",
   "steps": ["Model answer: perfect security needs every key to be equally likely, so that every plaintext is equally likely. A predictable generator makes some keys far more likely, so the ciphertext now gives the attacker information about the plaintext."],
-  "script": "Cold call. Edge case: three conditions met, one missed. Link back to the spec: the key is chosen uniformly at random, so the ciphertext is uniformly distributed."})
+  "script": "Everyone types, then cold call. Edge case: three conditions met, one missed. Link back to the spec: the key is chosen uniformly at random, so the ciphertext is uniformly distributed."})
 
 # ---------- 3. MODELLED EXAM ANSWER ----------
 EXQ = "Explain why the Vernam cipher is considered to offer perfect security. [3 marks]"
@@ -195,15 +201,22 @@ S.append({"section": "modelled", "title": "Exam question: the finished answer", 
             "This means every possible plaintext of that length is equally likely to have produced the ciphertext: the ciphertext is uniformly distributed. [1]",
             "So the ciphertext gives an attacker no information about the plaintext. Trying every key just produces every possible message, with no way to tell which one was sent. [1]"],
   "script": "Write it with them, one sentence per mark. Point out 'the key' every time, never 'it'. Then ask which sentence they'd have missed."})
+S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+  "media": {"type": "text", "value": "Explain why the Caesar cipher does not offer perfect security. [3 marks]"},
+  "prompt": "Your turn. Use the same chain: cause, effect, consequence. One sentence per mark.",
+  "steps": ["Model answer: there are only 25 possible keys [1], so an attacker can try every key and see which one gives readable text [1]. Also each letter always becomes the same letter, so the ciphertext keeps the plaintext's letter frequencies and reveals information about it [1]."],
+  "script": "Five minutes, on their own. Show two answers without names: one strong, one that lists facts with no because. Then reveal the model."})
 
 # ---------- 4. COMPARE AND CONTRAST ----------
-S.append({"section": "compare", "title": "Two answers side by side", "mode": "display",
+S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+  "options": ["Answer A scores more", "Answer B scores more", "They score the same", "Neither of them scores"], "correct": 1,
+  "misconceptions": ["Thinks 'not random enough' names a weakness", None, "Thinks the 25 keys point is all that counts", "Thinks both answers are too vague to score"],
   "media": {"type": "compare",
             "left": {"title": "Answer A: 1 mark", "value": "There are only 25 keys so it is easy to crack. Also the letters are not random enough."},
             "right": {"title": "Answer B: 2 marks", "value": "There are only 25 possible keys, so an attacker can try every key in moments (brute force).\nEach letter is always encrypted to the same letter, so frequency analysis can be used."}},
-  "prompt": "Question: Explain why the Caesar cipher is easily cracked. [2 marks]  Explain the key difference between A and B.",
+  "prompt": "Question: Explain why the Caesar cipher is easily cracked. [2 marks] Vote: which answer scores more marks. Then explain the key difference.",
   "steps": ["Model answer: both use the 25 keys point, but B gives a second, different weakness with its consequence: the same letter always maps to the same letter, so frequency analysis works. A's second point, 'not random enough', is vague and names no way of cracking the cipher, so it scores nothing."],
-  "script": "Pairs for one minute, then cold call. Listen for 'different reason' and 'consequence'. Reveal the model answer. Link to Hinge 2: frequency analysis is the weakness that survives a bigger key space."})
+  "script": "Vote first, then pairs for one minute, then cold call. Listen for 'different reason' and 'consequence'. Reveal the model answer. Link to Hinge 2: frequency analysis is the weakness that survives a bigger key space."})
 
 # ---------- 5. BRIDGE TASK (same type as the hardest worksheet question: the reused key) ----------
 S.append({"section": "bridge", "title": "Bridge task: crack a reused key", "mode": "display",
@@ -214,9 +227,21 @@ S.append({"section": "bridge", "title": "Bridge task: crack a reused key", "mode
             f"{REC} is {int(REC, 2)} in denary, which is ASCII L. The second letter is L.",
             "Why it matters: the attacker found M2 without ever knowing the key. So the key must be used only once."],
   "script": "Same type as the worksheet's hardest question. Fade the support: do step 1 together, ask the class for step 2, reveal step 3 only if needed, then they finish steps 4 and 5 alone before you reveal."})
-S.append({"section": "bridge", "title": "Worksheet time", "mode": "display",
+ZOOM = caesar("ZOOM", 5); assert ZOOM == "ETTR"
+S.append({"section": "exit", "title": "Exit 1: Caesar", "mode": "type",
+  "prompt": "Encrypt ZOOM with a Caesar key of 5. Type the ciphertext.", "accept": [ZOOM],
+  "wrong": [{"answers": ["D" + ZOOM[1:]], "misconception": "Loses a step when wrapping from Z back to A"},
+            {"answers": [caesar("ZOOM", 4)], "misconception": "Counts the starting letter as the first step of the shift"},
+            {"answers": [caesar("ZOOM", -5)], "misconception": "Shifts backwards: mixes up encrypting and decrypting"}],
+  "script": "On your own, no discussion. This checks whether the wrap-round reteach worked."})
+S.append({"section": "exit", "title": "Exit 2: a reused key", "mode": "shapes",
+  "prompt": "Two messages were encrypted with the same Vernam key. What can an attacker work out without the key?",
+  "options": ["The two messages XORed together", "The key, by XORing the two ciphertexts", "Nothing: each message is still perfectly secure", "The first message, but never the second one"], "correct": 0,
+  "misconceptions": [None, "Thinks C1 XOR C2 gives the key", "Thinks reusing a key keeps perfect security", "Thinks one message can't reveal the other"],
+  "script": "On your own. If more than a fifth get this wrong, start next lesson with the Going Deeper slides again."})
+S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
   "media": {"type": "text", "value": "Open the worksheet: Encryption: Caesar and Vernam.\nCheck → Challenge → Apply → Create."},
-  "script": "Open the worksheet in admin. Then end the board so its answers and names are deleted."})
+  "script": "Open the worksheet in admin. End the board when the lesson finishes: the summary email comes to you, then every answer and name is deleted."})
 
 # ---------- background for the teacher (laptop only) ----------
 INFO = {
@@ -224,7 +249,7 @@ INFO = {
  "Hinge 1: wrap round": f"Caesar: shift every letter by the key, wrapping Z round to A, so it works mod 26. SECURITY with key 4: S→W, E→I, C→G, U→Y, R→V, I→M, T→X, Y→C, giving {SEC}. Only Y needs to wrap (Y, Z, A, B, C). AQA 7517/2 June 2023 3.1 was worth 1 mark, all letters right. Only 25 useful keys (0 and 26 change nothing).",
  "Hinge 2: the shared weakness": "Any simple substitution cipher maps each plaintext letter to one fixed ciphertext letter, so letter frequencies survive encryption and frequency analysis works (E is about 12% of English text, then T, A, O). A random-alphabet substitution has 26! (about 4 × 10²⁶) keys, so brute force is useless against it, unlike Caesar's 25. June 2023 3.2: 'few keys' or 'brute force' got no mark because they are not true of both ciphers. 3.3 (why it is harder than Caesar): more keys, or knowing one letter's mapping reveals nothing about the others. 'More random' on its own was too vague.",
  "Hinge 3: the Vernam operation": "Vernam (one-time pad) works on binary codes: each plaintext bit is XORed with the matching key bit. XOR truth table: 0⊕0=0, 0⊕1=1, 1⊕0=1, 1⊕1=0 (same gives 0, different gives 1). XOR is its own inverse: (P ⊕ K) ⊕ K = P, so decrypting uses the same operation and the same key. AND and OR can't be undone like this: AND with a key bit of 0 always gives 0, OR with a key bit of 1 always gives 1, so information is lost.",
- "Hinge 4: what perfect security needs": "Perfect security needs all four key conditions: truly random (every key equally likely), at least as long as the plaintext, used only once, kept secret (known only to sender and receiver). The algorithm (XOR) is public. June 2023 3.4: about half the cohort got 2/2; the commonest loss was writing 'it must be used once' instead of 'the key'. Pseudo-random generators are deterministic from a seed, so they are not truly random.",
+ "Hinge 4: what perfect security needs": "Perfect security needs all four key conditions: truly random (every key equally likely), at least as long as the plaintext, used only once, kept secret (known only to sender and receiver). The algorithm (XOR) is public. A key changed weekly is still reused for every message that week. Extra key length beyond the message adds nothing. June 2023 3.4: about half the cohort got 2/2; the commonest loss was writing 'it must be used once' instead of 'the key'.",
  "Hinge 5: computational security": "Spec wording: Vernam is the only cipher mathematically proved to be completely secure; every other cipher's worth rests on computational security. In theory any of them can be broken given enough ciphertext and time, but with a big enough key the time is impractical. Faster hardware (and better attacks) shrink that time, which is why key lengths grow over the years. A properly used one-time pad is unaffected by computing power.",
  "What if the key is used twice?": f"XOR rules used here: K ⊕ K = 0, X ⊕ 0 = X, and XOR can be done in any order. C1 = M1 ⊕ K and C2 = M2 ⊕ K, so C1 ⊕ C2 = M1 ⊕ M2. Worked numbers on the slide: H ({H}) and E ({E}) with key Z ({Z}). Historical link: the Venona project broke Soviet messages in the 1940s because one-time pad pages had been reused.",
  "Explain why: the key cancels": "C1 ⊕ C2 = (M1 ⊕ K) ⊕ (M2 ⊕ K) = M1 ⊕ M2 ⊕ (K ⊕ K) = M1 ⊕ M2 ⊕ 0 = M1 ⊕ M2. Bit by bit: wherever the key bit is 1 it flips both messages' bits, and flipping twice undoes it. Credit any answer that says the key cancels because K XOR K is 0.",
@@ -235,7 +260,10 @@ INFO = {
  "Exam question: the finished answer": "Three sentences, one per mark, each starting from the previous one. 'The key' is named every time. Common ways to lose marks: listing conditions with no reason, 'it can't be cracked' (restates the question), and vague use of 'random' about the method rather than the key.",
  "Two answers side by side": "Mark scheme points for 'why Caesar is easily cracked' (2 marks): only 25 keys (1), so every key can be tried quickly / brute force (1); each letter always becomes the same letter (1), so frequency analysis works (1). Max 2. Answer A gets 1 for the 25 keys point. 'Not random enough' names no weakness, so it scores nothing.",
  "Bridge task: crack a reused key": f"Worked values: key K = {K}, M1 = I ({M1}), M2 = L ({M2}). C1 = {C1}, C2 = {C2}. C1 ⊕ C2 = {C12} = M1 ⊕ M2. M1 ⊕ {C12} = {REC} = 76 = 'L'. The worksheet's hardest question (3 marks) asks what C1 XOR C2 gives the attacker and why it matters: the key cancels (1), giving M1 XOR M2 (1), so a known or guessed message reveals the other and the key must only be used once (1).",
- "Worksheet time": "The worksheet runs Check, Challenge, Apply, Create. Apply includes the reused-key question just modelled in the Bridge Task, a Be the Examiner on the 'it must be used once' wording, and a C# Caesar program. Ending the board deletes every answer and name.",
+ "Your turn": "Mark points (my scheme, AQA style): only 25 keys (1); so brute force / every key can be tried (1); each letter always maps to the same letter, so frequency analysis works / the ciphertext reveals the plaintext's letter pattern (1). Also credit: the ciphertext gives information about the plaintext, unlike Vernam. Students tend to list facts with no consequence: point at the missing 'so'.",
+ "Exit 1: Caesar": f"ZOOM with key 5: Z→E (wraps: Z, A, B, C, D, E), O→T, O→T, M→R, giving {ZOOM}. DTTR = lost a step at the wrap. A wrong answer here after a wrap-round reteach means the reteach didn't stick for that student: their name is in the end-of-lesson email.",
+ "Exit 2: a reused key": "C1 ⊕ C2 = M1 ⊕ M2: the key cancels, but it is not revealed. The attacker gets the two messages combined, and one known or guessed message then gives the other. Check the summary email for who chose 'the key' (thinks C1 XOR C2 gives K).",
+ "Worksheet time": "The worksheet runs Check, Challenge, Apply, Create. Apply includes the reused-key question just modelled in the Bridge Task, a Be the Examiner on the 'it must be used once' wording, and a C# Caesar program. Ending the board emails you the summary, with the names behind each misconception, before it deletes them.",
 }
 for sc in S:
     assert sc["title"] in INFO, sc["title"]
@@ -251,7 +279,7 @@ def move_correct(q, target):
     pairs = list(zip(q["options"], mis)); right = pairs.pop(q["correct"]); RNG.shuffle(pairs); pairs.insert(target, right)
     q["options"] = [p[0] for p in pairs]; q["correct"] = target
     if q.get("misconceptions"): q["misconceptions"] = [p[1] for p in pairs]
-TARGETS = iter([2, 1, 3, 0, 1, 3, 0, 2, 3, 2, 0, 1, 2, 3, 1, 0])
+TARGETS = iter([2, 1, 3, 0, 1, 3, 0, 2, 3, 2, 0, 1, 2, 3, 1, 0] * 3)
 for sc in S:
     if sc.get("mode") == "shapes": move_correct(sc, next(TARGETS))
     for r in sc.get("routes", []):
@@ -260,13 +288,25 @@ for sc in S:
     if sc.get("mode") == "shapes":
         assert sc["options"][sc["correct"]] and sc["misconceptions"][sc["correct"]] is None
 
-DECK = {"title": "Encryption: Caesar and Vernam, full lesson (Y12 P2 T2 L11)", "course": "alevel", "scenes": S}
+MINUTES = {"Caesar and Vernam": 1, "Hinge 1: wrap round": 3, "Hinge 2: the shared weakness": 3, "Hinge 3: the Vernam operation": 3,
+  "Hinge 4: what perfect security needs": 3, "Hinge 5: computational security": 3, "What if the key is used twice?": 3,
+  "Explain why: the key cancels": 3, "Explain why: one message gives away the other": 3, "Explain why: random, not just long": 3,
+  "Exam question: what I notice": 2, "Exam question: my plan": 2, "Exam question: the finished answer": 2, "Your turn": 5,
+  "Two answers side by side": 4, "Bridge task: crack a reused key": 6, "Exit 1: Caesar": 2, "Exit 2: a reused key": 2, "Worksheet time": 7}
+for sc in S: sc["minutes"] = MINUTES[sc["title"]]
+assert sum(MINUTES.values()) == 60, sum(MINUTES.values())
+
+DECK = {"title": "Encryption: Caesar and Vernam, full lesson (Y12 P2 T2 L11)", "course": "alevel", "prep": "a12-t2-l11",
+  "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t2-l11) and do Caesar cipher and Vernam cipher while the class answers the hinge questions. Then join back in.",
+  "scenes": S}
 
 if __name__ == "__main__":
     json.dump(DECK, open(os.path.join(HERE, "board_decks", "a12-t2-l11-v2.json"), "w"), ensure_ascii=False, indent=1)
-    sql = ("-- Full-lesson teacher-board deck for Year 12 Paper 2 Term 2 Lesson 11 (built by _tools/build_board_a12_l11_v2.py, needs board v2)\n"
-           "insert into abity.board_decks (title, course, scenes)\nselect $t$" + DECK["title"] + "$t$, 'alevel', $deck$" + json.dumps(S, ensure_ascii=False) +
-           "$deck$::jsonb\nwhere not exists (select 1 from abity.board_decks where title = $t$" + DECK["title"] + "$t$);\n")
-    open(os.path.join(ROOT, "supabase", "migrations", "20261205090100_board_deck_a12_t2_l11_full.sql"), "w").write(sql)
+    META = json.dumps({"prep": DECK["prep"], "catchup": DECK["catchup"]}, ensure_ascii=False)
+    # The deck was first added by 20261205090100; this migration brings it up to date (board v3 lesson rules)
+    sql = ("-- Y12 P2 T2 L11 full lesson, rebuilt to the board v3 lesson rules (built by _tools/build_board_a12_l11_v2.py)\n"
+           "update abity.board_decks set scenes = $deck$" + json.dumps(S, ensure_ascii=False) + "$deck$::jsonb, meta = $meta$" + META +
+           "$meta$::jsonb where title = $t$" + DECK["title"] + "$t$;\n")
+    open(os.path.join(ROOT, "supabase", "migrations", "20261205120100_board_deck_a12_l11_v3.sql"), "w").write(sql)
     routes = sum(len(s.get("routes", [])) for s in S)
     print("a12-t2-l11-v2:", len(S), "slides,", routes, "routes,", sum(1 for s in S for r in s.get("routes", []) if r.get("check")), "check questions")

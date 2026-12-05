@@ -54,7 +54,7 @@
   function loop() { clearTimeout(timer); timer = setTimeout(function () { (document.hidden ? Promise.resolve() : tick()).then(function (x) { if (x !== "stop") loop(); }); }, document.hidden ? 6000 : 2000); }
 
   function build() {
-    var sc = cur.scene, mode = sc.mode, h = '<p class="bd-meta">' + (cur.check ? "Check question" : "Slide " + (cur.idx + 1) + ' of ' + cur.of) + (sc.title && !cur.check ? " · " + esc(sc.title) : "") + '</p>' + B.stage(sc, mode === "draw");
+    var sc = cur.scene, mode = sc.mode, h = '<div id="catchup"></div>' + (cur.round === 2 ? '<p class="bd-round-note">Vote again: you have discussed it, now answer on your own.</p>' : "") + '<p class="bd-meta">' + (cur.check ? "Check question" : "Slide " + (cur.idx + 1) + ' of ' + cur.of) + (sc.title && !cur.check ? " · " + esc(sc.title) : "") + '</p>' + B.stage(sc, mode === "draw");
     if (sc.prompt) h += '<p class="bd-prompt">' + esc(sc.prompt) + '</p>';
     h += '<div id="steps"></div>';
     if (mode === "shapes" || mode === "tf") {
@@ -62,7 +62,9 @@
         return '<button type="button" class="bd-key" data-c="' + i + '" style="--kc:' + c.c + '" aria-pressed="false"><span class="g" aria-hidden="true">' + c.g + '</span><span>' +
           esc((sc.options && sc.options[i]) || c.name) + '</span></button>'; }).join("") + '</div><p class="bd-status" id="st"></p>';
     } else if (mode === "type") {
-      h += '<form class="bd-typeform" id="tf"><label for="ans" class="sr">Your answer</label><input id="ans" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Type your answer">' +
+      h += '<form class="bd-typeform' + (sc.long ? ' long' : '') + '" id="tf"><label for="ans" class="sr">Your answer</label>' +
+        (sc.long ? '<textarea id="ans" maxlength="600" spellcheck="true" placeholder="Write your answer in full sentences"></textarea>'
+                 : '<input id="ans" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Type your answer">') +
         '<button type="submit" class="bd-btn main" id="tsend">Send</button></form><p class="bd-status" id="st"></p>';
     } else if (mode === "draw") {
       h += '<div class="bd-tools" role="group" aria-label="Drawing tools">' + B.PENS.map(function (c, i) {
@@ -71,6 +73,8 @@
     } else {
       h += '<p class="bd-status">Watch the board and listen. Nothing to answer on this slide.</p>';
     }
+    if ((mode === "shapes" || mode === "tf" || mode === "type") && !sc.long) h += '<div class="bd-confrow" id="conf" hidden><span class="bd-meta">How sure are you?</span>' +
+      ["Sure", "Not sure", "Guessing"].map(function (t, i) { return '<button type="button" data-conf="' + i + '" aria-pressed="false">' + t + '</button>'; }).join("") + '</div>';
     app.innerHTML = h;
     if (mode === "draw") setupDraw();
     if (mode === "type") {
@@ -80,7 +84,10 @@
     update();
   }
   function update() {
-    var sc = cur.scene, st = $("st"), sb = $("steps");
+    var sc = cur.scene, st = $("st"), sb = $("steps"), cu = $("catchup"), cf = $("conf");
+    if (cu) cu.innerHTML = cur.catchup ? '<div class="bd-catchup"><b>Catch-up:</b> ' + esc(cur.catchup) + '</div>' : "";
+    if (cf) { var answered = cur.choice != null || !!cur.text; cf.hidden = !answered || cur.correct != null;
+      cf.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(cur.conf === Number(b.dataset.conf))); b.disabled = !!cur.locked; }); }
     if (sb) sb.innerHTML = cur.steps ? '<div class="bd-stepbox light">' + (cur.steps.length ? B.steps(cur.steps) : '<p class="bd-meta" style="margin:0">Steps appear here one at a time.</p>') + '</div>' : "";
     if (sc.mode === "shapes" || sc.mode === "tf") {
       document.querySelectorAll(".bd-key").forEach(function (b) {
@@ -111,13 +118,15 @@
         if (r && r.ok) { if (typed) cur.text = text; else if (choice != null) cur.choice = choice; else { cur.strokes = strokes; dirty = false; } }
         else if (r && r.locked) cur.locked = true;
         else if (r && r.moved) return tick();
-        else if (r && r.error) { var st = $("st"); if (st) st.textContent = typed ? "That answer can't be sent. Keep it under 200 characters." : "That drawing is too big to send. Clear some of it and try again."; return; }
+        else if (r && r.error) { var st = $("st"); if (st) st.textContent = typed ? "That answer can't be sent. Keep it under " + (cur.scene.long ? 600 : 200) + " characters." : "That drawing is too big to send. Clear some of it and try again."; return; }
         update();
       }).catch(function () { sending = false; var st = $("st"); if (st) st.textContent = "Couldn't reach the board. Check your connection and try again."; });
   }
   app.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !cur || cur.locked) return;
     if (b.dataset.c !== undefined) { cur.choice = Number(b.dataset.c); update(); send(Number(b.dataset.c)); }
+    else if (b.dataset.conf !== undefined) { cur.conf = Number(b.dataset.conf); update();
+      Abity.rpc("site_board_conf", { p_token: me.token, p_sid: cur.sid, p_key: cur.key == null ? cur.idx : cur.key, p_conf: cur.conf }).catch(function () {}); }
     else if (b.dataset.pen) { pen = b.dataset.pen; document.querySelectorAll(".bd-pen").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }
     else if (b.id === "undo") { strokes.pop(); dirty = true; repaint(); update(); }
     else if (b.id === "clear") { strokes = []; dirty = true; repaint(); update(); }

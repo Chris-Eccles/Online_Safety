@@ -33,7 +33,8 @@ Every field added in December 2026 (marked **new**) is optional: a deck without 
 | `correct` | 0 to 3 for shapes; 0 (true) or 1 (false) for true/false. Students and the class screen only see it once you reveal it. |
 | `script` | Your notes. Only ever on the teacher laptop. |
 | **new** `info` | Background for you: the key facts, the reasoning behind the answer and any exam pointers. Shown under the script on the teacher laptop only. Keep the `script` for what you say; put what you need to know here. |
-| **new** `section` | Puts the slide in a lesson section: `hinge`, `deeper`, `modelled`, `compare` or `bridge` (Hinge Questions, Going Deeper, Modelled Exam Answer, Compare and Contrast, Bridge Task). The teacher laptop then shows a running order with section headings and a tab for each section. |
+| `minutes` | Planned minutes for the slide. The laptop shows each section's total, the time since the board started, the plan to this slide, and a warning when you fall 5 minutes behind. |
+| **new** `section` | Puts the slide in a lesson section: `hinge`, `deeper`, `modelled`, `compare`, `bridge` or `exit` (Hinge Questions, Going Deeper, Modelled Exam Answer, Compare and Contrast, Bridge Task, Exit Check). The teacher laptop then shows a running order with section headings and a tab for each section. |
 | **new** `steps` | A list of text. The steps of a worked solution: the teacher laptop shows them all, and you reveal them on the board one at a time (Show next step, Hide last step, Show all). Works on any slide; meant for the Bridge Task and the Modelled Exam Answer. |
 
 Up to 60 slides. A `draw` slide needs an `svg` or `image` diagram.
@@ -58,6 +59,9 @@ Up to 60 slides. A `draw` slide needs an `svg` or `image` diagram.
 | `accept` | A list of accepted answers. Required. Alternative wordings go here. |
 | `wrong` | Optional list of common wrong answers. Each is `{ "answers": [...], "misconception": "..." }`: the wrong wordings, and the misconception they show. |
 
+Add `"long": true` for an explain or exam answer: students get a large box (up to 600 characters), `accept` isn't needed,
+and the laptop lists every answer with its name instead of grouping them. Put the model answer in `steps`.
+
 Matching ignores capital letters, extra spaces and a full stop (or ! or ?) at the end. So `Volatile.` and `  volatile ` both match `volatile`.
 Anything else typed is "other". Students can send up to 200 characters and change their answer until you close answers.
 
@@ -77,6 +81,22 @@ On the teacher laptop the answers are grouped with counts ("18 correct, 6 said '
 Names never appear anywhere else. Tap any answer to show it on the class screen without a name. Each different "other" answer has
 **Mark correct**, which counts it (and every identical answer) as correct for this board. The class screen shows the question while
 answers are open, then only what you choose: Grouped answers (counts, no names), one answer, or the right answer once revealed.
+
+## Deck settings
+
+| Field | What it does |
+|---|---|
+| `prep` | The lesson's prep page id (e.g. `a12-t2-l11`). The laptop shows how many of the group's devices reached 75% and 100% of it. |
+| `catchup` | Shown on the board page of any student whose device hasn't reached 75% of that prep: what to do instead of the hinges. |
+
+## On every board (nothing to add to the deck)
+
+- **How sure are you:** students tap Sure, Not sure or Guessing after answering. The results panel shows the split and who was sure but wrong.
+- **Discuss, then vote again:** after answers close, start round 2 of the same question. Round 1's answers are kept and the panel shows the change.
+- **End-of-lesson email:** ending (or closing) a board first emails the group's teacher every question's results, the names behind each
+  misconception and who was sure but wrong. Then every answer and name is deleted.
+- **Template warnings:** uploading a deck lists anything that breaks the lesson template (long right answers, negative wording, missing
+  exit check, no minutes and so on). You can still upload it.
 
 ## New: routes
 
