@@ -134,6 +134,8 @@ async function markerRun(model: string, hw: any, items: Item[], withFeedback: bo
     "the context field may say how it did against automatic checks. " + DATA_NOTE +
     "Feedback: under 30 words of British English to the student: what earned credit, then the specific point that was missing or wrong, " +
     "named in your own words (for example 'you didn't say why it is faster'). Never write vague advice like 'add more detail' or 'be more specific'. " +
+    "Comment on the work, never on the student: no praise or criticism of ability ('you're a natural', 'great work', 'you can do better'). " +
+    "Where it helps, name the method behind the missing point (for example 'check the sign bit before converting') so it applies to other questions too. " +
     "Don't state the mark or copy the mark scheme. Reply with JSON only."
     : `You are an experienced, fair ${courseOf(hw)} examiner. For each item award whole marks from 0 to max_marks using the mark scheme, ` +
       "crediting correct answers worded differently and not crediting vague answers that only repeat the question. " + DATA_NOTE + "Reply with JSON only: marks, no feedback.";
@@ -224,7 +226,9 @@ async function planFollowUp(hw: any, results: R[], stretch: boolean): Promise<FU
       `You are an experienced ${courseOf(hw)} teacher setting ONE short follow-up task after marking a student's homework. ` +
       "The task must make the student act on the feedback for the question they did worst on, and close that gap. Good task types: " +
       "rewrite part of the answer to include the missing point; answer a similar question set in a new context; explain why the option they chose is wrong; " +
-      "correct a flawed answer. It must take under 5 minutes and be worth 1 to 4 marks. Never give away the answer in the task. " +
+      "correct a flawed answer; a detective task (for example 'one step of your working is wrong: find it, say why, and redo it'). " +
+      "Aim it at the task itself, the underlying method used across the subject, or how the student checks their own work, never at the student as a person. " +
+      "Keep it short and clear so it doesn't overload them. It must take under 5 minutes and be worth 1 to 4 marks. Never give away the answer in the task. " +
       "If one of the teacher's follow-ups fits this student's mistake, choose it by number (choice) and add at most one short sentence linking it to their answer (lead). " +
       "Otherwise set choice to 0 and write your own task (prompt) with a short mark scheme (mark_scheme). Address the student directly, British English, no headings. " +
       DATA_NOTE + "Reply with JSON only.";
@@ -521,6 +525,7 @@ function wsQuestions(B: any, raw: Record<string, any>, matches: Record<string, a
       continue;
     }
     const oq: any = { id: q.id, num: q.num, text: clip(q.text, 1500), marks: q.ai_max, type: q.type === "code" ? "code" : "written", answer: q.scheme || "", starter: q.starter };
+    if (Array.isArray(q.followups)) oq.followups = q.followups;   // teacher-written follow-up tasks from the worksheet's mark bank
     if (q.type === "odd") oq.choicePoint = A.auto;
     sec.questions.push(oq);
     answers[q.id] = q.type === "odd" || q.type === "choose" ? (A.why.trim() ? A.text : "") : A.text;

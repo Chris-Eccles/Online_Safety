@@ -69,8 +69,12 @@ def split_ws(ws):
                 item["ai_max"] = item["marks"] - 1 if q["type"] in ("examiner", "odd") else item["marks"]
                 item["text"] = ws_question_text(q, ws.get("lang", "py"))
                 item["scheme"] = q.get("scheme", "")
+            # Teacher-written follow-up tasks (EEF: feedback that leads to a task the student acts on). Server only:
+            # if the student drops marks here, hw-submit sets one of these rather than writing its own.
+            if q.get("followup"):
+                item["followups"] = [{"text": strip(t), "marks": int(m), "answer": a} for t, m, a in q["followup"]]
             qs.append(item)
-            q.pop("scheme", None)
+            q.pop("scheme", None); q.pop("followup", None)
             for o in q.get("options") or []:
                 if isinstance(o, dict): o.pop("scheme", None)
     pub.pop("context", None)   # topic notes for the AI examiner: server only

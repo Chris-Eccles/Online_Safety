@@ -878,15 +878,82 @@
 "kind": "other"
 }
 ],
-"homework": []
+"homework": [
+{
+"id": "a12-t3-w2",
+"term": 3,
+"week": 2,
+"type": "Spaced retrieval",
+"new": "E-R modelling and keys; normalisation (T3 W1)",
+"recent": "Symmetric encryption (T2 W6)",
+"distant": "Two's complement (T1 W5-6); hex (T1 W1); parity and check digits (T2 W1-2); Harvard architecture (T2 W3)",
+"interleaved": "",
+"notes": "Covers Terms 1 and 2 and Term 3 Week 1",
+"paper": 2
+},
+{
+"id": "a12-t3-w3",
+"term": 3,
+"week": 3,
+"type": "Spaced retrieval",
+"new": "Normalisation exam practice; Boolean identities (T3 W2)",
+"recent": "E-R modelling and keys; normalisation (T3 W1)",
+"distant": "Encryption (gap 1); logic gates and truth tables (T1 W3-4); sound sampling (T2 W4); units and prefixes (T1 W2)",
+"interleaved": "",
+"notes": "Covers up to Term 3 Week 2",
+"paper": 2
+},
+{
+"id": "a12-t3-w4",
+"term": 3,
+"week": 4,
+"type": "Spaced retrieval",
+"new": "De Morgan's laws; Boolean simplification (T3 W3)",
+"recent": "Boolean identities; data modelling practice (T3 W2)",
+"distant": "E-R keys (gap 2); two's complement arithmetic (gap 2); binary adders (T1 W4); compression (T2 W5); MIDI (T2 W5)",
+"interleaved": "",
+"notes": "Covers up to Term 3 Week 3",
+"paper": 2
+},
+{
+"id": "a12-t3-w5",
+"term": 3,
+"week": 5,
+"type": "Spaced retrieval",
+"new": "Floating point representation and normalisation (T3 W4)",
+"recent": "De Morgan's laws; simplification (T3 W3)",
+"distant": "Fixed point (T1 W6); normalisation of databases (gap 3); parity and checksums (gap 3); encryption (gap 2); vector graphics (T2 W4); D-type flip-flops (T1 W5)",
+"interleaved": "",
+"notes": "Covers up to Term 3 Week 4",
+"paper": 2
+},
+{
+"id": "a12-t3-w6",
+"term": 3,
+"week": 6,
+"type": "Spaced retrieval",
+"new": "Range, precision, rounding; FP errors, overflow, absolute and relative error (T3 W5)",
+"recent": "Floating point representation and normalisation (T3 W4)",
+"distant": "Boolean identities (gap 2); E-R and keys (gap 4); two's complement arithmetic (gap 4); sound and ADC (T2 W4); Von Neumann and Harvard (gap 4); bitmaps (T2 W3)",
+"interleaved": "",
+"notes": "Covers up to Term 3 Week 5",
+"paper": 2
+}
+]
 }
 },
 "built": {
 "prep": [
-"a12-t2-l11"
+"a12-t2-l11",
+"a12-t3-l01",
+"a12-t3-l02",
+"a12-t3-l03"
 ],
 "ws": [
-"a12-t2-l11"
+"a12-t2-l11",
+"a12-t3-l01",
+"a12-t3-l02",
+"a12-t3-l03"
 ]
 }
 }

@@ -104,7 +104,8 @@ async function envMark(req: Request, box: { neurons: number }, gcse = false) {
     "missing, named in your own words. improve: two or three specific suggestions, ") +
     "each one short sentence the student could act on " +
     "straight away, such as a point to add, a link to make, a term to use correctly or a number to include (e.g. " +
-    (alevel ? "'Say that the key must be used only once'" : gcse ? "'Add the leading 0 so your answer has 8 bits'" : "'Say that bacteria decomposing the dead algae use up the oxygen'") + "). Never write vague advice like 'add more detail'. If the answer already has full marks, " +
+    (alevel ? "'Say that the key must be used only once'" : gcse ? "'Add the leading 0 so your answer has 8 bits'" : "'Say that bacteria decomposing the dead algae use up the oxygen'") + "). Never write vague advice like 'add more detail'. Feedback is about the work, never the student: no comments on ability or effort. " +
+    "Where it fits, make one suggestion a habit for checking their own work. If the answer already has full marks, " +
     "suggest how to make it more precise or concise. Reply with JSON only.";
   const schema = { type: "object", properties: { results: { type: "array", items: { type: "object",
     properties: { id: { type: "string" }, marks: { type: "integer" }, feedback: { type: "string" }, improve: { type: "array", items: { type: "string" } } },
@@ -203,6 +204,7 @@ async function gcseMark(req: Request, box: { neurons: number }) {
       "feedback: two short sentences in British English to the student: what earned credit, and the most important point that was missing, named in your own words. improve: two or three specific suggestions, ") +
     "each one short sentence the student could act on straight away, such as a point to add, a link to make or a term to use correctly (e.g. " +
     (alevel ? "'Say that the key must be used only once'" : "'Add the leading 0 so your answer has 8 bits'") + "). Never write vague advice like 'add more detail'. " +
+    "Feedback is about the work, never the student: no comments on ability or effort ('you're a natural', 'great work'). Where it fits, make one suggestion a habit for checking their own work (e.g. 'check the sign bit before converting'). " +
     "If the answer already has full marks, suggest how to make it more precise or concise. Reply with JSON only.";
   const schema = { type: "object", properties: { results: { type: "array", items: { type: "object",
     properties: { id: { type: "string" }, marks: { type: "integer" }, feedback: { type: "string" }, improve: { type: "array", items: { type: "string" } } },

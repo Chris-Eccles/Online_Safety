@@ -44,6 +44,9 @@ def check(lid, M):
             if t == "examiner" and not (0 <= q["exMark"] <= q["origMarks"] and q["marks"] >= 2): errs.append(f"{w}: examiner marks")
             if t == "create" and not q.get("criteria"): errs.append(f"{w}: create needs success criteria")
             if t == "code" and not (q.get("starter") and q.get("tests")): errs.append(f"{w}: code needs starter and tests")
+            for f in q.get("followup", []):
+                if not (len(f) == 3 and 1 <= f[1] <= 4 and f[0] and f[2]): errs.append(f"{w}: follow-ups are (task, marks 1-4, mark scheme)")
+            if getattr(M, "EEF", False) and t in ("written", "spot", "code") and q.get("marks", 1) >= 3 and not q.get("followup"): errs.append(f"{w}: a {q['marks']}-mark question needs a follow-up task (EEF: feedback leads to a task)")
             # Binary conversions: work the answer out and compare
             if t == "quick":
                 m = re.search(r"binary number ([01]{1,8})\b.*denary", q["q"])

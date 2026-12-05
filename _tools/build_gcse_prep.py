@@ -4,7 +4,7 @@ labs, sort, quiz, exam, flips, think). Extras: a third sort box ("c"), lab kinds
 with tests), and VIDEO (a path under /gcse/video/, left out until the video is made: the page then shows a video slot).
 Output: gcse/<lesson id>.html (served as /gcse/<lesson id>). Engine: gcse/prep.js with gcse/prep.css.
 The build stops with a list of problems if a page breaks a rule, so a faulty page never goes live."""
-import mark_bank, sys, os, re, json, html, glob, importlib.util
+import mark_bank, labcheck, sys, os, re, json, html, glob, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 SRC = os.path.join(HERE, "gcse_prep")
 BANNED = ["delve", "let's dive", "unlock", "journey", "in today's digital age", "it's important to note", "not just", "embark", "dive in", "seamless"]
@@ -51,6 +51,10 @@ def check(lid, M):
                 if c.get("result") == "caesar" and not (c.get("plain") and isinstance(c.get("shift"), int)): errs.append(f"cipher challenge {c['text'][:40]}: needs plain and shift")
             K = L.get("crack")
             if K and caesar(K["plain"], K["shift"]) != K["cipher"]: errs.append(f"crack: {K['plain']} with key {K['shift']} is {caesar(K['plain'], K['shift'])}, not {K['cipher']}")
+        if L.get("kind") in ("table", "logic", "fp"):
+            errs += [f"lab {L.get('title')}: {e}" for e in labcheck.check_lab(L)]
+            for c in L["challenges"]:
+                if not c.get("result"): errs.append(f"lab challenge {c['text'][:40]}: result")
         for x in L.get("explain", []):
             if not x.get("scheme"): errs.append(f"lab explain {x['q'][:40]}: needs a mark scheme")
     for t in walk(P):
