@@ -1,0 +1,156 @@
+Title: Boolean identities and data modelling, with spaced retrieval
+Spec: AQA 7517 · 4.6.5.1, 4.10.1, 4.10.2, 4.10.3 (retrieval: 4.6.4, 4.5.6.10, 4.5.6.7, 4.5.1)
+Intro: Most of this homework is on last week's lessons: data modelling exam practice and Boolean identities. Earlier databases work and older topics come back in Retrieval. Type NOT as ~ (or ¬), AND as . and OR as +, for example ~A.B + C. Write keys as (key) after the attribute. In simplifications, write one line per step and name the rule you used.
+
+## Remember
+
+1. Which of these is equal to X + 1? [1]
+A) X
+B) 1
+C) 0
+D) X + X
+Answer: B
+
+2. In Boolean algebra AND is done before OR, so A + B.C means A + (B.C). True or false? [1]
+Answer: True
+
+3. Simplify A.~A. Type the answer. [1]
+Type: quick
+Answer: 0
+
+4. Type the name of the rule that turns A + A.B into A. [1]
+Type: quick
+Answer: absorption | absorption law | the absorption law
+
+## Understand
+
+5. Explain why A.~B + B.C cannot be simplified by using ~B + B = 1. [2]
+Type: written
+Mark scheme:
+- AND has a higher precedence than OR, so the expression is (A.~B) + (B.C) (1)
+- ~B and B are inside different AND terms, so there is no ~B + B term to cancel / a row such as A = 1, B = 1, C = 0 gives 0 for the expression but 1 for A + C (1)
+
+6. AQA's mark schemes call one Boolean expression "simpler" than another. State what this means. [2]
+Type: written
+Mark scheme:
+- The two expressions are logically equivalent / give the same output for every input (1)
+- The simpler one uses fewer logical operators (1)
+
+7. A cinema stores Booking(BookingID (key), ShowingID, CustomerID, ScreenNumber) and Showing(ShowingID (key), ScreenNumber, FilmID, ShowDate). Identify the redundant attribute in Booking and explain why it is redundant. [2]
+Type: written
+Mark scheme:
+- ScreenNumber (1)
+- It can already be found from ShowingID by looking up Showing / storing it again means it is held twice and the copies could disagree (1)
+- Reject ShowingID or CustomerID (they are foreign keys that make the links)
+
+## Apply
+
+8. Simplify A.B.1 + 0. Type the answer. [1]
+Type: quick
+Answer: A.B | A·B | AB | B.A | B·A | BA
+
+9. Using the rules of Boolean algebra, simplify A.B.C + A.B.~C + A.~B. Show your working, one line per step, and name each rule. [3]
+Type: written
+Mark scheme:
+- Final answer A (1)
+- Factorise to A.B.(C + ~C), or factorise A out of every term (1)
+- C + ~C = 1 and X.1 = X giving A.B + A.~B, then factorise A.(B + ~B) = A.1 (1)
+- Working marks stop at the first incorrect step; a correct answer with no working scores 1
+Follow-up: Look at the first line of your working where you used X + ~X = 1. Check that the two terms were joined directly by OR at that point, and rewrite the line if they were not. [2]
+Follow-up answer:
+- Identifies the line and checks that X and ~X were joined by + with nothing ANDed to them (1)
+- Correct line, e.g. A.B.(C + ~C) = A.B.1 before cancelling (1)
+Follow-up: Simplify A.B.C + A.~B.C + ~A.C, one line per step. [3]
+Follow-up answer:
+- Factorise A.C.(B + ~B) (1)
+- B + ~B = 1, X.1 = X giving A.C + ~A.C, then factorise C.(A + ~A) (1)
+- Final answer C (1)
+
+10. Using the rules of Boolean algebra, simplify (A + B).(A + ~B) + A.C. Show your working. [4]
+Type: written
+Mark scheme:
+- Final answer A (1)
+- Expand the brackets: A.A + A.~B + A.B + B.~B (+ A.C) (1)
+- A.A = A and B.~B = 0, X + 0 = X (1)
+- Absorption: A + A.~B + A.B + A.C = A, or factorise A.(1 + ~B + B + C) and X + 1 = 1 (1)
+- Max 3 for working; marking stops at the first incorrect step
+Follow-up: Detective task: if your answer was 1, find the line where you cancelled B + ~B, and explain why B.~B is 0, not 1. [2]
+Follow-up answer:
+- After expanding, the term is B.~B, an AND, not B + ~B (1)
+- B and ~B are never both 1, so B.~B = 0 (1)
+
+11. A hairdresser books appointments. Each appointment is for one customer with one stylist and can include several services. Stylist(StylistID (key), Name) and Service(ServiceID (key), ServiceName, Price) already exist. Write the other relations needed, showing keys and foreign keys. [4]
+Type: written
+Mark scheme:
+- Customer(CustomerID (key), Name, Phone) with a made-up identifier (1)
+- Appointment(AppointmentID (key), CustomerID, StylistID, Date, Time) with both foreign keys (1)
+- AppointmentService(AppointmentID, ServiceID) with a composite key, or its own ID (1)
+- Correct identifiers throughout, no redundant attributes (e.g. no Price in AppointmentService) (1)
+- Reject names as identifiers; reject a list of ServiceIDs inside Appointment
+Follow-up: An appointment can include several services. Explain why ServiceIDs can't be stored as a list inside Appointment, and write the relation that stores them instead. [2]
+Follow-up answer:
+- An attribute can hold only one atomic value / a list is a repeating group and breaks first normal form (1)
+- AppointmentService(AppointmentID, ServiceID) with a composite key (1)
+
+12. Be the examiner. Mark this answer and explain your mark. [3]
+Type: examiner
+Original: Using the rules of Boolean algebra, simplify A.~B + B.C + A.B. Show your working. [3]
+Candidate:
+    A.~B + B.C + A.B
+    = A + C + A.B   (~B + B = 1)
+    = A + C   (absorption)
+Shown scheme:
+- Final answer A + B.C (1)
+- Factorise A.(~B + B) (1)
+- X + ~X = 1 and X.1 = X (1)
+- Working marks stop at the first incorrect step
+Examiner mark: 0
+Examiner comment: Line 2 cancels ~B + B across two different AND terms, which precedence does not allow. That is the first step and it is wrong, so no working marks, and the final answer A + C is wrong.
+
+## Evaluate
+
+13. A circuit is built from two AND gates, a NOT gate and an OR gate to compute A.B + A.~B. Evaluate whether the circuit should be redesigned. [3]
+Type: written
+Mark scheme:
+- The expression simplifies to A (A.(B + ~B) = A.1 = A) (1)
+- So the output can be taken straight from input A and all four gates removed (1)
+- Benefit: fewer gates means lower cost / less power / less heat / shorter delay, with no change to the output (1)
+- Max 3
+Follow-up: Show, using one line per rule, that A.B + A.~B = A. [2]
+Follow-up answer:
+- A.(B + ~B) by factorising (1)
+- A.1 by X + ~X = 1, then A by X.1 = X (1)
+
+## Retrieval
+
+14. State the output of a NAND gate when both of its inputs are 1. [1]
+Type: quick
+Answer: 0
+
+15. A logic circuit has three inputs. State how many rows its truth table needs. [1]
+Type: quick
+Answer: 8 | eight
+
+16. Write a Boolean expression for this circuit: inputs A and B go into an OR gate; its output and input C go into an AND gate, giving Q. [1]
+Type: written
+Mark scheme:
+- Q = (A + B).C (1)
+- Accept (A OR B) AND C; reject A + B.C (the brackets are needed)
+
+17. The Vernam cipher offers perfect security only if the key meets certain conditions. State two of them. [2]
+Type: written
+Mark scheme:
+- The key is at least as long as the plaintext (1)
+- The key is used only once (1)
+- The key is truly random (1)
+- Max 2
+
+18. A sound is sampled 44,100 times a second at 16 bits per sample, in stereo (2 channels), for 10 seconds. Calculate the file size in bytes, ignoring metadata. [2]
+Type: written
+Mark scheme:
+- 44,100 × 16 × 2 × 10 = 14,112,000 bits (1)
+- Divided by 8 = 1,764,000 bytes (1)
+
+19. How many bytes are in one kibibyte (KiB)? [1]
+Type: quick
+Answer: 1024 | 2^10

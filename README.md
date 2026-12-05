@@ -36,6 +36,9 @@ Engine `gcse/prep.js` and `gcse/prep.css`: the Env Sci pre-learning missions in 
 `ai-mark` at `/gcse/mark`, flip cards). Extras: three-box sorts, an IPO cash-machine lab, CodeBox code labs, a video slot until `VIDEO` is set,
 and a Worksheet button that stays grey until the worksheet is opened for the student's group. Year 9 (three-year course, `sow/gcse3.json`):
 lessons 1 and 2 have a prep, a worksheet and a board deck (`_tools/build_board_y9.py`); the week 2 homework is in `_tools/homework/`.
+Year 12 Paper 2 Term 3 (`sow/alevel.json`): lessons 1 to 6 (databases, then Boolean algebra) have a prep, a worksheet and a board deck
+(`_tools/build_board_a12_t3.py`); Weeks 2 to 4 homeworks are in `_tools/homework/`. Boolean text uses ¬ and · so the AI marker reads it correctly;
+overbars (`<span class="ov">`) appear only in prep teaching text and become ¬( ) in the marker's notes.
 
 ## Teacher board (Dec 2026)
 

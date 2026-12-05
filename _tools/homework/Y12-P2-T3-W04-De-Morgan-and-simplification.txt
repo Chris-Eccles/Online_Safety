@@ -1,0 +1,155 @@
+Title: De Morgan's laws and Boolean simplification, with spaced retrieval
+Spec: AQA 7517 · 4.6.5.1 (retrieval: 4.6.5.1, 4.10.1, 4.10.2, 4.5.5.4, 4.6.4, 4.5.6.8, 4.5.6.9)
+Intro: Most of this homework is on last week's lessons: De Morgan's laws and simplification exam practice. Boolean identities and data modelling come back next, then older topics in Retrieval. Type NOT as ~ (or ¬), AND as . and OR as +, for example ~(A + C). Write one line per step and name the rule: in a 4-mark simplification, 3 of the marks are for working.
+
+## Remember
+
+1. Which expression is equal to ~(A + B)? [1]
+A) ~A + ~B
+B) ~A.~B
+C) A.B
+D) ~A.B
+Answer: B
+
+2. Using De Morgan's laws, ~(A.B.C) = ~A + ~B + ~C. True or false? [1]
+Answer: True
+
+3. Rewrite ~A.~C using a single NOT. Type the answer. [1]
+Type: quick
+Answer: ~(A+C) | ¬(A+C) | ~(C+A) | ¬(C+A) | !(A+C) | NOT(A+C)
+
+4. Simplify A + ~A.C. Type the answer. [1]
+Type: quick
+Answer: A+C | C+A | A OR C
+
+## Understand
+
+5. A student writes ~(A.B + C) = ~A + ~B.~C. Explain why this is wrong and give the correct result. [2]
+Type: written
+Mark scheme:
+- AND is done before OR, so without brackets ~A + ~B.~C means ~A + (~B.~C), which is a different expression / the brackets have been lost (1)
+- Correct result (~A + ~B).~C (1)
+
+6. A student writes ~(~A + ~B.C) = A + B.~C. Explain the mistake. [2]
+Type: written
+Mark scheme:
+- The NOTs have been flipped / NOTs covering different parts have been cancelled, but the operators have not been changed (1)
+- Correct: ~~A.~(~B.C) = A.(B + ~C) (1)
+
+7. Explain why ~(A + C) is a better final answer than ~A.~C to a simplification question. [2]
+Type: written
+Mark scheme:
+- They are equivalent by De Morgan's law (1)
+- ~(A + C) uses fewer logical operators (2 rather than 3), so it is simpler; AQA rejected ~A.~C in June 2025 (1)
+
+## Apply
+
+8. Use De Morgan's laws to write ~(A.B + ~C.D) so that every NOT is on a single letter. Show each step. [3]
+Type: written
+Mark scheme:
+- ~(A.B).~(~C.D): the top-level + changed to . (1)
+- ~(A.B) = ~A + ~B and ~(~C.D) = C + ~D, with the double NOT cancelled (1)
+- Final answer (~A + ~B).(C + ~D) with both brackets (1)
+Follow-up: Test your answer to question 8 with A = 1, B = 1, C = 1, D = 1. Work out the original expression and your answer for that row, and if they differ, find the line where a bracket or a sign went wrong. [2]
+Follow-up answer:
+- The original gives ~(1 + 0) = 0 and the correct answer gives (0 + 0).(1 + 0) = 0 (1)
+- Identifies the missing bracket or unchanged sign and corrects it to (~A + ~B).(C + ~D) (1)
+
+9. Using the rules of Boolean algebra, simplify ~A.(B.C.D + B.C.~D + B) + ~(~A + B). Show your working. [4]
+Type: written
+Mark scheme:
+- Final answer A XOR B / A ⊕ B; accept ~A.B + A.~B (1)
+- Factorise B.C.(D + ~D) (1)
+- X + ~X = 1, X.1 = X and absorption B.C + B = B, giving ~A.B (1)
+- De Morgan: ~(~A + B) = A.~B (1)
+- Max 3 for working; max 2 for working if there is no De Morgan step; marking stops at the first incorrect step
+Follow-up: Your final line may be ~A.B + A.~B. Explain when this expression is 1, name the gate that does exactly that, and count the operators before and after. [2]
+Follow-up answer:
+- It is 1 exactly when A and B are different: XOR, A ⊕ B (1)
+- 5 operators become 1 (1)
+
+10. Using the rules of Boolean algebra, simplify ~(A.B + ~A.C + B.C + ~B.A). Show your working. [4]
+Type: written
+Mark scheme:
+- Final answer ~(A + C); reject ~A.~C (1)
+- Factorise A.(B + ~B) (1)
+- X + ~X = 1 and X.1 = X giving ~(A + ~A.C + B.C) (1)
+- A + ~A.C = A + C, then C + B.C = C by absorption, or a correct De Morgan step that keeps brackets (1)
+- Max 3 for working; De Morgan on the outer bar without brackets is incorrect, and marking stops at the first incorrect step
+Follow-up: Detective task: find the first line of your working where a NOT covered more than one letter. Check that you either left it alone until the end or broke it with brackets for every term, and rewrite that line if not. [2]
+Follow-up answer:
+- Identifies the line with ~( ... ) over several terms (1)
+- Either keeps the bar and simplifies underneath, or writes (~A + ~B).(A + ~C).(~B + ~C).(B + ~A) (1)
+
+11. Be the examiner. Mark this answer and explain your mark. [3]
+Type: examiner
+Original: Using the rules of Boolean algebra, simplify ~(A.B + ~A.C + B.C + ~B.A). Show your working. [4]
+Candidate:
+    A.B + ~B.A = A.(B + ~B) = A   (factorise, X + ~X = 1)
+    so ~(A + ~A.C + B.C)
+    = ~(A + C + B.C)   (A + ~A.B = A + B)
+    = ~(A + C)   (absorption)
+    = ~A.~C   (De Morgan)
+Shown scheme:
+- Final answer ~(A + C); reject ~A.~C (1)
+- Factorise A.(B + ~B) (1)
+- X + ~X = 1 and X.1 = X (1)
+- A + ~A.C = A + C, or a correct De Morgan step (1)
+- Max 3 for working
+Examiner mark: 3
+Examiner comment: Every working step is correct, so 3 working marks. The last line turns ~(A + C) into ~A.~C, which has more operators and was rejected as the final answer, so the answer mark is lost.
+
+## Evaluate
+
+12. A chip maker builds every gate from NAND gates. Use De Morgan's laws to show how A + B can be made from NAND gates, and evaluate why a manufacturer might do this. [4]
+Type: written
+Mark scheme:
+- A + B = ~(~A.~B) by De Morgan and double NOT cancelling (1)
+- ~A and ~B come from NAND gates with both inputs joined, ~(A.A) = ~A, and a third NAND gives ~(~A.~B) (1)
+- NAND is universal: every other gate can be built from it (1)
+- Only one gate design to make and test, so manufacturing is simpler / cheaper; drawback: more gates and more delay than a single OR gate (1)
+- Max 4
+Follow-up: Explain why a NAND gate with both inputs joined acts as an inverter. [2]
+Follow-up answer:
+- Both inputs are A, so it gives ~(A.A) (1)
+- A.A = A, so the output is ~A (1)
+
+## Retrieval
+
+13. Simplify A.B + A.~B. Type the answer. [1]
+Type: quick
+Answer: A
+
+14. A gym stores Booking(MemberID, ClassID, BookingDate) with MemberID + ClassID as its composite key. Describe the limitation this key causes. [1]
+Type: written
+Mark scheme:
+- The same member cannot book the same class more than once (e.g. again in a later week) (1)
+- No credit for "the key might not be unique" without the situation
+
+15. Calculate -45 + 20 in 8-bit two's complement. Give your answer as an 8-bit binary number. [2]
+Type: written
+Mark scheme:
+- -45 as 11010011 and 20 as 00010100 (1)
+- Sum 11100111 (which is -25) (1)
+
+16. Which gates give the sum and carry outputs of a half-adder? [1]
+A) Sum: XOR, carry: AND
+B) Sum: OR, carry: AND
+C) Sum: AND, carry: XOR
+D) Sum: XOR, carry: OR
+Answer: A
+
+17. Explain one difference between lossy and lossless compression. [2]
+Type: written
+Mark scheme:
+- Lossy permanently removes some data / the original can't be recreated exactly (1)
+- Lossless lets the original data be recreated exactly (1)
+- Accept a correct example, e.g. lossless for text or program files
+
+18. Give two advantages of storing music as MIDI rather than as sampled sound. [2]
+Type: written
+Mark scheme:
+- Smaller file sizes / event messages take less space than samples (1)
+- Easy to edit or change, e.g. notes, tempo or instruments (1)
+- No data is lost when it is edited / can be played back at any quality the synthesiser allows (1)
+- Max 2

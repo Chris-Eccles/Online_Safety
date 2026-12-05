@@ -167,3 +167,4 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
 .code textarea{margin-top:0}
 @media (max-width:600px){.top{position:static}.top .in{padding:8px 16px}}
 main pre:not(.out):not(.code pre){font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;white-space:pre-wrap;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin:8px 0;font-weight:400;font-style:normal}
+.ov{text-decoration:overline;text-decoration-thickness:2px}

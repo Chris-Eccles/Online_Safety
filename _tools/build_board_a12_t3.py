@@ -529,6 +529,463 @@ def a12_t3_l03():
            "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l03) and do Build the design while the class answers the hinge questions. Then join back in.",
            "20261205130300_board_deck_a12_t3_l03.sql", seed=33)
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Block 2: Boolean algebra (4.6.5.1). NOT is written ¬ and AND · on the board. Typed answers that are expressions accept
+# the usual ways of typing them (· . or nothing for AND, ¬ ~ ! for NOT, with or without spaces): see bv().
+import itertools, labcheck
+
+def bv(*exprs):
+    """Accepted spellings of Boolean expressions written with ¬ · + ⊕ and spaces around + and ⊕."""
+    out = []
+    for e in exprs:
+        for a, n, sp in itertools.product(("·", ".", ""), ("¬", "~", "!"), (True, False)):
+            t = e.replace("·", a).replace("¬", n)
+            if not sp: t = t.replace(" ", "")
+            if t not in out: out.append(t)
+        if "⊕" in e:
+            for x in ("XOR", "xor", "^"):
+                for sp in (True, False):
+                    t = e.replace("⊕", x) if sp else e.replace(" ", "").replace("⊕", x if x == "^" else " " + x + " ")
+                    if t not in out: out.append(t)
+    return out
+
+def ttable(e1, e2, vs="ABC"):
+    """Truth table text comparing two expressions, worked out by labcheck (so the slide can't be wrong)."""
+    a, b = labcheck.parse(e1), labcheck.parse(e2); rows = [" ".join(vs) + " | 1 | 2"]
+    for bits in itertools.product((0, 1), repeat=len(vs)):
+        v = dict(zip(vs, bits)); rows.append(" ".join(map(str, bits)) + " | " + str(labcheck.ev(a, v)) + " | " + str(labcheck.ev(b, v)))
+    assert labcheck.same(e1, e2), (e1, e2)
+    return "\n".join(rows)
+
+def proved(*pairs):
+    for a, b in pairs: assert labcheck.same(a, b), (a, b)
+
+STD_MIN = {"hinge": 3, "deeper": 3, "modelled": 2}
+
+@deck
+def a12_t3_l04():
+    proved(("A.B+1+A", "1"), ("A.B+A.¬B", "A"), ("(A+B).(A+¬B)+A.C", "A"), ("A.(B+C)+A.¬B+¬A.A", "A"), ("A.B.C+A.B.¬C+A.¬B.C+A.¬B.¬C", "A"), ("A+A.B.C", "A"), ("C.D+1", "1"))
+    S = []
+    S.append({"section": "hinge", "title": "Boolean identities", "mode": "display",
+      "media": {"type": "text", "value": "NOT, then AND, then OR.\nX + 1 = 1    X·1 = X\nX + ¬X = 1   X·¬X = 0\nA + A·B = A\n\nJoin at abity.co.uk/board"},
+      "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are."})
+    S.append(hinge("Hinge 1: OR with a 1", "shapes", "Simplify A·B + 1 + A.",
+      [r_ok("Skip ahead to Hinge 2", "1. Anything ORed with 1 is 1, however long the rest is."),
+       r_mis("Thinks X + 1 = X, like X·1 = X", "Reteach: OR isn't adding", "X·1 = X feels like it should have an OR twin. Read OR as 'either input is 1'. If one input is always 1, the output is always 1. So X + 1 = 1.",
+             tf("A + 1 = A", 1)),
+       r_mis("Ignores the 1 because it isn't a letter", "Reteach: constants count", "The letters look like the important part, so the 1 gets skipped. It's the most important term: OR with a 1 decides the output on its own.",
+             typed("Simplify C·D + 1. Type the answer.", ["1"], [(["C·D", "C.D", "CD"], "Ignores the 1 because it isn't a letter")])),
+       r_mis("Mixes up the OR and AND rules for 1", "Reteach: two rules, two gates", "X·1 = X and X + 1 = 1 look alike. Use the gate: AND needs both inputs 1, OR needs either. With a fixed 1, AND copies X and OR gives 1.",
+             tf("A·1 = 1", 1)),
+       r_split("Full reteach: the truth table", "Two rows. A = 0: 0 + 1 = 1. A = 1: 1 + 1 = 1. The output is 1 on both rows, so A + 1 = 1. Any expression in place of A gives the same result.",
+             shapes("Simplify (A + B·C) + 1.", ["1", "A + B·C", "A", "0"]))],
+      "OR rules. Watch for anyone treating + like adding numbers.",
+      options=["1", "A", "A + A·B", "0"], correct=0,
+      misconceptions=[None, "Thinks X + 1 = X, like X·1 = X", "Ignores the 1 because it isn't a letter", "Mixes up the OR and AND rules for 1"]))
+    S.append(hinge("Hinge 2: name the rule", "type", "A + A·B = A. Type the name of the rule.",
+      [r_ok("Skip ahead to Hinge 3", "Absorption. A absorbs any term that has A ANDed in it."),
+       r_mis("Reaches for De Morgan whenever two terms appear", "Reteach: De Morgan needs a bar", "De Morgan is the famous rule, so it gets named for everything. It only moves a NOT across a bracket. There's no bar here: A + A·B = A is absorption.",
+             tf("De Morgan's law is used in A + A·B = A.", 1), 20),
+       r_split("Full reteach: why A absorbs A·B", "If A = 1, the output is 1 either way. If A = 0, A·B is 0 too, so the output is 0. B never matters. That's absorption.",
+             typed("Simplify A·(A + B). Type the answer.", ["A"], [(bv("A·B"), "Thinks absorption only works with OR outside")]))],
+      "Typed recall. Accept absorption or absorption law. Factorising then X + 1 = 1 is a valid route too: mark it correct by hand.",
+      accept=["absorption", "absorption law", "the absorption law", "absorption rule", "absorb", "absorbtion"],
+      wrong=[{"answers": ["de morgan", "de morgans", "de morgan's", "de morgan's law", "demorgan"], "misconception": "Reaches for De Morgan whenever two terms appear"}]))
+    M3 = ["Cancels ¬B + B across AND terms", "Thinks a long expression must simplify", "Mixes up X·¬X and X + ¬X"]
+    S.append(hinge("Hinge 3: precedence", "shapes", "A student writes A·¬B + B·C = A + C, because ¬B + B = 1. What is wrong.",
+      [r_ok("Skip ahead to Hinge 4", "¬B and B sit inside separate AND terms. AQA's June 2023 report named this the commonest error."),
+       r_mis(M3[0], "Reteach: put the brackets in", "Seeing ¬B and B side by side makes the cancel feel automatic. AND is done first, so it is (A·¬B) + (B·C). The + joins two AND terms, not ¬B to B. Test A = 1, B = 1, C = 0: left gives 0, right gives 1.",
+             tf("A·¬B + B·C = A + C", 1)),
+       r_mis(M3[1], "Reteach: some expressions are already simplest", "Questions on simplifying feel like every line must shrink. A·¬B + B·C has no pair that cancels. Leave it and say so.",
+             tf("Every Boolean expression can be made shorter.", 1)),
+       r_mis(M3[2], "Reteach: AND gives 0, OR gives 1", "The two complement rules look alike. X·¬X = 0 because they can't both be 1. X + ¬X = 1 because one of them always is. And neither applies here.",
+             tf("B·¬B = 1", 1)),
+       r_split("Full reteach: bracket every AND", "Before any cancelling, bracket every AND term: (A·¬B) + (B·C). Only things joined directly by + can use X + ¬X = 1. Here they can't.",
+             shapes("Which is a correct simplification of A·¬B + B + C.", ["A + B + C", "1", "A + C", "B + C"]))],
+      "AQA June 2023 9.3 examiners' report: the commonest error. Ask for a truth table row as proof.",
+      options=["¬B and B are inside separate AND terms", "Nothing: ¬B + B = 1 so the answer is right", "The answer should be A·C, which is simpler", "B·¬B should have been cancelled to 1"], correct=0,
+      misconceptions=[None, M3[0], M3[1], M3[2]]))
+    S.append(hinge("Hinge 4: the classic pattern", "type", "Simplify A·B + A·¬B. Type the answer.",
+      [r_ok("Skip ahead to Hinge 5", "A. Factorise, B + ¬B = 1, A·1 = A."),
+       r_mis("Stops at B + ¬B = 1 and forgets the A", "Reteach: what's left after the 1", "B + ¬B = 1 feels like the end. It's inside a bracket: A·(B + ¬B) = A·1. One more rule: A·1 = A.",
+             typed("Simplify C·D + C·¬D. Type the answer.", ["C"], [(["1"], "Stops at B + ¬B = 1 and forgets the A")]), 20),
+       r_split("Full reteach: factorise first", "Spot the common letter, A. Factorise: A·(B + ¬B). Then B + ¬B = 1 and A·1 = A. Three lines, three rules.",
+             typed("Simplify A·C + A·¬C. Type the answer.", ["A"], [(["1"], "Stops at B + ¬B = 1 and forgets the A")]))],
+      "Typed. The pattern behind most AQA simplifications.",
+      accept=["A"], wrong=[{"answers": ["1"], "misconception": "Stops at B + ¬B = 1 and forgets the A"}]))
+    M5 = ["Thinks the answer earns all the marks", "Thinks a right answer with no working scores nothing", "Thinks method marks come without method"]
+    S.append(hinge("Hinge 5: how it's marked", "shapes", "A 4-mark simplification gets the right final answer with no working. What does it score.",
+      [r_ok("Skip ahead to Going Deeper", "1 mark. The other 3 are for working."),
+       r_mis(M5[0], "Reteach: 1 + 3", "Maths questions often give full marks for the answer, so it feels the same here. AQA's mark scheme: 1 mark for the answer, up to 3 for working. No working, no working marks.",
+             tf("The final answer is worth 1 mark in AQA's 4-mark simplifications.", 0)),
+       r_mis(M5[1], "Reteach: the answer still counts", "'Show your working' can sound like no working means no marks. The answer mark is separate and still given.",
+             tf("A correct final answer with no working scores 1 mark.", 0)),
+       r_mis(M5[2], "Reteach: marks follow lines", "It feels like knowing the method should count. The examiner can only credit what's written: one mark per rule shown, up to 3.",
+             tf("Working marks are given for rules the examiner can see.", 0)),
+       r_split("Full reteach: the mark scheme", "AQA 2023 to 2025: 1 mark for the final answer. Up to 3 for working: De Morgan, a simplifying identity, expanding or factorising. Marking stops at the first wrong step.",
+             shapes("Working lines 1 and 2 are right, line 3 is wrong. How many working marks.", ["2", "3", "0", "1"]))],
+      "AQA 7517/2 mark schemes June 2023 9.3, June 2024 6.3, June 2025 13.",
+      options=["1 mark", "4 marks", "0 marks", "3 marks"], correct=0, misconceptions=[None] + M5))
+    S.append({"section": "deeper", "title": "What if the circuit is just a wire", "mode": "display",
+      "media": {"type": "code", "value": "A·B + A·¬B         2 AND, 1 NOT, 1 OR\n= A·(B + ¬B)       factorise\n= A·1              X + ¬X = 1\n= A                X·1 = X\n\nFour gates do the job of one wire."},
+      "prompt": "Going beyond the prep: what simplifying does to real hardware.",
+      "steps": ["The output never depends on B.", "Every gate removed saves cost, power and delay."],
+      "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three."})
+    S.append(explain("Explain why: the wire", "Explain why the circuit for A·B + A·¬B can be replaced by a wire from input A.",
+      "whatever B is, exactly one of the two terms equals A·1, so the output is always the same as A; the gates never change the result.",
+      "Everyone types first. Show a strong and a weak answer without names."))
+    S.append(explain("Explain why: no shortcut", "A·¬B + B·C also has a B and a ¬B. Explain why it can't be reduced to a wire in the same way.",
+      "¬B and B are inside separate AND terms, so there is no B + ¬B to cancel; the output depends on all three inputs (e.g. A = 1, B = 1, C = 0 gives 0).",
+      "Link to Hinge 3. Push for a truth table row as evidence."))
+    S.append(explain("Explain why: fewer gates", "Explain why chip designers simplify Boolean expressions before building them.",
+      "fewer gates means fewer transistors, so the chip costs less, uses less power, makes less heat and the signal passes through fewer gates, so it is faster.",
+      "Cold call after typing. Credit any two linked benefits."))
+    Q4 = "Using the rules of Boolean algebra, simplify (A + B)·(A + ¬B) + A·C. Show your working. [4 marks]"
+    S.append({"section": "modelled", "title": "Exam question: what I notice", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["A bracket times a bracket: expand first.", "B and ¬B both appear inside the brackets.", "A·C at the end: a candidate for absorption.", "Rule out: cancelling B + ¬B before expanding."],
+      "script": "Think aloud. Point at each pattern and say which rule it calls for."})
+    S.append({"section": "modelled", "title": "Exam question: my plan", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["1. Expand the brackets.", "2. Use X·X = X and X·¬X = 0.", "3. Absorption for everything with an A in it.", "4. Count operators in the last line."],
+      "script": "Plan the rules before writing. Each one is a possible working mark."})
+    S.append({"section": "modelled", "title": "Exam question: the finished answer", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["A·A + A·¬B + A·B + B·¬B + A·C   (expand) [1]", "A + A·¬B + A·B + 0 + A·C   (X·X = X, X·¬X = 0) [1]", "A   (X + 0 = X, then absorption: A + A·Y = A) [1]", "Final answer: A [1]"],
+      "script": "One line per step, each with its rule. Point out that nothing cancelled until the brackets were gone."})
+    S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+      "media": {"type": "text", "value": "Using the rules of Boolean algebra, simplify A·(B + C) + A·¬B + ¬A·A. Show your working. [4 marks]"},
+      "prompt": "Your turn. One line per step, name the rule each time.",
+      "steps": ["Model answer: A·B + A·C + A·¬B + 0 (expand; X·¬X = 0) [1]; A·(B + ¬B) + A·C (factorise) [1]; A + A·C (X + ¬X = 1, X·1 = X) [1]; final answer A (absorption) [1]."],
+      "script": "Five minutes alone. Show one answer that cancelled too early, without a name, and ask where marking would stop."})
+    S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+      "media": {"type": "compare", "left": {"title": "Answer A", "value": "A·B + A·¬B = A"},
+                "right": {"title": "Answer B", "value": "A·(B + ¬B)   factorise\n= A·1        X + ¬X = 1\n= A          X·1 = X"}},
+      "prompt": "Question: Simplify A·B + A·¬B. Show your working. [2 marks] Vote: which answer scores more. Then explain the difference.",
+      "options": ["Answer B scores more marks", "Answer A scores more marks", "They both score the same marks", "Neither answer scores any marks"], "correct": 0,
+      "misconceptions": [None, "Thinks a shorter answer is a better answer", "Thinks only the final answer is marked", "Thinks working without De Morgan scores nothing"],
+      "steps": ["Model answer: B scores 2: a working mark for factorising and the answer mark. A scores 1: the answer with no working."],
+      "script": "Vote, then pairs for one minute, then cold call. Link to Hinge 5."})
+    S.append({"section": "bridge", "title": "Bridge task: four terms", "mode": "display",
+      "media": {"type": "text", "value": "Simplify A·B·C + A·B·¬C + A·¬B·C + A·¬B·¬C.\nShow your working, one line per step."},
+      "steps": ["Factorise the first pair: A·B·(C + ¬C).", "C + ¬C = 1 and X·1 = X: A·B.", "Same for the second pair: A·¬B.", "A·B + A·¬B = A·(B + ¬B) = A.", "Check: four terms with A in every one, so A was always likely."],
+      "script": "Same type as the worksheet's 3-mark question. Step 1 together, step 2 from the class, then the rest alone."})
+    S.append({"section": "exit", "title": "Exit 1: absorption", "mode": "type", "prompt": "Simplify A + A·B·C. Type the answer.",
+      "accept": ["A"], "wrong": [{"answers": bv("A·B·C"), "misconception": "Keeps the longer term instead of the absorbing one"}, {"answers": ["1"], "misconception": "Thinks X + X·Y = 1"}],
+      "script": "On your own. Names behind wrong answers come in the end-of-lesson email."})
+    S.append({"section": "exit", "title": "Exit 2: a valid step", "mode": "shapes", "prompt": "Which line of working is a valid step.",
+      "options": ["A·(A + B) → A", "A + 1 → A", "A·¬B + B·C → A + C", "A·0 → A"], "correct": 0,
+      "misconceptions": [None, "Thinks X + 1 = X, like X·1 = X", "Cancels ¬B + B across AND terms", "Mixes up X·0 and X·1"],
+      "script": "On your own. If more than a fifth choose A·¬B + B·C → A + C, start next lesson with Hinge 3's reteach."})
+    S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
+      "media": {"type": "text", "value": "Open the worksheet: Boolean identities.\nCheck → Challenge → Apply → Create."},
+      "script": "Open the worksheet in admin. Point students at the 3-mark simplification and the C# truth table checker. End the board when the lesson finishes."})
+    INFO = {
+     "Boolean identities": "Spec 4.6.5.1: be familiar with Boolean identities and De Morgan's laws to manipulate and simplify expressions. AQA's mark schemes define simpler as logically equivalent with fewer logical operators.",
+     "Hinge 1: OR with a 1": "X + 1 = 1 for any X. The OR rules don't behave like adding: X + X = X and X + 1 = 1.",
+     "Hinge 2: name the rule": "Absorption: A + A·B = A and A·(A + B) = A. Factorising to A·(1 + B) then X + 1 = 1 is an equally valid route.",
+     "Hinge 3: precedence": "AQA June 2023 9.3 examiners' report: the commonest error was simplifying B̄ + B to 1 near the start, which isn't possible because AND has a higher precedence than OR.",
+     "Hinge 4: the classic pattern": "A·B + A·¬B = A·(B + ¬B) = A·1 = A. Appears in June 2023, 2024 and 2025 simplifications.",
+     "Hinge 5: how it's marked": "AQA 7517/2 2023 to 2025: 1 mark final answer; max 3 working (De Morgan, simplifying identity, expand/factorise); marks for working until an incorrect step; 2023 and 2024 capped working at 2 without De Morgan.",
+     "What if the circuit is just a wire": "Simplifying removes gates. A·B + A·¬B needs four gates but always equals A.",
+     "Explain why: the wire": "Credit: B makes no difference to the output / the output always equals A, so no gates are needed.",
+     "Explain why: no shortcut": "Credit: ¬B and B are in different AND terms; a row such as A = 1, B = 1, C = 0 shows A·¬B + B·C differs from A + C.",
+     "Explain why: fewer gates": "Credit any two: lower cost, lower power, less heat, smaller area, shorter propagation delay (faster).",
+     "Exam question: what I notice": "Brackets multiplied together are expanded before anything cancels. Expanding earns a working mark.",
+     "Exam question: my plan": "Working marks are per technique applied: expand, identity, absorption. This question has no De Morgan step; in June 2023 and 2024 that capped working at 2.",
+     "Exam question: the finished answer": "(A + B)·(A + ¬B) = A on its own (A + A·¬B + A·B + 0 = A); then A + A·C = A.",
+     "Your turn": "Mark points: expand and X·¬X = 0 (1); factorise A·(B + ¬B) (1); X + ¬X = 1, X·1 = X (1); final answer A (1).",
+     "Two answers side by side": "B: 2 marks (working + answer). A: 1 mark (answer only).",
+     "Bridge task: four terms": "Worked: A·B + A·¬B = A. Mirrors the worksheet's 3-mark question A·B·C + A·B·¬C + A·¬B.",
+     "Exit 1: absorption": "A + A·B·C = A by absorption. A·B·C answers mean the absorbing term is being mixed up.",
+     "Exit 2: a valid step": "Only A·(A + B) → A is valid. A·¬B + B·C → A + C is the June 2023 error.",
+     "Worksheet time": "Worksheet: Check (identities, precedence), Challenge (valid steps, quick simplifications, 3-mark simplification), Apply (¬A + A·B, be the examiner, beat the teacher, gates link, C# truth table checker), Create (own expression). Follow-ups are set on any 3+ mark answer that drops marks."}
+    MIN = {t: STD_MIN.get(s["section"], 0) for s in S for t in [s["title"]]}
+    MIN.update({"Boolean identities": 1, "Your turn": 5, "Two answers side by side": 4, "Bridge task: four terms": 6, "Exit 1: absorption": 2, "Exit 2: a valid step": 2, "Worksheet time": 7})
+    finish("a12-t3-l04", "Boolean identities (Y12 P2 T3 L4)", S, INFO, MIN,
+           "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l04) and do The identities, then Brackets, while the class answers the hinge questions. Then join back in.",
+           "20261205130400_board_deck_a12_t3_l04.sql", seed=44)
+
+@deck
+def a12_t3_l05():
+    proved(("¬(A+B)", "¬A.¬B"), ("¬A.¬C", "¬(A+C)"), ("¬(A.B+C)", "(¬A+¬B).¬C"), ("¬(¬A.B)", "A+¬B"), ("¬(A.¬B).A+¬(¬A+B)", "A"), ("¬(¬A.¬B).¬(¬A+¬B)", "A.B"),
+           ("¬(A+B).C+¬(¬A.¬C)", "A+C"), ("¬(A+B+C)", "¬A.¬B.¬C"), ("¬(¬A+¬B.C)", "A.(B+¬C)"), ("A+B", "¬(¬A.¬B)"))
+    S = []
+    S.append({"section": "hinge", "title": "De Morgan's laws", "mode": "display",
+      "media": {"type": "text", "value": "Break the line, change the sign.\n¬(A·B) = ¬A + ¬B\n¬(A + B) = ¬A·¬B\nKeep the brackets.\n\nJoin at abity.co.uk/board"},
+      "script": "Join at abity.co.uk/board. Five quick questions on the prep first. Answer on your own, then tap how sure you are."})
+    M1 = ["Negates the letters but keeps the operator", "Changes the operator but drops the NOTs", "Puts a NOT on only one letter"]
+    S.append(hinge("Hinge 1: break and change", "shapes", "Apply De Morgan's law to ¬(A + B).",
+      [r_ok("Skip ahead to Hinge 2", "¬A·¬B. Both halves of the rule: break the line, change the sign."),
+       r_mis(M1[0], "Reteach: the sign changes too", "Putting a NOT on each letter feels like sharing the bar out, which is half the rule. Test A = 1, B = 0: ¬(1 + 0) = 0 but ¬1 + ¬0 = 1. The + must become ·.",
+             tf("¬(A·B) = ¬A·¬B", 1)),
+       r_mis(M1[1], "Reteach: the line breaks, it doesn't vanish", "Changing the sign feels like the clever part, so the NOTs get forgotten. The bar is broken, not removed: each letter keeps a piece of it.",
+             tf("¬(A + B) = A·B", 1)),
+       r_mis(M1[2], "Reteach: every letter gets a NOT", "The NOT looks like it belongs to the first letter it touches. It covers the whole bracket, so every letter under it gets one.",
+             shapes("¬(A·B·C) =", ["¬A + ¬B + ¬C", "¬A·B·C", "¬A + B + C", "¬A·¬B·¬C"])),
+       r_split("Full reteach: two gates", "¬(A + B) is a NOR gate: 1 only when both inputs are 0. ¬A·¬B is also 1 only when both are 0. Same output, so equal. Break the line, change the sign.",
+             typed("Apply De Morgan's law to ¬(A·B). Type the result.", bv("¬A + ¬B", "¬B + ¬A"), [(bv("¬A·¬B"), "Negates the letters but keeps the operator")]))],
+      "The two laws. Check that both halves of the slogan happen.",
+      options=["¬A·¬B", "¬A + ¬B", "A·B", "¬A·B"], correct=0, misconceptions=[None] + M1))
+    S.append(hinge("Hinge 2: backwards", "type", "Rewrite ¬A·¬C using a single ¬. Type it.",
+      [r_ok("Skip ahead to Hinge 3", "¬(A + C). AQA June 2025 rejected ¬A·¬C as a final answer."),
+       r_mis("Keeps the operator when going backwards", "Reteach: backwards changes the sign too", "Joining the bars up feels like the reverse of breaking them, so the · stays. The rule works both ways: change the sign as well. ¬A·¬C = ¬(A + C).",
+             typed("Rewrite ¬A + ¬B using a single ¬. Type it.", bv("¬(A·B)", "¬(B·A)"), [(bv("¬(A + B)"), "Keeps the operator when going backwards")]), 20),
+       r_split("Full reteach: count operators", "¬A·¬C has three operators: two NOTs and an AND. ¬(A + C) has two. Same output on every row, fewer operators, so it is simpler.",
+             typed("Rewrite ¬B·¬D using a single ¬. Type it.", bv("¬(B + D)", "¬(D + B)"), [(bv("¬(B·D)"), "Keeps the operator when going backwards")]))],
+      "Typed recall. The step that cost the final mark in June 2025.",
+      accept=bv("¬(A + C)", "¬(C + A)"), wrong=[{"answers": bv("¬(A·C)", "¬(C·A)"), "misconception": "Keeps the operator when going backwards"}]))
+    M3 = ["Drops the brackets after De Morgan", "Changes only the outer operator", "Changes every operator to OR"]
+    S.append(hinge("Hinge 3: keep the brackets", "shapes", "¬(A·B + C) equals which expression.",
+      [r_ok("Skip ahead to Hinge 4", "(¬A + ¬B)·¬C. The bracket keeps ¬A + ¬B together."),
+       r_mis(M3[0], "Reteach: precedence survives", "Once the bar has gone, the brackets look unnecessary. But AND is done before OR, so ¬A + ¬B·¬C means ¬A + (¬B·¬C). Test A = 0, B = 1, C = 1: the original gives 0, this gives 1. AQA June 2025: the commonest first-step error.",
+             tf("¬A + ¬B·¬C = (¬A + ¬B)·¬C", 1)),
+       r_mis(M3[1], "Reteach: two steps, two changes", "The top level is the + so it changes to ·. Inside, ¬(A·B) is a second De Morgan: its · changes to +. Do it in two lines.",
+             shapes("¬(A·B)·¬C, after the second step, is", ["(¬A + ¬B)·¬C", "¬A·¬B·¬C", "¬A + ¬B + ¬C", "(¬A·¬B) + ¬C"])),
+       r_mis(M3[2], "Reteach: AND becomes OR, OR becomes AND", "Making everything OR feels like the safe direction. Each operator swaps for the other one, so the top-level + becomes ·.",
+             tf("De Morgan turns every operator under the bar into OR.", 1)),
+       r_split("Full reteach: bracket first", "Bracket the terms before breaking the bar: ¬((A·B) + C). Break the top bar: ¬(A·B)·¬C. Break the next: (¬A + ¬B)·¬C. Brackets stay all the way.",
+             typed("Apply De Morgan to ¬(A + B·C). Type the result.", bv("¬A·(¬B + ¬C)", "(¬B + ¬C)·¬A"), [(bv("¬A·¬B + ¬C"), "Drops the brackets after De Morgan")]))],
+      "June 2025 13 report: applying De Morgan first without brackets was the commonest error.",
+      options=["(¬A + ¬B)·¬C", "¬A + ¬B·¬C", "¬A·¬B·¬C", "¬A + ¬B + ¬C"], correct=0, misconceptions=[None] + M3))
+    S.append(hinge("Hinge 4: matching NOTs", "type", "Apply De Morgan to ¬(¬A·B). Type the result with NOTs on single letters.",
+      [r_ok("Skip ahead to Hinge 5", "A + ¬B. The double NOT on A cancels because both NOTs cover exactly A."),
+       r_mis("Flips the NOTs but keeps the operator", "Reteach: flip and change", "Flipping each NOT feels like the bar has been dealt with. The · under the bar must still change: ¬(¬A·B) = ¬¬A + ¬B = A + ¬B. AQA June 2023: flipping NOTs without changing signs.",
+             typed("Apply De Morgan to ¬(A·¬C). Type the result.", bv("¬A + C", "C + ¬A"), [(bv("¬A·C"), "Flips the NOTs but keeps the operator")]), 20),
+       r_split("Full reteach: two steps", "Step 1, break the line, change the sign: ¬¬A + ¬B. Step 2, ¬¬A = A because both NOTs cover A. Result: A + ¬B.",
+             typed("Apply De Morgan to ¬(¬A + ¬B). Type the result.", bv("A·B", "B·A"), [(bv("A + B"), "Flips the NOTs but keeps the operator")]))],
+      "Typed. Accept ¬¬A + ¬B too (mark correct by hand).",
+      accept=bv("A + ¬B", "¬B + A"), wrong=[{"answers": bv("A·¬B", "¬B·A"), "misconception": "Flips the NOTs but keeps the operator"}]))
+    M5 = ["Thinks the long bar must be broken first", "Thinks working isn't needed", "Thinks expanding always helps"]
+    S.append(hinge("Hinge 5: when to use it", "shapes", "AQA June 2025: which students did better on the 4-mark simplification.",
+      [r_ok("Skip ahead to Going Deeper", "Those who did the easy identities first and De Morgan later."),
+       r_mis(M5[0], "Reteach: the bar can wait", "A long bar looks like the first thing to deal with. Breaking it first creates four bracketed terms. Simplify underneath first, and the last step is one short De Morgan.",
+             tf("You must always remove the longest bar first.", 1)),
+       r_mis(M5[1], "Reteach: working earns 3 of 4", "If you can see the answer, writing steps feels slow. The report: big jumps lose method marks and can hide the route from the examiner.",
+             tf("Showing each step can earn up to 3 of the 4 marks.", 0)),
+       r_mis(M5[2], "Reteach: expand when it shrinks", "Expanding earns a mark, so it feels always right. Expanding a long bracket can make more terms to cancel. Factorise or simplify first when you can.",
+             tf("Expanding brackets is always the best first step.", 1)),
+       r_split("Full reteach: the order of attack", "Factorise and easy identities first, De Morgan when it helps, then look again. That was the order the June 2025 report described as more successful.",
+             shapes("A first step for ¬(A·B + A·¬B + ¬A·C).", ["Factorise A·B + A·¬B under the bar", "Break the bar with no brackets", "Cancel ¬A·C with A·B", "Delete the bar over everything"]))],
+      "AQA June 2025 13 report: students who delayed De Morgan did better than those who used it first.",
+      options=["Those who left De Morgan until later", "Those who used De Morgan straight away", "Those who wrote the final answer only", "Those who expanded every bracket first"], correct=0,
+      misconceptions=[None] + M5))
+    S.append({"section": "deeper", "title": "What if you only have NAND gates", "mode": "display",
+      "media": {"type": "code", "value": "NOT from NAND:   ¬(A·A) = ¬A\nOR from NAND:    A + B = ¬(¬A·¬B)\n\nA ──NAND(A,A)──┐\n               NAND ── A + B\nB ──NAND(B,B)──┘"},
+      "prompt": "Going beyond the prep: building every gate from one kind.",
+      "steps": ["Two NANDs make ¬A and ¬B.", "A third NAND gives ¬(¬A·¬B), which De Morgan says is A + B."],
+      "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three."})
+    S.append(explain("Explain why: the OR gate", "Use De Morgan's laws to explain why ¬(¬A·¬B) = A + B.",
+      "breaking the bar changes · to + and gives ¬¬A + ¬¬B; each double NOT covers one letter, so it cancels, leaving A + B.",
+      "Everyone types first. Show one answer that kept the · without a name."))
+    S.append(explain("Explain why: NOT from NAND", "Explain how a NAND gate with both inputs joined acts as an inverter.",
+      "both inputs are A, so the gate gives ¬(A·A); A·A = A, so the output is ¬A.",
+      "Push for the identity X·X = X by name."))
+    S.append(explain("Explain why: one gate type", "Suggest why a chip maker might build everything from NAND gates.",
+      "NAND is universal: every other gate can be made from it, so only one gate design needs making and testing, which is cheaper and simpler to manufacture.",
+      "Cold call after typing. Credit universal plus a manufacturing reason."))
+    Q5 = "Using the rules of Boolean algebra, simplify ¬(A·¬B)·A + ¬(¬A + B). Show your working. [4 marks]"
+    S.append({"section": "modelled", "title": "Exam question: what I notice", "mode": "display", "media": {"type": "text", "value": Q5},
+      "steps": ["Two bars, each over a bracket: two De Morgan steps.", "NOTs inside the bars: double NOTs will cancel.", "Then probably A·something + A·something.", "Rule out: flipping the NOTs without changing the signs."],
+      "script": "Think aloud. Say for each bar what the operator under it is, because that's what changes."})
+    S.append({"section": "modelled", "title": "Exam question: my plan", "mode": "display", "media": {"type": "text", "value": Q5},
+      "steps": ["1. De Morgan on both bars, keeping brackets.", "2. Expand and use X·¬X = 0.", "3. Factorise the common A.", "4. X + ¬X = 1, X·1 = X."],
+      "script": "Plan which rule earns each working mark."})
+    S.append({"section": "modelled", "title": "Exam question: the finished answer", "mode": "display", "media": {"type": "text", "value": Q5},
+      "steps": ["(¬A + B)·A + A·¬B   (De Morgan twice, ¬¬B = B, ¬¬A = A) [1]", "¬A·A + A·B + A·¬B = A·B + A·¬B   (expand, X·¬X = 0) [1]", "A·(B + ¬B) = A·1 = A   (factorise, X + ¬X = 1, X·1 = X) [1]", "Final answer: A [1]"],
+      "script": "Point at the bracket round ¬A + B. Without it, line 1 would be wrong and marking would stop."})
+    S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+      "media": {"type": "text", "value": "Using the rules of Boolean algebra, simplify ¬(¬A·¬B)·¬(¬A + ¬B). Show your working. [4 marks]"},
+      "prompt": "Your turn. Break each bar carefully, keep the brackets, then simplify.",
+      "steps": ["Model answer: (A + B)·A·B (De Morgan on both bars, double NOTs cancel) [1]; A·A·B + B·A·B (expand) [1]; A·B + A·B = A·B (X·X = X, X + X = X) [1]; final answer A·B [1]."],
+      "script": "Five minutes alone. Show one answer without brackets round A + B, without a name, and test a row."})
+    S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+      "media": {"type": "compare", "left": {"title": "Answer A", "value": "¬(A·B + C) = ¬A + ¬B·¬C"}, "right": {"title": "Answer B", "value": "¬(A·B + C) = ¬(A·B)·¬C = (¬A + ¬B)·¬C"}},
+      "prompt": "Question: Use De Morgan's laws to write ¬(A·B + C) with NOTs on single letters. [2 marks] Vote: which answer scores more. Then explain the difference.",
+      "options": ["Answer B scores more marks", "Answer A scores more marks", "They both score the same marks", "Neither answer scores any marks"], "correct": 0,
+      "misconceptions": [None, "Thinks fewer brackets means simpler", "Thinks brackets don't change the meaning", "Thinks both are wrong because De Morgan needs single letters"],
+      "steps": ["Model answer: B scores 2: correct steps with the brackets kept. A scores 0: the brackets are lost, so it isn't equivalent (A = 0, B = 1, C = 1 gives 1 instead of 0)."],
+      "script": "Vote, then pairs, then cold call. Ask for the truth table row that proves A wrong."})
+    S.append({"section": "bridge", "title": "Bridge task: two bars", "mode": "display",
+      "media": {"type": "text", "value": "Simplify ¬(A + B)·C + ¬(¬A·¬C).\nShow your working, one line per step."},
+      "steps": ["Second bar first: ¬(¬A·¬C) = A + C (De Morgan, double NOTs cancel).", "First bar: ¬(A + B) = ¬A·¬B, so the first term is ¬A·¬B·C.", "Now ¬A·¬B·C + A + C.", "C + C·(¬A·¬B) = C by absorption.", "Answer: A + C."],
+      "script": "Same type as the worksheet's 4-mark question. Step 1 together, step 2 from the class, then the rest alone."})
+    S.append({"section": "exit", "title": "Exit 1: three letters", "mode": "type", "prompt": "Apply De Morgan's law to ¬(A + B + C). Type the result.",
+      "accept": bv("¬A·¬B·¬C"), "wrong": [{"answers": bv("¬A + ¬B + ¬C"), "misconception": "Negates the letters but keeps the operator"}],
+      "script": "On your own. Names behind wrong answers come in the end-of-lesson email."})
+    S.append({"section": "exit", "title": "Exit 2: matching NOTs", "mode": "shapes", "prompt": "¬(¬A + ¬B·C) equals which expression.",
+      "options": ["A·(B + ¬C)", "A + B·¬C", "A·B·¬C", "¬A·(B + C)"], "correct": 0,
+      "misconceptions": [None, "Cancels NOTs that cover different parts", "Drops the brackets after De Morgan", "Moves the NOT onto the wrong letters"],
+      "script": "On your own. AQA June 2023's error is A + B·¬C: if it's popular, start next lesson with it."})
+    S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
+      "media": {"type": "text", "value": "Open the worksheet: De Morgan's laws.\nCheck → Challenge → Apply → Create."},
+      "script": "Open the worksheet in admin. The 4-mark simplification and the be-the-examiner matter most. End the board when the lesson finishes."})
+    INFO = {
+     "De Morgan's laws": "Spec 4.6.5.1. ¬(A·B) = ¬A + ¬B and ¬(A + B) = ¬A·¬B, for any number of terms and for whole terms. On paper NOT is a bar.",
+     "Hinge 1: break and change": "Break the line, change the sign. ¬(A + B) is NOR: 1 only when both inputs are 0.",
+     "Hinge 2: backwards": "AQA June 2025 13: final answer ¬(A + C); R ¬A·¬C. The report: some students lost the last mark by missing this final De Morgan step.",
+     "Hinge 3: keep the brackets": "AQA June 2025 13 report: students who applied De Morgan first often wrote it without brackets, which is wrong because AND binds before OR.",
+     "Hinge 4: matching NOTs": "AQA June 2023 9.3 report: students cancelled NOTs over different parts of an expression instead of applying De Morgan.",
+     "Hinge 5: when to use it": "AQA June 2025 13 report: students who delayed De Morgan were more successful than those who used it first.",
+     "What if you only have NAND gates": "NAND is a universal gate. NOT: ¬(A·A). OR: ¬(¬A·¬B). AND: NOT of a NAND.",
+     "Explain why: the OR gate": "Credit: De Morgan changes · to +; each double NOT covers one letter and cancels.",
+     "Explain why: NOT from NAND": "Credit: both inputs are A; A·A = A; so the output is ¬A.",
+     "Explain why: one gate type": "Credit: NAND is universal; one design to make and test; cheaper, simpler manufacturing.",
+     "Exam question: what I notice": "Each bar over a bracket is a De Morgan step and a possible working mark (2 if two are done at once, as in the June 2023 scheme).",
+     "Exam question: my plan": "Two De Morgan steps, expand, factorise, identities: more than the 3 working marks available, so steps can be combined.",
+     "Exam question: the finished answer": "¬(A·¬B)·A + ¬(¬A + B) = A. Checked by truth table in the deck builder.",
+     "Your turn": "Mark points: De Morgan on both bars to (A + B)·A·B (1); expand (1); X·X = X and X + X = X (1); final answer A·B (1).",
+     "Two answers side by side": "A: 0 (not equivalent). B: 2.",
+     "Bridge task: two bars": "Worked: A + C. Absorption removes ¬A·¬B·C once C is in the expression.",
+     "Exit 1: three letters": "¬A·¬B·¬C. ¬A + ¬B + ¬C means the sign isn't being changed.",
+     "Exit 2: matching NOTs": "A·(B + ¬C). A + B·¬C is the June 2023 error; A·B·¬C loses the brackets.",
+     "Worksheet time": "Worksheet: Check (the laws, NAND/NOR), Challenge (right or wrong steps, backwards, 3-mark De Morgan, matching NOTs), Apply (4-mark simplification, be the examiner, beat the teacher, NAND link, C# De Morgan), Create (own beat-the-teacher). Follow-ups are set on any 3+ mark answer that drops marks."}
+    MIN = {s["title"]: STD_MIN.get(s["section"], 0) for s in S}
+    MIN.update({"De Morgan's laws": 1, "Your turn": 5, "Two answers side by side": 4, "Bridge task: two bars": 6, "Exit 1: three letters": 2, "Exit 2: matching NOTs": 2, "Worksheet time": 7})
+    finish("a12-t3-l05", "De Morgan's laws (Y12 P2 T3 L5)", S, INFO, MIN,
+           "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l05) and do The two laws, then Keep the brackets, while the class answers the hinge questions. Then join back in.",
+           "20261205130500_board_deck_a12_t3_l05.sql", seed=55)
+
+@deck
+def a12_t3_l06():
+    J25 = "¬(A.B + ¬A.C + B.C + ¬B.A)"
+    proved(("A+¬A.C", "A+C"), ("¬A.B+A.¬B", "A^B"), (J25, "¬(A+C)"), ("¬A.(B.C.D+B.C.¬D+B)+¬(¬A+B)", "A^B"), ("¬(¬A.¬B).¬(A.B)", "A^B"), ("¬(A.B+A.¬B+¬A.C)", "¬(A+C)"), ("B.C.D+B.C.¬D+B", "B"))
+    S = []
+    S.append({"section": "hinge", "title": "Simplification: exam practice", "mode": "display",
+      "media": {"type": "text", "value": "1 mark: the answer.\n3 marks: the working.\nMarking stops at the first wrong step.\nCount the operators at the end.\n\nJoin at abity.co.uk/board"},
+      "script": "Join at abity.co.uk/board. Exam practice today. Five questions first, on your own, then tap how sure you are."})
+    M1 = ["Thinks correct later lines still earn marks", "Thinks the answer mark counts as working", "Thinks one error loses all but one mark"]
+    S.append(hinge("Hinge 1: where marking stops", "shapes", "Lines 1 and 2 of the working are right, line 3 is wrong, lines 4 and 5 follow correctly from line 3. How many working marks.",
+      [r_ok("Skip ahead to Hinge 2", "2. Marks for working until an incorrect step has been made."),
+       r_mis(M1[0], "Reteach: marking stops", "Lines 4 and 5 are done correctly, so it feels fair to credit them. AQA's rule: award marks for working until an incorrect step. Everything after line 3 rests on a wrong line.",
+             tf("Correct steps after a wrong step still earn working marks.", 1)),
+       r_mis(M1[1], "Reteach: answer and working are separate", "The answer feels like the last line of working. It's its own mark, and here it is wrong because line 3 was.",
+             tf("The final-answer mark is one of the 3 working marks.", 1)),
+       r_mis(M1[2], "Reteach: earlier marks are kept", "One mistake can feel like it ruins the whole answer. Marks earned before the error stay.",
+             tf("Working marks earned before a mistake are kept.", 0)),
+       r_split("Full reteach: read it like an examiner", "Go down the lines. Tick each correct rule until a line is wrong, then stop. Count the ticks, up to 3. The answer mark is separate.",
+             shapes("Line 1 is wrong. Lines 2 to 5 follow from it correctly. Working marks.", ["0", "3", "4", "2"]))],
+      "AQA 7517/2 2023 to 2025 marking guidance.",
+      options=["2", "3", "4", "1"], correct=0, misconceptions=[None] + M1))
+    S.append(hinge("Hinge 2: a useful result", "type", "Simplify A + ¬A·C. Type the answer.",
+      [r_ok("Skip ahead to Hinge 3", "A + C. The step that unlocks June 2025 13."),
+       r_mis("Cancels A + ¬A across an AND term", "Reteach: ¬A is tied to C", "A and ¬A side by side look like X + ¬X. But ¬A·C is one AND term. Test it: A = 0, C = 0 gives 0, so it can't be 1. Two rows: A = 1 gives 1; A = 0 gives C. That's A + C.",
+             typed("Simplify B + ¬B·D. Type the answer.", bv("B + D", "D + B"), [(["1"], "Cancels A + ¬A across an AND term")]), 20),
+       r_mis("Drops A as if it were absorbed", "Reteach: absorption needs the same letter", "It looks like absorption. Absorption needs A + A·C; here it's ¬A·C, so A is kept and the ¬A goes.",
+             tf("A + ¬A·C = C", 1), 20),
+       r_split("Full reteach: split on A", "Ask what happens for each value of A. A = 1: the output is 1. A = 0: the output is C. Something that is 1 when A is 1 and C otherwise is A + C.",
+             typed("Simplify ¬A + A·B. Type the answer.", bv("¬A + B", "B + ¬A"), [(["1"], "Cancels A + ¬A across an AND term")]))],
+      "Typed. A + ¬A·B = A + B is worth learning by heart.",
+      accept=bv("A + C", "C + A"), wrong=[{"answers": ["1"], "misconception": "Cancels A + ¬A across an AND term"}, {"answers": ["C"], "misconception": "Drops A as if it were absorbed"}]))
+    M3 = ["Confuses XOR with NAND", "Thinks XOR is the same as OR", "Confuses XOR with XNOR"]
+    S.append(hinge("Hinge 3: the XOR finish", "shapes", "June 2024 6.3 reached ¬A·B + A·¬B. Which is the expected final answer.",
+      [r_ok("Skip ahead to Hinge 4", "A ⊕ B: one operator instead of five."),
+       r_mis(M3[0], "Reteach: XOR versus NAND", "Both give 1 when the inputs differ, so they blur. NAND also gives 1 when both are 0. ¬A·B + A·¬B is 0 when both are 0. That's XOR.",
+             tf("¬(A·B) is 1 when A = 0 and B = 0.", 0)),
+       r_mis(M3[1], "Reteach: the 1 1 row", "XOR and OR agree on three rows. On A = 1, B = 1, OR gives 1 but ¬A·B + A·¬B gives 0. Exclusive: one or the other, not both.",
+             shapes("A ⊕ B when A = 1 and B = 1 is", ["0", "1", "A", "B"])),
+       r_mis(M3[2], "Reteach: differ, not match", "XNOR is the one that gives 1 when they match. ¬A·B + A·¬B needs exactly one of them to be 1, so the inputs differ: XOR.",
+             tf("¬A·B + A·¬B is 1 when A and B are the same.", 1)),
+       r_split("Full reteach: read the terms", "¬A·B is 'B but not A'. A·¬B is 'A but not B'. ORed: exactly one of them. That is exclusive OR, written A ⊕ B.",
+             typed("Type the gate name for ¬A·B + A·¬B.", ["XOR", "exclusive or", "exclusive-or", "eor", "x-or"], [(["OR"], "Thinks XOR is the same as OR"), (["NAND"], "Confuses XOR with NAND")]))],
+      "AQA June 2024 6.3: final answer A ⊕ B; also accepted ¬A·B + A·¬B and XOR.",
+      options=["A ⊕ B", "¬(A·B)", "A + B", "¬(A ⊕ B)"], correct=0, misconceptions=[None] + M3))
+    S.append(hinge("Hinge 4: one step further", "type", "Correct working ends at ¬A·¬C. Type the expression with fewer operators.",
+      [r_ok("Skip ahead to Hinge 5", "¬(A + C). June 2025 rejected ¬A·¬C."),
+       r_mis("Keeps the operator when going backwards", "Reteach: backwards changes the sign", "Joining the bars up feels like undoing a break, so the · stays. De Morgan works both ways, sign change included: ¬A·¬C = ¬(A + C).",
+             typed("Rewrite ¬B·¬D using a single ¬. Type it.", bv("¬(B + D)", "¬(D + B)"), [(bv("¬(B·D)"), "Keeps the operator when going backwards")]), 20),
+       r_split("Full reteach: count and compare", "¬A·¬C: two NOTs and an AND, 3 operators. ¬(A + C): one NOT and an OR, 2. Same truth table, fewer operators: that's the expected answer.",
+             typed("Rewrite ¬A·¬B·¬C using a single ¬. Type it.", bv("¬(A + B + C)"), [(bv("¬(A·B·C)"), "Keeps the operator when going backwards")]))],
+      "June 2025 13 mark scheme: R ¬A·¬C. The report says some students got 3 of 4 for missing this.",
+      accept=bv("¬(A + C)", "¬(C + A)"), wrong=[{"answers": bv("¬(A·C)", "¬(C·A)"), "misconception": "Keeps the operator when going backwards"}]))
+    M5 = ["Applies De Morgan first and drops the brackets", "Cancels terms that aren't complements", "Thinks a bar over everything can be ignored"]
+    S.append(hinge("Hinge 5: the first step", "shapes", "Which is a correct first step for ¬(A·B + ¬A·C + B·C + ¬B·A).",
+      [r_ok("Skip ahead to Going Deeper", "Factorise under the bar. AQA June 2025's route."),
+       r_mis(M5[0], "Reteach: the bracket trap", "The long bar is the most obvious thing on the page. Breaking it first needs four bracketed terms: (¬A + ¬B)·(A + ¬C)·(¬B + ¬C)·(B + ¬A). Without them the line is wrong and marking stops.",
+             tf("¬(A·B + C) = ¬A + ¬B·¬C", 1)),
+       r_mis(M5[1], "Reteach: complements only", "B·C and ¬B·A both have B in, so they look like a pair. Only X and ¬X cancel, and only when joined directly. These are different terms.",
+             tf("B·C + ¬B·A = A + C", 1)),
+       r_mis(M5[2], "Reteach: the bar is the answer's NOT", "A bar over everything can look like decoration. It's a NOT on the whole result. Simplify underneath, then keep it: ¬(A + C).",
+             tf("¬(A + C) and A + C are equivalent.", 1)),
+       r_split("Full reteach: inside first", "Leave the bar. Underneath: A·B + ¬B·A factorises to A·(B + ¬B) = A. Then A + ¬A·C = A + C, and C + B·C = C. Put the bar back on: ¬(A + C).",
+             typed("Simplify A·B + A·¬B + ¬A·C (no bar). Type the answer.", bv("A + C", "C + A"), [(["1"], "Cancels terms that aren't complements")]))],
+      "AQA June 2025 13 report: the commonest first-step error was De Morgan without brackets.",
+      options=["Factorise A·B + ¬B·A under the bar", "Break the bar, writing ¬A + ¬B·A + …", "Cancel B·C with ¬B·A to give A + C", "Delete the bar, since it covers all"], correct=0,
+      misconceptions=[None] + M5))
+    S.append({"section": "deeper", "title": "What if you test it instead", "mode": "display",
+      "media": {"type": "code", "value": "1 = ¬(A·B + ¬A·C + B·C + ¬B·A)    2 = ¬(A + C)\n" + ttable(J25, "¬(A+C)")},
+      "prompt": "Going beyond the prep: a truth table proves the June 2025 answer without any algebra.",
+      "steps": ["All 8 rows match, so the expressions are equivalent.", "The algebra is still needed for the marks: the question says use Boolean algebra."],
+      "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three."})
+    S.append(explain("Explain why: the table proves it", "Explain why matching outputs on all 8 rows proves the two expressions are equivalent.",
+      "the table covers every possible combination of A, B and C; if the outputs match on all of them, there is no input where the expressions differ, which is what equivalent means.",
+      "Everyone types first. Listen for 'every possible combination'."))
+    S.append(explain("Explain why: algebra still matters", "Give two reasons an exam asks for Boolean algebra rather than a truth table.",
+      "the working shows the rules used, so method marks can be given; with more inputs a truth table grows fast (16 rows for 4 letters, 32 for 5), and algebra also finds the simplest form rather than just checking one.",
+      "Cold call. Credit marks, size and finding the answer."))
+    S.append(explain("Explain why: find your own error", "Explain how a truth table can find the first wrong line of your own working.",
+      "work out one row (or the whole table) for each line in turn; every correct line matches the original, so the first line whose output differs is the first wrong step.",
+      "Link to the worksheet's detective tasks."))
+    Q6 = "Using the rules of Boolean algebra, simplify ¬A·(B·C·D + B·C·¬D + B) + ¬(¬A + B). Show your working. [4 marks] (AQA June 2024 6.3)"
+    S.append({"section": "modelled", "title": "Exam question: what I notice", "mode": "display", "media": {"type": "text", "value": Q6},
+      "steps": ["Inside the bracket: B·C·D and B·C·¬D differ only in D.", "B is ORed with terms that contain B: absorption.", "One bar: a De Morgan step, needed for more than 2 working marks.", "Rule out: stopping at ¬A·B + A·¬B."],
+      "script": "Think aloud. Find the De Morgan step first, because without it working was capped at 2."})
+    S.append({"section": "modelled", "title": "Exam question: my plan", "mode": "display", "media": {"type": "text", "value": Q6},
+      "steps": ["1. Factorise B·C·(D + ¬D).", "2. Identities and absorption to reach ¬A·B.", "3. De Morgan on ¬(¬A + B).", "4. Spot XOR."],
+      "script": "Three different techniques, three working marks."})
+    S.append({"section": "modelled", "title": "Exam question: the finished answer", "mode": "display", "media": {"type": "text", "value": Q6},
+      "steps": ["¬A·(B·C·(D + ¬D) + B) + ¬(¬A + B)   (factorise) [1]", "¬A·(B·C + B) + ¬(¬A + B) = ¬A·B + ¬(¬A + B)   (X + ¬X = 1, X·1 = X, absorption) [1]", "¬A·B + A·¬B   (De Morgan, ¬¬A = A) [1]", "Final answer: A ⊕ B [1]"],
+      "script": "This is AQA's Example Solution 1, written with ¬. Point at the last line: one operator."})
+    S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+      "media": {"type": "text", "value": "Using the rules of Boolean algebra, simplify ¬(¬A·¬B)·¬(A·B). Show your working. [4 marks]"},
+      "prompt": "Your turn. Two bars, then expand, then look for the finish.",
+      "steps": ["Model answer: (A + B)·(¬A + ¬B) (De Morgan on both bars, double NOTs cancel) [1]; A·¬A + A·¬B + B·¬A + B·¬B (expand) [1]; A·¬B + ¬A·B (X·¬X = 0, X + 0 = X) [1]; final answer A ⊕ B [1]."],
+      "script": "Five minutes alone. Show an answer that stopped at A·¬B + ¬A·B and ask what it scores."})
+    S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+      "media": {"type": "compare", "left": {"title": "Answer A", "value": "A·(B + ¬B) + ¬A·C + B·C  factorise\nA + ¬A·C + B·C   X + ¬X = 1, X·1 = X\nA + C            A + ¬A·B = A + B, absorption\n¬A·¬C            De Morgan"},
+                "right": {"title": "Answer B", "value": "¬(A + C)"}},
+      "prompt": "Question: AQA June 2025 13 [4 marks]. Vote: which answer scores more. Then say which marks each one gets.",
+      "options": ["Answer A scores more marks", "Answer B scores more marks", "They both score the same marks", "Neither answer scores any marks"], "correct": 0,
+      "misconceptions": [None, "Thinks only the final answer is marked", "Thinks a wrong last line cancels all working", "Thinks the bar must be broken first to score"],
+      "steps": ["Model answer: A scores 3: three correct working steps, but ¬A·¬C is rejected as the final answer. B scores 1: the right answer with no working."],
+      "script": "Vote, then pairs, then cold call. Both lessons in one slide: show working, then count operators."})
+    S.append({"section": "bridge", "title": "Bridge task: under the bar", "mode": "display",
+      "media": {"type": "text", "value": "Simplify ¬(A·B + A·¬B + ¬A·C).\nShow your working, one line per step."},
+      "steps": ["Leave the bar. Factorise A·(B + ¬B).", "X + ¬X = 1, X·1 = X: ¬(A + ¬A·C).", "A + ¬A·C = A + C: ¬(A + C).", "Count operators: 2. Stop here.", "Check: a truth table row, A = 0, C = 0, gives 1 for both."],
+      "script": "Same type as the worksheet's June 2025 question. Step 1 together, step 2 from the class, then the rest alone."})
+    S.append({"section": "exit", "title": "Exit 1: first part of June 2024", "mode": "type", "prompt": "Simplify B·C·D + B·C·¬D + B. Type the answer.",
+      "accept": ["B"], "wrong": [{"answers": bv("B·C"), "misconception": "Stops after the first factorise"}, {"answers": ["1"], "misconception": "Cancels terms that aren't complements"}],
+      "script": "On your own. Names behind wrong answers come in the end-of-lesson email."})
+    S.append({"section": "exit", "title": "Exit 2: the lost mark", "mode": "shapes", "prompt": "Correct working ends at ¬A·¬C, as in June 2025. Which mark is lost.",
+      "options": ["The final-answer mark", "All three working marks", "One working mark", "No marks at all"], "correct": 0,
+      "misconceptions": [None, "Thinks a late slip cancels earlier working", "Thinks the answer mark is a working mark", "Thinks any equivalent answer scores"],
+      "script": "On your own. Wrong answers here mean the operator count habit needs another go next lesson."})
+    S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
+      "media": {"type": "text", "value": "Open the worksheet: Boolean simplification: exam practice.\nCheck → Challenge → Apply → Check your own work."},
+      "script": "Open the worksheet in admin. The three past paper questions and the self-check at the end matter most. End the board when the lesson finishes."})
+    INFO = {
+     "Simplification: exam practice": "Spec 4.6.5.1. Past 4-mark simplifications: June 2022 3.3 (A·B + C), June 2023 9.3 (A), June 2024 6.3 (A ⊕ B), June 2025 13 (¬(A + C)).",
+     "Hinge 1: where marking stops": "Marking guidance: award marks for working out until an incorrect step has been made.",
+     "Hinge 2: a useful result": "A + ¬A·B = A + B. Used in June 2025 13 (A + ¬A·C = A + C).",
+     "Hinge 3: the XOR finish": "June 2024 6.3: 1 mark for A ⊕ B; A. XOR instead of ⊕; A. ¬A·B + A·¬B.",
+     "Hinge 4: one step further": "June 2025 13: 1 mark for ¬(A + C), R ¬A·¬C. Report: some students got 3 of 4 by missing the final De Morgan step.",
+     "Hinge 5: the first step": "June 2025 13 report: applying De Morgan first often gave ¬A + ¬B·A + ¬C·¬B + ¬C·B + ¬A, incorrect because AND binds before OR; correct only with brackets.",
+     "What if you test it instead": "The truth table on the slide was worked out by the deck builder from both expressions.",
+     "Explain why: the table proves it": "Credit: every combination of inputs is tested; equivalent means the same output for every input.",
+     "Explain why: algebra still matters": "Credit any two: method marks need visible rules; tables double in size with each input; algebra finds the simplest form.",
+     "Explain why: find your own error": "Credit: compare each line with the original on a row; the first mismatch is the first wrong step.",
+     "Exam question: what I notice": "June 2024 6.3: max 2 for working without a successful De Morgan step.",
+     "Exam question: my plan": "Factorise, identity/absorption, De Morgan: three techniques, one mark each.",
+     "Exam question: the finished answer": "AQA June 2024 6.3 Example Solution 1, in ¬ notation. Final answer A ⊕ B.",
+     "Your turn": "Mark points: De Morgan on both bars (1); expand (1); X·¬X = 0 and X + 0 = X (1); A ⊕ B (1). Accept A·¬B + ¬A·B for the answer only if the class has agreed AQA's 2024 acceptance applies.",
+     "Two answers side by side": "A: 3 (working) + 0 (answer rejected). B: 1 (answer only).",
+     "Bridge task: under the bar": "¬(A·B + A·¬B + ¬A·C) = ¬(A + C). Mirrors June 2025 13 with fewer terms.",
+     "Exit 1: first part of June 2024": "B·C·(D + ¬D) + B = B·C + B = B.",
+     "Exit 2: the lost mark": "Only the final-answer mark is lost: June 2025 13 mark scheme R ¬A·¬C.",
+     "Worksheet time": "Worksheet: Check (marking rules, past answers, a route to order), Challenge (A + ¬A·C, June 2023 9.3, the ¬A·¬C mark), Apply (June 2024 6.3, June 2025 13, be the examiner, truth table link, C# operator counter), self-check against the mark scheme rules."}
+    MIN = {s["title"]: STD_MIN.get(s["section"], 0) for s in S}
+    MIN.update({"Simplification: exam practice": 1, "Your turn": 5, "Two answers side by side": 4, "Bridge task: under the bar": 6, "Exit 1: first part of June 2024": 2, "Exit 2: the lost mark": 2, "Worksheet time": 7})
+    finish("a12-t3-l06", "Boolean simplification: exam practice (Y12 P2 T3 L6)", S, INFO, MIN,
+           "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l06) and do the two worked past papers while the class answers the hinge questions. Then join back in.",
+           "20261205130600_board_deck_a12_t3_l06.sql", seed=66)
+
 #@@
 if __name__ == "__main__":
     for lid in (sys.argv[1:] or list(DECKS)): DECKS[lid]()
