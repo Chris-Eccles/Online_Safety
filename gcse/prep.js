@@ -725,7 +725,7 @@ function wsButton(){const b=document.getElementById('wsbtn');if(!b||!D.ws)return
 updateXP();go(S.mission||1);
 wsButton();
 
-/* ---- Prep progress emails: at 75% and 100% of the XP the teacher gets an email with the student's name, class and
+/* ---- Prep progress emails: at 10%, 75% and 100% of the XP the teacher gets an email with the student's name, class and
    progress (sent by the prep-done function, once per milestone per device). The name is asked for at the start. ---- */
 var PREP_API=(window.GCSE_API||'https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/ai-mark').replace(/ai-mark$/,'prep-done');
 function me(){return (window.Abity&&Abity.me())||null}
@@ -741,26 +741,26 @@ function drawNameBar(msg){
   nameBar.innerHTML='<form id="nameForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0"><label for="prepName"><b>Your name</b></label>'+
     '<input class="inline-in" id="prepName" maxlength="60" autocomplete="off" placeholder="First name and surname" value="'+esc(n)+'" style="width:240px">'+
     '<button class="btn" type="submit">'+(goodName(n)?'Update':'Start')+'</button><span class="muted" id="nameMsg">'+
-    esc(msg||(goodName(n)?'Your teacher is told when you reach 75% and 100% of the XP.':'Type your first name and surname before you start.'))+'</span></form>';
+    esc(msg||(goodName(n)?'Your teacher is told when you start (10% of the XP), at 75% and at 100%.':'Type your first name and surname before you start.'))+'</span></form>';
   document.getElementById('nameForm').onsubmit=e=>{e.preventDefault();
     const v=Abity.nameCase(document.getElementById('prepName').value);
     if(!goodName(v)){document.getElementById('nameMsg').textContent='Type your first name and surname.';return}
-    const mm=me();mm.name=v;Abity.setMe(mm);drawNameBar('Thanks, '+v.split(' ')[0]+'. Your teacher is told when you reach 75% and 100% of the XP.');milestone();};
+    const mm=me();mm.name=v;Abity.setMe(mm);drawNameBar('Thanks, '+v.split(' ')[0]+'. Your teacher is told when you start (10% of the XP), at 75% and at 100%.');milestone();};
 }
 var sending=false;
 function milestone(){
   if(!nameBar||!PREP_API)return;
   const m=me(),x=xp();if(!m||!m.token||sending)return;
-  const level=x>=MAXXP?100:x>=MAXXP*0.75?75:0;
-  const todo=[75,100].filter(l=>l<=level&&!S.sent[l]);
+  const level=x>=MAXXP?100:x>=MAXXP*0.75?75:x>=MAXXP*0.1?10:0;
+  const todo=[10,75,100].filter(l=>l<=level&&!S.sent[l]);
   if(!todo.length)return;
   if(!goodName(m.name)){drawNameBar('You have reached '+todo[todo.length-1]+'% of the XP. Type your name so your teacher can see.');return}
-  const lv=todo[0];sending=true;
+  const lv=todo[todo.length-1];sending=true;
   const done=[],left=[];MIS.forEach((mi,i)=>{(DONE[i+1]()?done:left).push(mi.title)});
   fetch(PREP_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:m.token,name:m.name,page:D.slug,title:D.title,level:lv,
     xp:x,max:MAXXP,done,left,quiz:S.quizDone?{score:S.quizBest||0,of:D.quiz.length}:null})})
     .then(r=>r.json().then(j=>{sending=false;
-      if(j.ok){S.sent[lv]=true;save();toast(lv===100?'Prep complete: your teacher has been told':'75% done: your teacher has been told');milestone();}
+      if(j.ok){todo.forEach(l=>S.sent[l]=true);save();toast(lv===100?'Prep complete: your teacher has been told':lv===75?'75% done: your teacher has been told':'Started: your teacher has been told');milestone();}
       else if(j.signin)drawNameBar();
     })).catch(()=>{sending=false});
 }

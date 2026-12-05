@@ -1,4 +1,4 @@
-// prep-done: emails the teacher when a student reaches 75% and then 100% of a prep page's XP.
+// prep-done: emails the teacher when a student reaches 10% (started), 75% and then 100% of a prep page's XP.
 // The student's device sends its sign-in code, the name typed on the device, the prep and its progress. The group and the
 // teacher's email come from the database (site_prep_note), which also makes sure each milestone is emailed only once
 // per device and prep. No name is kept by the website: the email is the record.
@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
 
   const token = clip(b.token, 80), page = clip(b.page, 60), level = Number(b.level);
   if (!/^[0-9a-f]{48}$/.test(token)) return reply(req, { error: "Open this prep from your class link first.", signin: true }, 401);
-  if (!/^[a-z0-9-]{3,40}$/.test(page) || (level !== 75 && level !== 100)) return reply(req, { error: "Bad request." }, 400);
+  if (!/^[a-z0-9-]{3,40}$/.test(page) || ![10, 75, 100].includes(level)) return reply(req, { error: "Bad request." }, 400);
   const name = nameCase(clip(b.name, 60));
   if (name.length < 3 || !name.includes(" ")) return reply(req, { error: "Type your first name and surname." }, 400);
 
@@ -48,14 +48,14 @@ Deno.serve(async (req) => {
   const quiz = b.quiz && Number.isFinite(Number(b.quiz.score)) ? `${Math.floor(Number(b.quiz.score))}/${Math.floor(Number(b.quiz.of) || 0)}` : "";
   const cls = classOf(Number(n.year), String(n.group));
   const when = new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const subject = `Prep · ${title || page}: ${name} (${cls}) ${level === 100 ? "complete" : "75%"}${n.demo ? " · demo" : ""}`;
+  const subject = `Prep · ${title || page}: ${name} (${cls}) ${level === 100 ? "complete" : level === 75 ? "75%" : "started"}${n.demo ? " · demo" : ""}`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px">
-    <h3 style="color:#1E3A5F;margin:0 0 6px">${level === 100 ? "Prep complete" : "Prep 75% done"}</h3>
+    <h3 style="color:#1E3A5F;margin:0 0 6px">${level === 100 ? "Prep complete" : level === 75 ? "Prep 75% done" : "Prep started (10%)"}</h3>
     <p style="margin:0 0 10px"><b>${esc(name)}</b> · ${esc(cls)} · ${esc(title || page)}</p>
     <p style="margin:0 0 10px">${xp} of ${max} XP (${pct}%) · ${esc(when)}${quiz ? ` · quiz ${esc(quiz)}` : ""}</p>
     ${done.length ? `<p style="margin:0 0 4px"><b>Done:</b> ${done.map(esc).join(", ")}</p>` : ""}
     ${left.length ? `<p style="margin:0 0 4px"><b>Still to do:</b> ${left.map(esc).join(", ")}</p>` : ""}
-    <p style="color:#64748b;font-size:12px;margin-top:14px">Sent automatically from abity.co.uk/gcse/${esc(page)}. One email at 75% and one at 100% per student device.</p></div>`;
+    <p style="color:#64748b;font-size:12px;margin-top:14px">Sent automatically from abity.co.uk/gcse/${esc(page)}. One email each at 10%, 75% and 100% per student device.</p></div>`;
 
   const send = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
