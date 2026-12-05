@@ -1,0 +1,842 @@
+{
+ "title": "Normalising floating point (Y12 P2 T3 L8)",
+ "course": "alevel",
+ "prep": "a12-t3-l08",
+ "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l08) and do Spot it, then Normalise it, while the class answers the hinge questions. Then join back in.",
+ "scenes": [
+  {
+   "section": "hinge",
+   "title": "Normalising floating point",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Normalised: the first two mantissa bits differ.\nPositive 0.1…   Negative 1.0…\nShift left, take the shift off the exponent.\n\nJoin at abity.co.uk/board"
+   },
+   "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are.",
+   "info": "Spec 4.5.4.8: know why floating point numbers are normalised and normalise un-normalised numbers with positive or negative mantissas.",
+   "minutes": 1
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 1: spot the normalised one",
+   "mode": "shapes",
+   "prompt": "Choose the normalised bit pattern.",
+   "script": "AQA June 2025 12.1: most students spotted the pattern that wasn't normalised.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 2",
+     "script": "1.0110000. The first two bits differ."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a normalised negative mantissa starts 1.1",
+      "min": 25
+     },
+     "label": "Reteach: 1.0 for negatives",
+     "script": "0.1 for positives makes 1.1 look like its partner. The rule is that the two bits differ, so a negative starts 1.0. In 1.1 the second 1 is a wasted copy of the sign, like the extra 1 in 1101 for −3.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "1.1010000 is a normalised mantissa.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Looks only at the sign bit",
+      "min": 25
+     },
+     "label": "Reteach: two bits, never one",
+     "script": "The first bit gives the sign, so it feels like the bit that matters. Normalised is about the first two: 0.0110000 has a wasted 0 after the point.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "0.0101000 is a normalised mantissa.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks leading 1s are always significant",
+      "min": 25
+     },
+     "label": "Reteach: sign extension",
+     "script": "Every 1 seems to add value. In two's complement, 11101 and 101 are both −3, so extra leading 1s carry nothing. 1.1110100 has two wasted 1s.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Choose the normalised bit pattern.",
+      "options": [
+       "1.0110000 0001",
+       "1.1110000 0001",
+       "1.1011000 0001",
+       "0.0110000 0001"
+      ],
+      "correct": 0,
+      "misconceptions": [
+       null,
+       "Thinks leading 1s are always significant",
+       "Thinks a normalised negative mantissa starts 1.1",
+       "Looks only at the sign bit"
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: the two-bit test",
+     "script": "Cover everything except the first two mantissa bits. 01 or 10: normalised. 00 or 11: not. That is the whole test, and the exponent plays no part.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the first two bits of a normalised negative mantissa.",
+      "accept": [
+       "10",
+       "1.0",
+       "1 0"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "11",
+         "1.1"
+        ],
+        "misconception": "Thinks a normalised negative mantissa starts 1.1"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "1.1110100 0011",
+    "1.1011000 0011",
+    "1.0110000 0011",
+    "0.0110000 0011"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks leading 1s are always significant",
+    "Thinks a normalised negative mantissa starts 1.1",
+    null,
+    "Looks only at the sign bit"
+   ],
+   "info": "Normalised: first two mantissa bits differ (01 or 10). 1.1 and 0.0 are not.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 2: the new exponent",
+   "mode": "type",
+   "prompt": "Normalise 0.0011000 0010. Type the new exponent in denary.",
+   "script": "Typed. A wrong exponent was one of the commonest errors in June 2024.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 3",
+     "script": "0. Shifted left 2, so 2 − 2 = 0."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Adds the shift to the exponent",
+      "min": 20
+     },
+     "label": "Reteach: shift left, exponent down",
+     "script": "The mantissa gets bigger, so the exponent seems to grow with it. But a bigger mantissa needs a smaller power of 2 to keep the same value. Shift left 2, take 2 off.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Normalise 0.0101000 0011. Type the new exponent in denary.",
+      "accept": [
+       "2"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "4"
+        ],
+        "misconception": "Adds the shift to the exponent"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Counts the wrong number of places",
+      "min": 20
+     },
+     "label": "Reteach: count to the first 1",
+     "script": "Counting all the 0s, or counting the sign bit, feels thorough. Count only the 0s between the point and the first 1: 0.0011 has two.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "How many places does 0.0001100 shift to be normalised. Type a number.",
+      "accept": [
+       "3"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "4"
+        ],
+        "misconception": "Counts the wrong number of places"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: decode both",
+     "script": "Shift and adjust, then prove it. 0.0011000 × 2^2 = 0.75 and 0.1100000 × 2^0 = 0.75. If the two values differ, the exponent is wrong.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Normalise 0.0001100 0101. Type the new exponent in denary.",
+      "accept": [
+       "2"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "8"
+        ],
+        "misconception": "Adds the shift to the exponent"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "0",
+    "0000"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "4",
+      "0100"
+     ],
+     "misconception": "Adds the shift to the exponent"
+    },
+    {
+     "answers": [
+      "1",
+      "-1",
+      "−1"
+     ],
+     "misconception": "Counts the wrong number of places"
+    }
+   ],
+   "info": "0.0011000 0010: shift 2, exponent 2 − 2 = 0. Value 0.75 before and after.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 3: normalising a negative",
+   "mode": "shapes",
+   "prompt": "Normalise 1.1110100 0000.",
+   "script": "AQA June 2024 4.3 report: exponents and shift distances caused most lost marks.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 4",
+     "script": "1.0100000 1101. Shift 3, exponent −3."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Adds the shift to the exponent",
+      "min": 25
+     },
+     "label": "Reteach: shift left, exponent down",
+     "script": "Shifting feels like making the number bigger, so the exponent goes up too. The value must stay the same: the mantissa doubled three times, so the exponent loses 3.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "1.0100000 0011 has the same value as 1.1110100 0000.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a normalised negative mantissa starts 1.1",
+      "min": 25
+     },
+     "label": "Reteach: stop at 1.0",
+     "script": "Stopping at 1.1 matches the 0.1 pattern for positives. Keep shifting until the bits differ: 1.1010000 still has a wasted 1.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "1.1010000 1110 is normalised.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Shifts the sign bit out and makes it positive",
+      "min": 25
+     },
+     "label": "Reteach: the sign bit stays",
+     "script": "Shifting until a 0 comes first can feel the same as for positives. A negative mantissa must still start with 1. Stop when the pattern is 1.0.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Normalise 1.1101000 0011.",
+      "options": [
+       "1.1010000 0010",
+       "1.0100000 0001",
+       "1.0100000 0101",
+       "0.1000000 0000"
+      ],
+      "correct": 1,
+      "misconceptions": [
+       "Thinks a normalised negative mantissa starts 1.1",
+       null,
+       "Adds the shift to the exponent",
+       "Shifts the sign bit out and makes it positive"
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: decode both",
+     "script": "1.1110100 = −0.09375, × 1 = −3/32. 1.0100000 = −0.75, × 2^−3 = −3/32. Same value, so the normalised answer is right.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Normalise 1.1110100 0000. Type the new exponent in binary.",
+      "accept": [
+       "1101"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "0011"
+        ],
+        "misconception": "Adds the shift to the exponent"
+       },
+       {
+        "answers": [
+         "1110"
+        ],
+        "misconception": "Thinks a normalised negative mantissa starts 1.1"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "1.1010000 1110",
+    "1.0100000 0011",
+    "0.1000000 1101",
+    "1.0100000 1101"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Thinks a normalised negative mantissa starts 1.1",
+    "Adds the shift to the exponent",
+    "Shifts the sign bit out and makes it positive",
+    null
+   ],
+   "info": "1.1110100 0000 → 1.0100000 1101 (−3/32). 1.1010000 1110 is the same value but still not normalised.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 4: normalised −0.5",
+   "mode": "type",
+   "prompt": "Type the normalised form of −0.5, mantissa then exponent.",
+   "script": "Typed. Accept with or without the point, and with a space or comma.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 5",
+     "script": "1.0000000 1111: −1 × 2^−1."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a normalised negative mantissa starts 1.1",
+      "min": 20
+     },
+     "label": "Reteach: −0.5 is a trap",
+     "script": "1.1000000 is −0.5 with exponent 0, which feels like the obvious answer. It starts 1.1, so it isn't normalised. Shift once: 1.0000000 is −1, and the exponent drops to −1.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the normalised form of −0.25, mantissa then exponent.",
+      "accept": [
+       "1.0000000 1110",
+       "1.0000000, 1110",
+       "1.0000000,1110",
+       "1.0000000 , 1110",
+       "10000000 1110",
+       "10000000, 1110",
+       "10000000,1110",
+       "10000000 , 1110"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "1.1000000 1111",
+         "1.1000000, 1111",
+         "1.1000000,1111",
+         "1.1000000 , 1111",
+         "11000000 1111",
+         "11000000, 1111",
+         "11000000,1111",
+         "11000000 , 1111"
+        ],
+        "misconception": "Thinks a normalised negative mantissa starts 1.1"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: −1 is a mantissa too",
+     "script": "The most negative mantissa, 1.0000000, is −1. So −0.5 = −1 × ½ = 1.0000000 with exponent −1. Any power of 2 that is negative works the same way.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the normalised form of −2, mantissa then exponent.",
+      "accept": [
+       "1.0000000 0001",
+       "1.0000000, 0001",
+       "1.0000000,0001",
+       "1.0000000 , 0001",
+       "10000000 0001",
+       "10000000, 0001",
+       "10000000,0001",
+       "10000000 , 0001"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "1.1000000 0010",
+         "1.1000000, 0010",
+         "1.1000000,0010",
+         "1.1000000 , 0010",
+         "11000000 0010",
+         "11000000, 0010",
+         "11000000,0010",
+         "11000000 , 0010"
+        ],
+        "misconception": "Thinks a normalised negative mantissa starts 1.1"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "1.0000000 1111",
+    "1.0000000, 1111",
+    "1.0000000,1111",
+    "1.0000000 , 1111",
+    "10000000 1111",
+    "10000000, 1111",
+    "10000000,1111",
+    "10000000 , 1111"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "1.1000000 0000",
+      "1.1000000, 0000",
+      "1.1000000,0000",
+      "1.1000000 , 0000",
+      "11000000 0000",
+      "11000000, 0000",
+      "11000000,0000",
+      "11000000 , 0000"
+     ],
+     "misconception": "Thinks a normalised negative mantissa starts 1.1"
+    }
+   ],
+   "info": "−0.5 = 1.0000000 × 2^−1. 1.1000000 0000 has the right value but isn't normalised.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 5: why normalise",
+   "mode": "shapes",
+   "prompt": "Choose a reason AQA accepts for normalising floating point values.",
+   "script": "AQA June 2025 12.3: about a quarter of students scored. Accepted: unique representation (simpler equality tests) or maximum precision.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Going Deeper",
+     "script": "Unique representation. Maximum precision was also accepted."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks normalising removes the sign",
+      "min": 25
+     },
+     "label": "Reteach: the sign survives",
+     "script": "Normalising removes leading digits, so it can sound like it removes the sign. A normalised negative mantissa starts 1.0 and is still negative.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A normalised value can be negative.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Confuses precision with range",
+      "min": 25
+     },
+     "label": "Reteach: precision, not range",
+     "script": "Bigger and more precise both sound like 'better'. Normalising frees mantissa bits for digits, which is precision. Range comes from the exponent bits, and normalising doesn't add any.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Normalising gives more precision in the bits available.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks normalising makes values exact",
+      "min": 25
+     },
+     "label": "Reteach: rounding still happens",
+     "script": "More precision feels like no error. 0.1 still recurs in binary, so it is still rounded. Normalising makes the rounding as small as the bits allow.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Normalised floating point can store 0.1 exactly.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: two bit patterns, one value",
+     "script": "0.0011000 0010 and 0.1100000 0000 are both 0.75. A program comparing bits would call them different. Normalise everything and each value has one pattern, and every mantissa bit is a significant digit.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Choose a reason AQA accepts for normalising floating point values.",
+      "options": [
+       "It gives the exponent a bigger range",
+       "It removes rounding errors from values",
+       "It makes every stored number positive",
+       "It maximises precision in the bits available"
+      ],
+      "correct": 3,
+      "misconceptions": [
+       "Confuses precision with range",
+       "Thinks normalising makes values exact",
+       "Thinks normalising removes the sign",
+       null
+      ]
+     }
+    }
+   ],
+   "options": [
+    "It makes every stored number a positive number",
+    "One bit pattern per value, so equality tests are simpler",
+    "It removes every rounding error from the values",
+    "It gives the exponent a much bigger range"
+   ],
+   "correct": 1,
+   "misconceptions": [
+    "Thinks normalising removes the sign",
+    null,
+    "Thinks normalising makes values exact",
+    "Confuses precision with range"
+   ],
+   "info": "AQA June 2025 12.3 mark: unique representation so equality testing is simpler, or maximises precision for the bits available.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "What if the exponent runs out",
+   "mode": "display",
+   "media": {
+    "type": "code",
+    "value": "1.1100000 1001     (−1/512)\nshift left 2  →  1.0000000\nexponent −7 − 2 = −9\n4-bit exponents stop at −8\n\nIt can't be normalised: underflow."
+   },
+   "prompt": "Going beyond the prep: when normalising breaks.",
+   "steps": [
+    "The exponent would need to go below its minimum.",
+    "This is the edge of the range: underflow, next lesson."
+   ],
+   "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three.",
+   "info": "1.1100000 1001 = −1/512 needs exponent −9 when normalised; 4 bits stop at −8. Lesson 10 covers underflow.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the exponent goes down",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why shifting the mantissa left means the exponent must go down.",
+   "steps": [
+    "Model answer: each place left doubles the mantissa, so the exponent must drop by one per place (halving the value) to keep the stored value the same."
+   ],
+   "script": "Everyone types first. Show a strong and a weak answer without names.",
+   "info": "Credit: shifting left doubles the mantissa per place; the exponent falls by the same number of places to keep the value.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: zero",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why zero has no normalised form.",
+   "steps": [
+    "Model answer: the mantissa is all 0s, so no amount of shifting produces 0.1 or 1.0; the first two bits are always the same."
+   ],
+   "script": "Push for 'the first two bits are always equal'.",
+   "info": "Credit: an all-zero mantissa always starts 0.0; there is no 1 to shift up.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: more precision",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain how normalising gives more precision for the same number of bits.",
+   "steps": [
+    "Model answer: leading 0s or 1s carry no information; shifting them out lets every mantissa bit hold a significant digit, so more binary places of the value are kept."
+   ],
+   "script": "Link to Hinge 5. Credit an example with wasted bits.",
+   "info": "Credit: wasted leading bits removed; every bit becomes a significant digit.",
+   "minutes": 3
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: what I notice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −0.15625 using an 8-bit mantissa and a 4-bit exponent, both two's complement. Show your working. [3 marks]"
+   },
+   "steps": [
+    "Negative and below ½: the exponent will be negative.",
+    "Two's complement first, then normalise.",
+    "Rule out: a mantissa starting 1.1."
+   ],
+   "script": "Think aloud. Say which features decide the sign of the exponent.",
+   "info": "−0.15625 = −5/32. Below ½ in size, so a negative exponent.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: my plan",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −0.15625 using an 8-bit mantissa and a 4-bit exponent, both two's complement. Show your working. [3 marks]"
+   },
+   "steps": [
+    "1. +0.15625 in binary.",
+    "2. Two's complement of the whole number.",
+    "3. Shift left until 1.0, count the places.",
+    "4. Exponent = −places; check by decoding."
+   ],
+   "script": "Each step is a method mark if the answer goes wrong.",
+   "info": "Method marks as for AQA conversions: positive fixed point, negative fixed point, exponent, mantissa.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: the finished answer",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −0.15625 using an 8-bit mantissa and a 4-bit exponent, both two's complement. Show your working. [3 marks]"
+   },
+   "steps": [
+    "+0.15625 = 0.00101 [1]",
+    "−0.15625 = 1.11011 [1]",
+    "Shift left 2: 1.011, exponent −2 = 1110 [1]",
+    "Answer 1.0110000 1110. Check: −0.625 × ¼ = −0.15625"
+   ],
+   "script": "One line per mark. Finish with the check.",
+   "info": "1.0110000 1110 = −0.625 × ¼ = −0.15625 (checked in the build).",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Your turn",
+   "mode": "type",
+   "long": true,
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −0.09375 (8-bit mantissa, 4-bit exponent, two's complement). Show your working. [3 marks]"
+   },
+   "prompt": "Your turn. Positive first, then two's complement, then normalise.",
+   "steps": [
+    "Model answer: +0.09375 = 0.00011 [1]; −0.09375 = 1.11101 [1]; shift left 3 to 1.01, exponent −3: mantissa 10100000, exponent 1101 [1]."
+   ],
+   "script": "Five minutes alone. Show one answer with a positive exponent, without a name, and ask which way the shift went.",
+   "info": "−0.09375 = −3/32 → 1.0100000 1101 (checked in the build). Mark points: 0.00011 (1); 1.11101 (1); answer (1).",
+   "minutes": 5
+  },
+  {
+   "section": "compare",
+   "title": "Two answers side by side",
+   "mode": "shapes",
+   "media": {
+    "type": "compare",
+    "left": {
+     "title": "Answer A",
+     "value": "So that each number can only be\nstored one way, which makes it\neasier to test two numbers are equal."
+    },
+    "right": {
+     "title": "Answer B",
+     "value": "To make the numbers more accurate."
+    }
+   },
+   "prompt": "Question: State one reason why floating point values are usually normalised. [1 mark] Vote: which answer scores more. Then explain the difference.",
+   "options": [
+    "Answer A scores more marks",
+    "They both score the same marks",
+    "Neither answer scores any marks",
+    "Answer B scores more marks"
+   ],
+   "correct": 0,
+   "misconceptions": [
+    null,
+    "Thinks any reason about accuracy scores",
+    "Thinks the reason has to mention bits",
+    "Thinks 'more accurate' means more precise"
+   ],
+   "steps": [
+    "Model answer: A scores 1: unique representation, simpler equality tests. B scores 0: too vague; 'maximises precision for the number of bits' would have scored."
+   ],
+   "script": "Vote, then pairs for one minute, then cold call. AQA June 2025 12.3.",
+   "info": "A: 1 mark (unique representation, equality). B: 0 ('more accurate' is not enough).",
+   "minutes": 4
+  },
+  {
+   "section": "bridge",
+   "title": "Bridge task: same value, two patterns",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "One program stores 0.0001100 0101, another 0.1100000 0010.\nShow they hold the same value, normalise the first,\nand explain why a bit-by-bit comparison fails."
+   },
+   "steps": [
+    "0.0001100 × 2^5 = 0.00011 × 32 = 3",
+    "0.1100000 × 2^2 = 0.75 × 4 = 3",
+    "Normalise the first: shift left 3, exponent 5 − 3 = 2: 0.1100000 0010",
+    "The patterns were different, so comparing bits says 'not equal'",
+    "Normalised, each value has one pattern: equal values, equal bits"
+   ],
+   "script": "Same type as the worksheet's 3-mark question. Step 1 together, step 2 from the class, then the rest alone.",
+   "info": "Both are 3. Mirrors the worksheet's 3-mark equality question.",
+   "minutes": 6
+  },
+  {
+   "section": "exit",
+   "title": "Exit 1: normalise",
+   "mode": "type",
+   "prompt": "Normalise 0.0101000 0011. Type the mantissa and exponent.",
+   "accept": [
+    "0.1010000 0010",
+    "0.1010000, 0010",
+    "0.1010000,0010",
+    "0.1010000 , 0010",
+    "01010000 0010",
+    "01010000, 0010",
+    "01010000,0010",
+    "01010000 , 0010"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "0.1010000 0100",
+      "0.1010000, 0100",
+      "0.1010000,0100",
+      "0.1010000 , 0100",
+      "01010000 0100",
+      "01010000, 0100",
+      "01010000,0100",
+      "01010000 , 0100"
+     ],
+     "misconception": "Adds the shift to the exponent"
+    }
+   ],
+   "script": "On your own. Names behind wrong answers come in the end-of-lesson email.",
+   "info": "0.0101000 0011 → 0.1010000 0010 (2.5). 0.1010000 0100 is 10: the exponent was increased.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Exit 2: wasted bits",
+   "mode": "shapes",
+   "prompt": "Choose the bit pattern with wasted bits in its mantissa.",
+   "options": [
+    "0.1010000 1101",
+    "1.0110000 0011",
+    "1.1010000 0011",
+    "1.0000000 1111"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks a negative exponent means wasted bits",
+    "Thinks a normalised negative mantissa starts 1.1",
+    null,
+    "Thinks −1 as a mantissa is never normalised"
+   ],
+   "script": "On your own. If more than a fifth choose 1.0110000, start next lesson with Hinge 1's reteach.",
+   "info": "1.1010000 has a wasted 1. 1.0000000 1111 is −0.5, correctly normalised.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: Normalising floating point.\nCheck → Challenge → Apply → Create."
+   },
+   "script": "Open the worksheet in admin. Point students at −0.15625, the equality question and the C# normaliser. End the board when the lesson finishes.",
+   "info": "Worksheet: Check (rules, matching, reasons, sort), Challenge (normalise, exponent, reasons, 0.15625 and −0.15625), Apply (equality, be the examiner, beat the teacher, Term 1 sign extension link, C# normaliser), Create (own card sort).",
+   "minutes": 7
+  }
+ ]
+}

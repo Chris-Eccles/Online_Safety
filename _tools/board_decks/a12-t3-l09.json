@@ -1,0 +1,843 @@
+{
+ "title": "Range, precision and rounding (Y12 P2 T3 L9)",
+ "course": "alevel",
+ "prep": "a12-t3-l09",
+ "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l09) and do Range, then Rounding, while the class answers the hinge questions. Then join back in.",
+ "scenes": [
+  {
+   "section": "hinge",
+   "title": "Range, precision and rounding",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Mantissa bits → precision.\nExponent bits → range.\nToo many digits → store the closest value.\n\nJoin at abity.co.uk/board"
+   },
+   "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are.",
+   "info": "Spec 4.5.4.5 rounding errors and 4.5.4.7 range and precision: compare fixed and floating point for range, precision and speed.",
+   "minutes": 1
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 1: the largest value",
+   "mode": "type",
+   "prompt": "8-bit mantissa, 4-bit exponent. Type the largest value that can be stored.",
+   "script": "Typed. 128 is the usual wrong answer.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 2",
+     "script": "127: 0.1111111 × 2^7."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Takes the largest mantissa as 1",
+      "min": 20
+     },
+     "label": "Reteach: just under 1",
+     "script": "Seven 1s after the point feel like 1, so the answer looks like 128. 0.1111111 is 1 − 1/128, so the value is 128 − 1 = 127.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "8-bit mantissa, 3-bit exponent. Type the largest value as a fraction or decimal.",
+      "accept": [
+       "127/16",
+       "7.9375"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "8"
+        ],
+        "misconception": "Takes the largest mantissa as 1"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Ignores the exponent",
+      "min": 20
+     },
+     "label": "Reteach: biggest of both",
+     "script": "0.9921875 is the biggest mantissa, correctly found. The largest value also uses the biggest exponent, 0111 = 7.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "The largest value uses the largest mantissa and the largest exponent.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: push both to the limit",
+     "script": "Biggest positive mantissa: 0.1111111. Biggest exponent: 0111 = 7. Move the point 7 right: 01111111 = 127.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "8-bit mantissa, 3-bit exponent. Type the largest exponent in denary.",
+      "accept": [
+       "3"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "7"
+        ],
+        "misconception": "Reads the exponent as unsigned"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "127"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "128"
+     ],
+     "misconception": "Takes the largest mantissa as 1"
+    },
+    {
+     "answers": [
+      "0.9921875",
+      "127/128"
+     ],
+     "misconception": "Ignores the exponent"
+    }
+   ],
+   "info": "0.1111111 × 2^7 = 127 (checked in the build).",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 2: the most negative value",
+   "mode": "shapes",
+   "prompt": "10-bit mantissa, 6-bit exponent. Choose the most negative value it can store.",
+   "script": "AQA June 2024 4.5: −2 147 483 648. Method mark: mantissa 1.000000000 and exponent 011111.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 3",
+     "script": "−2^31. Just under half got this in June 2024."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Uses the most negative exponent",
+      "min": 25
+     },
+     "label": "Reteach: negative number, positive exponent",
+     "script": "Most negative sounds like it needs the most negative of everything. A negative exponent makes a number tiny. −1 × 2^−32 is almost zero. The biggest exponent makes it as large as possible in size.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "−1 × 2^−8 is the most negative value in an 8-bit/4-bit system.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Takes the largest 6-bit exponent as 32",
+      "min": 25
+     },
+     "label": "Reteach: two's complement limits",
+     "script": "6 bits gives 64 patterns, so 32 feels like the top. In two's complement 6 bits run from −32 to 31.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the largest 6-bit two's complement exponent.",
+      "accept": [
+       "31"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "32",
+         "63"
+        ],
+        "misconception": "Takes the largest 6-bit exponent as 32"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Uses the mantissa length as the exponent",
+      "min": 25
+     },
+     "label": "Reteach: the mantissa is −1",
+     "script": "The 10-bit mantissa feels like it should appear. Its most negative value, 1.000000000, is −1 whatever its length. Only the exponent sets the size.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "6-bit mantissa, 6-bit exponent. Choose the most negative value.",
+      "options": [
+       "−2^31",
+       "−2^32",
+       "−2^5",
+       "−2^−32"
+      ],
+      "correct": 0,
+      "misconceptions": [
+       null,
+       "Takes the largest 6-bit exponent as 32",
+       "Uses the mantissa length as the exponent",
+       "Uses the most negative exponent"
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: −1 × 2^max",
+     "script": "Fresh example: 8-bit mantissa, 5-bit exponent. Mantissa −1. Largest exponent 01111 = 15. Most negative value −1 × 2^15 = −32 768.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "8-bit mantissa, 5-bit exponent. Type the most negative value.",
+      "accept": [
+       "-32768",
+       "−32768",
+       "-32 768",
+       "−32 768",
+       "-2^15",
+       "−2^15"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "-2^-16",
+         "−2^−16"
+        ],
+        "misconception": "Uses the most negative exponent"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "−2^−32",
+    "−2^9",
+    "−2^31",
+    "−2^32"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Uses the most negative exponent",
+    "Uses the mantissa length as the exponent",
+    null,
+    "Takes the largest 6-bit exponent as 32"
+   ],
+   "info": "AQA June 2024 4.5: −2^31. Mantissa 1.000000000 (−1), exponent 011111 (31).",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 3: more precise, same bits",
+   "mode": "shapes",
+   "prompt": "Choose the change that makes an 8-bit/4-bit system more precise while the total stays 12 bits.",
+   "script": "AQA June 2023 6.4. 'Add more bits to the mantissa' and 'make the mantissa larger and the exponent smaller' were marked not enough.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 4",
+     "script": "Move a bit from the exponent to the mantissa. An implied bit also scored in June 2023."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Ignores the fixed total of bits",
+      "min": 25
+     },
+     "label": "Reteach: the total is fixed",
+     "script": "More mantissa bits is the right idea, so 'add one' feels enough. AQA said not enough: the bit has to come from somewhere, and only the exponent has any.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Adding a bit to the mantissa keeps the total at 12 bits.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Mixes up range and precision",
+      "min": 25
+     },
+     "label": "Reteach: which part does which job",
+     "script": "Both changes move a bit, so they look alike. The mantissa holds the digits: more digits, more precision. The exponent sets how far the point moves: that is range.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "More mantissa bits give more precision.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a larger exponent value means more precision",
+      "min": 25
+     },
+     "label": "Reteach: the exponent sets the size",
+     "script": "A bigger exponent feels like a bigger, better number. It moves the point further, which spreads the same mantissa digits over a larger value. Precision only comes from more mantissa bits.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "More exponent bits give more range.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: 8/4 against 10/2",
+     "script": "Same 12 bits. 8/4: 7 binary places, largest 127. 10/2: 9 binary places, largest just under 2. Bits moved to the mantissa buy precision and cost range.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Choose the split with the most precision.",
+      "options": [
+       "8-bit mantissa, 4-bit exponent",
+       "10-bit mantissa, 2-bit exponent",
+       "4-bit mantissa, 8-bit exponent",
+       "6-bit mantissa, 6-bit exponent"
+      ],
+      "correct": 1,
+      "misconceptions": [
+       "Thinks the usual 8/4 split is the most precise",
+       null,
+       "Thinks a larger exponent value means more precision",
+       "Mixes up range and precision"
+      ]
+     }
+    }
+   ],
+   "options": [
+    "Move a bit from the mantissa to the exponent",
+    "Store a larger exponent value in the 4 bits",
+    "Add one more bit to the end of the mantissa",
+    "Move a bit from the exponent to the mantissa"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Mixes up range and precision",
+    "Thinks a larger exponent value means more precision",
+    "Ignores the fixed total of bits",
+    null
+   ],
+   "info": "AQA June 2023 6.4 accepted: move bits from exponent to mantissa, or use an implied bit. NE: add more bits to the mantissa.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 4: the closest value",
+   "mode": "type",
+   "prompt": "Type the closest normalised representation of 12.765625, mantissa then exponent.",
+   "script": "Typed. AQA June 2024 4.3, then 4.4 (3 more bits for an exact value).",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 5",
+     "script": "0.1100110 0100 = 12.75."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Rounds up without comparing",
+      "min": 20
+     },
+     "label": "Reteach: compare both neighbours",
+     "script": "The extra bits 001 feel like 'something left over', so rounding up seems fair. 12.765625 is 0.015625 above 12.75 and 0.109375 below 12.875. The lower one is closer.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the closest normalised representation of 3.3, mantissa then exponent.",
+      "accept": [
+       "0.1101010 0010",
+       "0.1101010, 0010",
+       "0.1101010,0010",
+       "0.1101010 , 0010",
+       "01101010 0010",
+       "01101010, 0010",
+       "01101010,0010",
+       "01101010 , 0010"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "0.1101001 0010",
+         "0.1101001, 0010",
+         "0.1101001,0010",
+         "0.1101001 , 0010",
+         "01101001 0010",
+         "01101001, 0010",
+         "01101001,0010",
+         "01101001 , 0010"
+        ],
+        "misconception": "Truncates instead of finding the closest value"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Gets the exponent one too small",
+      "min": 20
+     },
+     "label": "Reteach: count the digits",
+     "script": "Counting the shift is easy to get off by one. 1100.110001 has 4 digits before the point, so the point moves 4: exponent 0100.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "12.765625 needs exponent 4 when normalised.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: four steps",
+     "script": "1100.110001 in full. Normalise: 0.1100110001 × 2^4. Only 7 bits fit: 0.1100110 or 0.1100111. Decode both: 12.75 and 12.875. 12.75 is closer.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Choose the closest value to 12.765625 that the system can store.",
+      "options": [
+       "12.875",
+       "12.75",
+       "12.765625",
+       "12.5"
+      ],
+      "correct": 1,
+      "misconceptions": [
+       "Rounds up without comparing",
+       null,
+       "Thinks every value fits exactly",
+       "Drops too many bits"
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "0.1100110 0100",
+    "0.1100110, 0100",
+    "0.1100110,0100",
+    "0.1100110 , 0100",
+    "01100110 0100",
+    "01100110, 0100",
+    "01100110,0100",
+    "01100110 , 0100"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "0.1100111 0100",
+      "0.1100111, 0100",
+      "0.1100111,0100",
+      "0.1100111 , 0100",
+      "01100111 0100",
+      "01100111, 0100",
+      "01100111,0100",
+      "01100111 , 0100"
+     ],
+     "misconception": "Rounds up without comparing"
+    },
+    {
+     "answers": [
+      "0.1100110 0011",
+      "0.1100110, 0011",
+      "0.1100110,0011",
+      "0.1100110 , 0011",
+      "01100110 0011",
+      "01100110, 0011",
+      "01100110,0011",
+      "01100110 , 0011"
+     ],
+     "misconception": "Gets the exponent one too small"
+    }
+   ],
+   "info": "12.765625 = 1100.110001 → 0.1100110 0100 = 12.75 (12.875 is further). 4.4: 3 more mantissa bits for an exact value.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 5: fixed or floating",
+   "mode": "shapes",
+   "prompt": "In the same number of bits, choose the true statement.",
+   "script": "AQA June 2024 4.1: true statements A (fixed faster), D (fixed sometimes more precise), E (floating bigger range).",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Going Deeper",
+     "script": "Fixed point is usually faster. AQA June 2024 4.1."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks fixed point has the bigger range",
+      "min": 25
+     },
+     "label": "Reteach: the exponent buys range",
+     "script": "Fixed point numbers look big and plain, so they feel roomy. Floating point's exponent moves the point far in both directions, so it covers a much bigger range.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Floating point has a bigger range than fixed point in the same bits.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks floating point is always more precise",
+      "min": 25
+     },
+     "label": "Reteach: precision is shared out",
+     "script": "Floating point sounds more advanced. But some of its bits go to the exponent, so fixed point can store some values with more binary places.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Fixed point can store some values more precisely than floating point.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Mixes up the two formats",
+      "min": 25
+     },
+     "label": "Reteach: names to formats",
+     "script": "Both formats store fractions, so the terms blur. Mantissa and exponent belong to floating point. Fixed point is one two's complement number with the point in a fixed place.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Fixed point uses a mantissa and an exponent.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: speed, range, precision",
+     "script": "Fixed point: one number, so arithmetic is quick, and all bits can be digits. Floating point: two parts to handle, slower, but the exponent gives a huge range and values near zero.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "In the same number of bits, choose the true statement.",
+      "options": [
+       "Floating point can store values closer to zero",
+       "Fixed point has the bigger range of values",
+       "Floating point arithmetic is usually quicker",
+       "Fixed point stores a mantissa and exponent"
+      ],
+      "correct": 0,
+      "misconceptions": [
+       null,
+       "Thinks fixed point has the bigger range",
+       "Thinks floating point is quicker",
+       "Mixes up the two formats"
+      ]
+     }
+    }
+   ],
+   "options": [
+    "Floating point is always the more precise",
+    "Fixed point has the bigger range of values",
+    "Fixed point stores a mantissa and exponent",
+    "Fixed point arithmetic is usually quicker"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Thinks floating point is always more precise",
+    "Thinks fixed point has the bigger range",
+    "Mixes up the two formats",
+    null
+   ],
+   "info": "June 2024 4.1: A, D and E true. B (fixed uses mantissa/exponent) and C (fixed closer to zero) false.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "What if the numbers get big",
+   "mode": "display",
+   "media": {
+    "type": "code",
+    "value": "8-bit mantissa, 4-bit exponent\nnear 0.5:   0.5, 0.5078125 …     gap 1/128\nnear 64:    64, 65, 66 …          gap 1\n\nSame 7 binary places. The gap grows\nwith the exponent."
+   },
+   "prompt": "Going beyond the prep: precision is relative.",
+   "steps": [
+    "Every value has 7 significant binary places after the leading digit.",
+    "So the gap between neighbours doubles each time the exponent goes up by 1."
+   ],
+   "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three.",
+   "info": "Gap = 2^(exponent − 7) with an 8-bit mantissa: 1/128 at exponent 0, 1 at exponent 7 (checked in the build).",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the gap grows",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why the gap between neighbouring values is 1 near 64 but 1/128 near 0.5.",
+   "steps": [
+    "Model answer: the mantissa always has 7 bits after the point; near 64 the exponent is 7, so the smallest mantissa step 1/128 is multiplied by 2^7 = 128, giving 1; near 0.5 the exponent is 0."
+   ],
+   "script": "Everyone types first. Show a strong and a weak answer without names.",
+   "info": "Credit: fixed number of mantissa bits; the exponent scales the smallest step.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: 0.1",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why 0.1 can never be stored exactly, however many bits are used.",
+   "steps": [
+    "Model answer: 0.1 is not a sum of halves, quarters, eighths and so on; in binary it recurs (0.000110011…), so any finite number of bits cuts it off and the closest value is stored."
+   ],
+   "script": "Link to the prep. Credit 'recurring' with a reason.",
+   "info": "Credit: recurs in binary / not a finite sum of powers of ½.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: jitter",
+   "mode": "type",
+   "long": true,
+   "prompt": "A game stores positions as floating point. Explain why objects far from the centre of the world move in jerky steps.",
+   "steps": [
+    "Model answer: far from the centre the values are large, so the exponent is large and the gap between storable values is big; small movements round to the same value or jump to the next one."
+   ],
+   "script": "Link to the gap slide. Push for 'exponent' and 'gap'.",
+   "info": "Credit: large exponent, large gap between representable values, small movements rounded.",
+   "minutes": 3
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: what I notice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "The decimal number 12.765625 cannot be represented exactly in this floating point system (8-bit mantissa, 4-bit exponent, two's complement). Write the closest possible normalised representation. Show your working. [3 marks]"
+   },
+   "steps": [
+    "Can't be represented exactly: rounding to the closest value.",
+    "Between 8 and 16: exponent 4.",
+    "Rule out: chopping the extra bits without checking the value above."
+   ],
+   "script": "Think aloud. Point at 'closest possible' and say what it demands.",
+   "info": "AQA June 2024 4.3.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: my plan",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "The decimal number 12.765625 cannot be represented exactly in this floating point system (8-bit mantissa, 4-bit exponent, two's complement). Write the closest possible normalised representation. Show your working. [3 marks]"
+   },
+   "steps": [
+    "1. Full fixed point binary.",
+    "2. Normalise and count the shift.",
+    "3. Write the two 7-bit neighbours.",
+    "4. Decode both, pick the closer."
+   ],
+   "script": "Each step is a method mark if the answer goes wrong.",
+   "info": "Method marks: 1100.110001; rounded 1100.110; mantissa 0.1100110; exponent 4.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: the finished answer",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "The decimal number 12.765625 cannot be represented exactly in this floating point system (8-bit mantissa, 4-bit exponent, two's complement). Write the closest possible normalised representation. Show your working. [3 marks]"
+   },
+   "steps": [
+    "12.765625 = 1100.110001 [1]",
+    "Rounded to 7 bits after normalising: 1100.110 (12.75 is closer than 12.875) [1]",
+    "Mantissa 0.1100110, exponent 4 = 0100 [1]",
+    "Answer 0.1100110 0100"
+   ],
+   "script": "One line per mark. Show the comparison of the two neighbours.",
+   "info": "0.1100110 0100 = 12.75 (checked in the build).",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Your turn",
+   "mode": "type",
+   "long": true,
+   "media": {
+    "type": "text",
+    "value": "3.3 cannot be represented exactly (8-bit mantissa, 4-bit exponent, two's complement). Write the closest possible normalised representation. Show your working. [3 marks]"
+   },
+   "prompt": "Your turn. Full binary, normalise, two neighbours, pick the closer.",
+   "steps": [
+    "Model answer: 3.3 = 11.0100110011… [1]; neighbours 0.1101001 (3.28125) and 0.1101010 (3.3125); 3.3125 is closer [1]; mantissa 01101010, exponent 0010 [1]."
+   ],
+   "script": "Five minutes alone. Show one answer that truncated to 3.28125, without a name, and ask what was skipped.",
+   "info": "3.3 → 0.1101010 0010 = 3.3125; truncation gives 3.28125 (both checked in the build).",
+   "minutes": 5
+  },
+  {
+   "section": "compare",
+   "title": "Two answers side by side",
+   "mode": "shapes",
+   "media": {
+    "type": "compare",
+    "left": {
+     "title": "Answer A",
+     "value": "Take a bit from the exponent and\nuse it in the mantissa."
+    },
+    "right": {
+     "title": "Answer B",
+     "value": "Add more bits to the mantissa so\nthere are more binary places."
+    }
+   },
+   "prompt": "Question: Explain how the system could be changed to represent numbers more precisely, without changing the total number of bits. [1 mark] Vote: which answer scores more. Then explain the difference.",
+   "options": [
+    "Neither answer scores any marks",
+    "They both score the same marks",
+    "Answer A scores more marks",
+    "Answer B scores more marks"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks precision needs a new format",
+    "Thinks any mention of the mantissa scores",
+    null,
+    "Ignores the fixed total of bits"
+   ],
+   "steps": [
+    "Model answer: A scores 1. B scores 0: adding bits changes the total, which the question rules out (AQA June 2023 6.4)."
+   ],
+   "script": "Vote, then pairs for one minute, then cold call.",
+   "info": "A: 1 mark. B: 0 (NE in the June 2023 mark scheme).",
+   "minutes": 4
+  },
+  {
+   "section": "bridge",
+   "title": "Bridge task: two splits of 12 bits",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Compare an 8-bit mantissa with a 4-bit exponent and a\n10-bit mantissa with a 2-bit exponent, using the largest\nvalue and the smallest positive value of each."
+   },
+   "steps": [
+    "8/4: exponents −8 to 7; largest 0.1111111 × 2^7 = 127",
+    "8/4: smallest positive 0.1 × 2^−8 = 1/512",
+    "10/2: exponents −2 to 1; largest 0.111111111 × 2 = 511/256, just under 2",
+    "10/2: smallest positive 0.1 × 2^−2 = 1/8",
+    "10/2 has 9 binary places, so more precision, but far less range"
+   ],
+   "script": "Same type as the worksheet's 3-mark comparison. Step 1 together, step 2 from the class, then the rest alone.",
+   "info": "8/4: 127 and 1/512. 10/2: 511/256 and 1/8 (checked in the build). Mirrors the worksheet's 3-mark comparison.",
+   "minutes": 6
+  },
+  {
+   "section": "exit",
+   "title": "Exit 1: most negative",
+   "mode": "type",
+   "prompt": "8-bit mantissa, 4-bit exponent. Type the most negative value that can be stored.",
+   "accept": [
+    "-128",
+    "−128",
+    "-2^7",
+    "−2^7"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "-1/256",
+      "−1/256",
+      "-2^-8",
+      "−2^−8"
+     ],
+     "misconception": "Uses the most negative exponent"
+    },
+    {
+     "answers": [
+      "-127",
+      "−127"
+     ],
+     "misconception": "Mirrors the largest value"
+    }
+   ],
+   "script": "On your own. Names behind wrong answers come in the end-of-lesson email.",
+   "info": "−1 × 2^7 = −128.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Exit 2: smallest positive",
+   "mode": "shapes",
+   "prompt": "8-bit mantissa, 4-bit exponent. Choose the smallest positive normalised value.",
+   "options": [
+    "1/128",
+    "1/256",
+    "1/32768",
+    "1/512"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Uses the smallest mantissa place value alone",
+    "Takes −7 as the most negative 4-bit exponent",
+    "Uses an un-normalised mantissa",
+    null
+   ],
+   "script": "On your own. If more than a fifth choose 1/32768, revisit normalisation next lesson.",
+   "info": "0.1 × 2^−8 = 1/512. 1/256 uses −7; 1/32768 uses 0.0000001, which isn't normalised.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: Range, precision and rounding.\nCheck → Challenge → Apply → Create."
+   },
+   "script": "Open the worksheet in admin. Point students at 12.765625, the examiner task on −2^31 and the C# range finder. End the board when the lesson finishes.",
+   "info": "Worksheet: Check (rules, limits, June 2023 6.4), Challenge (9/3 largest, 8/5 most negative, closest to 0.1 and 12.765625, extra bits), Apply (8/4 v 10/2, be the examiner on 4.5, beat the teacher on fixed v floating, Term 1 link, C# range finder), Create (16-bit weather format).",
+   "minutes": 7
+  }
+ ]
+}
