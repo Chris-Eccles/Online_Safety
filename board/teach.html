@@ -53,7 +53,7 @@
       if (!/^sk_/.test(PW)) admin("remember").then(function (k) { if (k && k.ok) { PW = k.key; try { localStorage.setItem("abity-staff", PW); sessionStorage.setItem("abity-admin", PW); } catch (e) {} } }).catch(function () {});
       var gname = function (g) { return g.year + g.name + (g.demo ? " (demo)" : ""); };
       var live = r.live.map(function (l) { var g = r.groups.filter(function (x) { return x.id === l.group_id; })[0], d = r.decks.filter(function (x) { return x.id === l.deck_id; })[0];
-        return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button><button class="bd-btn warn" data-close="' + l.teach_key + '">Close the board</button></div><p class="bd-meta" style="margin:8px 0 0">Closing deletes every answer from that board.</p></div>'; }).join("");
+        return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button><button class="bd-btn warn" data-close="' + l.teach_key + '">Close the board</button></div><p class="bd-meta" style="margin:8px 0 0">Closing emails you the summary, then deletes every answer and name.</p></div>'; }).join("");
       app.innerHTML = '<h1 class="page-title">Teacher board</h1><p class="lede">Choose a group and a deck, then start. Students join at <b>abity.co.uk/board</b> after signing in.</p>' +
         (live ? '<h2 style="margin-top:20px">Running now</h2><div class="bd-cards">' + live + '</div>' : "") +
         '<h2 style="margin-top:24px">Start a board</h2><div class="bd-form" style="margin-top:10px"><label for="grp"><b>Group</b></label><select id="grp">' +
@@ -75,7 +75,13 @@
         f.text().then(function (t) {
           var d; try { d = JSON.parse(t); } catch (e) { $("ue").textContent = "That file isn't valid JSON."; return; }
           var errs = B.checkDeck(d); if (errs.length) { $("ue").innerHTML = errs.map(esc).join("<br>"); return; }
-          admin("board_deck_save", { title: d.title, course: d.course || "", scenes: d.scenes }).then(function (x) { if (x && x.ok) launcher(); else $("ue").textContent = "Couldn't save the deck."; });
+          var save = function () { admin("board_deck_save", { title: d.title, course: d.course || "", scenes: d.scenes, prep: d.prep || "", catchup: d.catchup || "" })
+            .then(function (x) { if (x && x.ok) launcher(); else $("ue").textContent = "Couldn't save the deck."; }); };
+          var warns = B.lintDeck(d);
+          if (!warns.length) return save();
+          $("ue").innerHTML = '<span style="color:var(--ink)">This deck breaks the lesson template:</span><br>' + warns.map(esc).join("<br>") +
+            '<br><button class="bd-btn" id="upAnyway" style="margin-top:8px">Upload anyway</button>';
+          $("upAnyway").onclick = save;
         });
       };
       app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () {
@@ -83,9 +89,11 @@
         admin("board_deck_delete", { id: b.dataset.del }).then(launcher); }; });
       app.querySelectorAll("[data-resume]").forEach(function (b) { b.onclick = function () { run(b.dataset.resume); }; });
       app.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = function () {
+        var close = function () { Abity.rpc("site_board_teach", { p_key: b.dataset.close, p_action: "end", p_args: {} }).then(launcher, launcher); };
+        if (b.dataset.arm === "nomail") { b.disabled = true; return close(); }
         if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to close"; return; }
-        b.disabled = true;
-        Abity.rpc("site_board_teach", { p_key: b.dataset.close, p_action: "end", p_args: {} }).then(launcher, launcher); }; });
+        b.disabled = true; b.textContent = "Emailing the summary…";
+        summary(b.dataset.close).then(close, function () { b.disabled = false; b.dataset.arm = "nomail"; b.textContent = "Close without the summary email"; }); }; });
     }).catch(function () { app.innerHTML = '<p class="bd-err">Can\'t reach the server.</p>'; });
   }
 
@@ -122,9 +130,11 @@
     h += '<div class="bd-list">';
     S.scenes.forEach(function (s, i) {
       if (secs && tab !== "all" && s.section !== tab) return;
-      if (secs && tab === "all" && (s.section || "") !== last) { last = s.section || ""; var nm = B.SECTIONS.filter(function (x) { return x[0] === last; })[0]; h += '<p class="bd-sec">' + esc(nm ? nm[1] : "Slides") + '</p>'; }
+      if (secs && tab === "all" && (s.section || "") !== last) { last = s.section || ""; var nm = B.SECTIONS.filter(function (x) { return x[0] === last; })[0];
+        var sm = S.scenes.reduce(function (a, x) { return a + ((x.section || "") === last ? Number(x.minutes) || 0 : 0); }, 0);
+        h += '<p class="bd-sec">' + esc(nm ? nm[1] : "Slides") + (sm ? ' · ' + sm + ' min' : "") + '</p>'; }
       h += '<button type="button" data-go="' + i + '"' + (i === S.idx ? ' aria-current="true"' : "") + '><span class="n">' + (i + 1) + '</span><span>' + esc(s.title) + '</span><span class="m">' +
-        MODE_NAME[s.mode || "display"] + (s.routes && s.routes.length ? " · " + s.routes.length + " routes" : "") + '</span></button>';
+        MODE_NAME[s.mode || "display"] + (s.routes && s.routes.length ? " · " + s.routes.length + " routes" : "") + (s.minutes ? " · " + s.minutes + " min" : "") + '</span></button>';
     });
     return h + '</div>';
   }
@@ -134,13 +144,14 @@
     if (mode === "shapes" || mode === "tf") return '<ul class="bd-keynotes">' + B.choices(mode).map(function (c, i) {
       var ok = sc.correct != null && Number(sc.correct) === i, mis = (sc.misconceptions || [])[i];
       return '<li><span style="color:' + c.c + '">' + c.g + '</span> <b>' + esc((sc.options && sc.options[i]) || c.name) + '</b>' + (ok ? ' <em class="ok">✓ correct</em>' : mis ? ' <span class="mis">' + esc(mis) + '</span>' : "") + '</li>'; }).join("") + '</ul>';
+    if (mode === "type" && sc.long) return '<ul class="bd-keynotes"><li><em class="ok">Explain answer</em> (up to 600 characters). The model answer is in the steps.</li></ul>';
     if (mode === "type") return '<ul class="bd-keynotes"><li><em class="ok">Accepted:</em> ' + (sc.accept || []).map(esc).join(" · ") + '</li>' +
       (sc.wrong || []).map(function (w) { return '<li><b>' + esc((w.answers || [w.answer]).join(" / ")) + '</b> <span class="mis">' + esc(w.misconception || "") + '</span></li>'; }).join("") + '</ul>';
     return "";
   }
   function build() {
     var m = main(), sc = cur(), mode = sc.mode || "display", n = S.scenes.length, r = route();
-    var h = '<div class="bd-grid"><nav aria-label="Slides"><p class="bd-meta" style="margin:0 0 8px">' + esc(S.group) + ' · ' + esc(S.deck) + '</p>' + navList() + '</nav><section>' +
+    var h = '<div class="bd-grid"><nav aria-label="Slides"><p class="bd-meta" style="margin:0 0 4px">' + esc(S.group) + ' · ' + esc(S.deck) + '</p><p class="bd-clock" id="clock"></p>' + navList() + '</nav><section>' +
       '<div class="bd-row" style="margin:0 0 10px;align-items:center"><button class="bd-btn" data-go="' + (S.idx - 1) + '"' + (S.idx ? "" : " disabled") + '>← Back</button>' +
       '<button class="bd-btn main" data-go="' + (S.idx + 1) + '"' + (S.idx < n - 1 ? "" : " disabled") + '>Next →</button><span class="bd-meta">Slide ' + (S.idx + 1) + ' of ' + n + ' · ' + MODE_NAME[mode] + '</span>' +
       '<button class="bd-btn" id="scr" style="margin-left:auto">Open class screen ↗</button></div>';
@@ -150,7 +161,7 @@
       '<button class="bd-btn" data-act="unroute">Leave this route</button></div></div>';
     h += B.stage(sc, false) + (sc.prompt ? '<p class="bd-prompt">' + esc(sc.prompt) + '</p>' : "") + keyNotes(sc);
     if (sc.steps && sc.steps.length) {
-      h += '<div class="bd-panel" style="margin-top:12px"><h3>Worked solution: ' + S.step + ' of ' + sc.steps.length + ' steps on the board</h3><ol class="bd-steps teach">' +
+      h += '<div class="bd-panel" style="margin-top:12px"><h3>Steps on the board: ' + S.step + ' of ' + sc.steps.length + '</h3><ol class="bd-steps teach">' +
         sc.steps.map(function (s, i) { return '<li class="' + (i < S.step ? "on" : "") + '">' + esc(s) + '</li>'; }).join("") + '</ol><div class="bd-row">' +
         '<button class="bd-btn main" data-step="' + (S.step + 1) + '"' + (S.step < sc.steps.length ? "" : " disabled") + '>Show next step</button>' +
         '<button class="bd-btn" data-step="' + (S.step - 1) + '"' + (S.step > 0 ? "" : " disabled") + '>Hide last step</button>' +
@@ -162,18 +173,37 @@
       (m.info ? '<div class="bd-script info"><h3>Background (only on this laptop)</h3>' + esc(m.info) + '</div>' : "") + '</section>' +
       '<aside><div class="bd-panel"><h3>Class screen shows</h3><div class="bd-row" id="ov"></div><div class="bd-row" id="ctl"></div></div>' +
       '<div class="bd-panel"><h3 id="ah">Answers</h3><div id="live"></div></div>' +
-      '<div class="bd-panel"><div class="bd-row" style="margin:0"><button class="bd-btn warn" id="end">End the board</button></div><p class="bd-meta" style="margin:8px 0 0">Ending deletes every answer and name from this board.</p></div></aside></div>';
+      '<div class="bd-panel"><div class="bd-row" style="margin:0"><button class="bd-btn warn" id="end">End the board</button></div><p class="bd-meta" style="margin:8px 0 0">Ending emails you a summary (results and names), then deletes every answer and name from this board.</p></div></aside></div>';
     app.innerHTML = h;
   }
   function who(p) { return esc(p.name || "Student " + p.n); }
   // The results panel: after answers close on a question with routes, the suggested route first, the rest underneath
+  // Right or wrong for one answer (null for long explain answers, which aren't marked here)
+  function isRight(sc, p, marks) {
+    if (sc.mode === "type") return sc.long ? null : B.match(sc, marks, p.text).kind === "ok";
+    return sc.correct != null ? p.choice === Number(sc.correct) : null;
+  }
+  // How sure the class was, and who was sure but wrong
+  function confHtml(sc) {
+    var c = [0, 0, 0], sw = [];
+    S.who.forEach(function (p) { if (p.conf == null) return; c[p.conf]++; if (p.conf === 0 && isRight(sc, p, S.marks) === false) sw.push(p); });
+    if (!c[0] && !c[1] && !c[2]) return "";
+    return '<p class="bd-conf"><b>How sure:</b> ' + c[0] + ' sure · ' + c[1] + ' not sure · ' + c[2] + ' guessing' +
+      (sw.length ? '<br><b class="warn">Sure but wrong: ' + sw.length + '</b> <span>' + sw.map(who).join(", ") + '</span>' : "") + '</p>';
+  }
+  // Round 1 to round 2, after the class discussed and voted again
+  function roundHtml(sc) {
+    if (!S.prev) return "";
+    var a = B.routes(sc, S.prev.counts, S.prev.who, S.prev.marks), b = B.routes(sc, S.counts, S.who, S.marks);
+    return '<p class="bd-round"><b>Round 1:</b> ' + a.pct + '% correct (' + a.total + ') → <b>Round 2:</b> ' + b.pct + '% correct (' + b.total + ')</p>';
+  }
   function results(sc) {
     var mode = sc.mode || "display";
     if (!S.locked || ["shapes", "tf", "type"].indexOf(mode) < 0) return "";
     if (S.sub) return '<div class="bd-panel bd-results"><h3>Check question results</h3><p>' + S.answered + ' answers' +
       (mode === "type" ? ": " + esc(B.summary(B.typedGroups(sc, S.marks, S.who))) : "") + '.</p><div class="bd-row"><button class="bd-btn main" data-act="back">Back to the slide question</button><button class="bd-btn" data-act="unroute">Leave this route</button></div></div>';
-    var rs = sc.routes || [];
-    if (!rs.length) return "";
+    var rs = sc.routes || [], extra = roundHtml(sc) + confHtml(sc);
+    if (!rs.length) return extra ? '<div class="bd-panel bd-results"><h3>Results (only on this laptop)</h3>' + extra + '</div>' : "";
     var ev = B.routes(sc, S.counts, S.who, S.marks);
     var card = function (x, kind) {
       var t = (x.r.trigger || {}).type, chosen = S.route === x.i;
@@ -181,23 +211,37 @@
         '<p class="bd-meta" style="margin:4px 0 0">' + esc(x.why) + '</p><div class="bd-row"><button class="bd-btn' + (kind === "suggested" ? " main" : "") + '" data-route="' + x.i + '"' + (chosen && !x.r.check ? " disabled" : "") + '>' +
         (chosen ? "Chosen" + (x.r.check ? ": put the check question up again" : "") : "Use this route") + '</button>' + (x.r.check ? '<span class="bd-meta">Sends a check question to the board</span>' : '<span class="bd-meta">Script only</span>') + '</div></div>';
     };
-    var h = '<div class="bd-panel bd-results"><h3>Results (only on this laptop)</h3><p class="bd-big">' + ev.total + ' answers · ' + ev.pct + '% correct</p>';
+    var h = '<div class="bd-panel bd-results"><h3>Results (only on this laptop)' + (S.round === 2 ? ': round 2' : "") + '</h3><p class="bd-big">' + ev.total + ' answers · ' + ev.pct + '% correct</p>' + extra +
+      (S.round === 1 && ev.total && ev.pct >= 30 && ev.pct < 80 ? '<p class="bd-meta">Between 30% and 80% correct: a good moment for <b>Discuss, then vote again</b> before choosing a route.</p>' : "");
     if (!ev.total) h += '<p class="bd-meta">No answers yet, so no route is suggested.</p>';
     else if (!ev.fired.length) h += '<p class="bd-meta">No route is triggered by these results. Choose one below if you want to.</p>';
     ev.fired.forEach(function (x, i) { h += (i === 1 ? '<p class="bd-sub">Also triggered</p>' : "") + card(x, i ? "also" : "suggested"); });
     if (ev.others.length) h += '<p class="bd-sub">Other routes</p>' + ev.others.map(function (x) { return card(x, "other"); }).join("");
     return h + '</div>';
   }
+  // Time since the board started, the plan to this slide, and the prep count
+  function updateClock() {
+    var el = $("clock"); if (!el) return;
+    var mins = Math.max(0, Math.floor((Date.now() - new Date(S.opened_at).getTime()) / 60000));
+    var plan = S.scenes.slice(0, S.idx).reduce(function (a, x) { return a + (Number(x.minutes) || 0); }, 0);
+    var total = S.scenes.reduce(function (a, x) { return a + (Number(x.minutes) || 0); }, 0);
+    var h = '⏱ ' + mins + ' min in' + (total ? ' · plan ' + plan + ' of ' + total + ' min' + (mins > plan + 5 ? ' <b class="warn">behind by ' + (mins - plan) + '</b>' : "") : "");
+    if (S.prep) h += '<br>Prep: <b>' + S.prep.p75 + '</b> of ' + S.devices + ' at 75% · <b>' + S.prep.p100 + '</b> finished';
+    el.innerHTML = h;
+  }
   function update() {
     var sc = cur(), mode = sc.mode || "display", ov = $("ov"), ctl = $("ctl"), live = $("live");
+    updateClock();
     var opts = mode === "draw" ? [["none", "The diagram"], ["heatmap", "Heatmap of every drawing"]] : mode === "display" ? [["none", "The slide"]]
-      : mode === "type" ? [["none", "The question"], ["chart", "Grouped answers"]] : [["none", "The question"], ["chart", "The answer chart"]];
+      : mode === "type" ? (sc.long ? [["none", "The question"]] : [["none", "The question"], ["chart", "Grouped answers"]]) : [["none", "The question"], ["chart", "The answer chart"]];
     ov.innerHTML = opts.map(function (o) { return '<button class="bd-btn" data-ov="' + o[0] + '" aria-pressed="' + (S.overlay === o[0]) + '">' + o[1] + '</button>'; }).join("") +
       (S.overlay === "spotlight" ? '<button class="bd-btn" aria-pressed="true" data-ov="none">Student ' + S.spot + ' (spotlight): stop</button>' : "") +
       (S.overlay === "response" ? '<button class="bd-btn" aria-pressed="true" data-ov="none">One answer, no name: stop</button>' : "");
     var canReveal = (mode === "shapes" || mode === "tf") && sc.correct != null || mode === "type" && sc.accept && sc.accept.length;
     ctl.innerHTML = mode === "display" ? "" :
       '<button class="bd-btn" id="lock">' + (S.locked ? "Reopen answers" : "Close answers") + '</button>' +
+      (!S.sub && mode !== "draw" && !sc.long ? (S.round === 2 ? '<button class="bd-btn" aria-pressed="true" data-revote="0">Round 2: back to round 1</button>'
+        : S.locked ? '<button class="bd-btn main" data-revote="1">Discuss, then vote again</button>' : "") : "") +
       (canReveal ? '<button class="bd-btn" id="rev" aria-pressed="' + S.reveal + '">' + (S.reveal ? "Answer revealed" : "Reveal the answer") + '</button>' : "") +
       '<button class="bd-btn warn" id="clr">Clear answers</button>';
     $("ah").textContent = mode === "display" ? "Answers" : "Answers: " + S.answered + " of " + S.devices + " signed in";
@@ -207,7 +251,15 @@
         B.choices(mode).map(function (c, i) { var ps = S.who.filter(function (p) { return p.choice === i; });
           return ps.length ? '<p><span style="color:' + c.c + '">' + c.g + '</span> <b>' + esc((sc.options && sc.options[i]) || c.name) + '</b>: ' + ps.map(who).join(", ") + '</p>' : ""; }).join("") + '</details>' : "");
     } else if (mode === "type") {
-      var gs = B.typedGroups(sc, S.marks, S.who); typedTexts = [];
+      typedTexts = [];
+      if (sc.long) {
+        live.innerHTML = !S.who.length ? '<p class="bd-meta" style="margin:0">Answers appear here as students send them.</p>' :
+          '<p class="bd-meta" style="margin:0 0 6px">Tap an answer to show it on the class screen without a name.</p><ul class="bd-long">' + S.who.map(function (p) {
+            var k = typedTexts.push(p.text), on = S.overlay === "response" && S.spot_text === p.text;
+            return '<li><button type="button" class="bd-resp" data-show="' + k + '" aria-pressed="' + on + '"><span class="who">' + who(p) + '</span><span class="txt">' + esc(p.text) + '</span></button></li>'; }).join("") + '</ul>';
+        updateClock(); return;
+      }
+      var gs = B.typedGroups(sc, S.marks, S.who);
       live.innerHTML = !gs.length ? '<p class="bd-meta" style="margin:0">Typed answers appear here, grouped, as students send them.</p>' :
         '<p class="bd-sum">' + esc(B.summary(gs)) + '</p><p class="bd-meta" style="margin:0 0 6px">Tap an answer to show it on the class screen without a name.</p>' + gs.map(function (g) {
           var head = g.kind === "ok" ? "Correct" : g.kind === "wrong" ? "Said '" + g.label + "'" : "'" + g.label + "'";
@@ -230,6 +282,13 @@
       });
     } else live.innerHTML = '<p class="bd-meta" style="margin:0">' + S.devices + ' devices signed in to ' + esc(S.group) + '. Nothing to answer on this slide.</p>';
   }
+  // Before a board ends, the board-summary function emails the lesson's results (with names) to the group's teacher
+  var SUMMARY = "https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/board-summary";
+  function summary(key) {
+    return fetch(SUMMARY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || "failed"); return j; }); });
+  }
+  setInterval(function () { if (T && S) updateClock(); }, 30000);
   app.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !T || !S) return;
     if (b.dataset.tab) { tab = b.dataset.tab; bkey = ""; show(S); }
@@ -245,7 +304,16 @@
     else if (b.id === "lock") act("lock", { on: !S.locked });
     else if (b.id === "rev") act("reveal", { on: !S.reveal });
     else if (b.id === "clr") { if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to clear"; return; } act("clear"); }
-    else if (b.id === "end") { if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to end"; return; } act("end"); }
+    else if (b.id === "end") {
+      if (b.dataset.arm === "nomail") return act("end");
+      if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to end"; return; }
+      b.disabled = true; b.textContent = "Emailing the summary…";
+      summary(T).then(function () { act("end"); }, function () {
+        b.disabled = false; b.dataset.arm = "nomail"; b.textContent = "End without the summary email";
+        var m = b.parentNode.nextElementSibling; if (m) m.textContent = "The summary email couldn't be sent. Try again in a minute, or end without it.";
+      });
+    }
+    else if (b.dataset.revote !== undefined) act("revote", { on: b.dataset.revote === "1" });
     else if (b.id === "scr") screenWin = window.open("/board/screen#k=" + S.screen_key, "abity-class-screen");
   });
   document.addEventListener("keydown", function (e) {

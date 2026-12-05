@@ -164,7 +164,7 @@
       (of && list.length < of ? '<p class="bd-meta bd-more">Step ' + list.length + ' of ' + of + '</p>' : "");
   }
 
-  var SECTIONS = [["hinge", "Hinge Questions"], ["deeper", "Going Deeper"], ["modelled", "Modelled Exam Answer"], ["compare", "Compare and Contrast"], ["bridge", "Bridge Task"]];
+  var SECTIONS = [["hinge", "Hinge Questions"], ["deeper", "Going Deeper"], ["modelled", "Modelled Exam Answer"], ["compare", "Compare and Contrast"], ["bridge", "Bridge Task"], ["exit", "Exit Check"]];
 
   // Check one question or slide (a route's check question uses the same rules, but can't have routes of its own)
   function checkScene(s, n, errs, isCheck) {
@@ -177,15 +177,17 @@
     if (s.correct != null && !((mode === "shapes" && s.correct >= 0 && s.correct <= 3) || (mode === "tf" && (s.correct === 0 || s.correct === 1)))) errs.push(n + "correct must be 0-3 for shapes or 0 (true) / 1 (false).");
     if (s.options && (!Array.isArray(s.options) || s.options.length !== 4)) errs.push(n + "options must be a list of four labels.");
     if (s.misconceptions != null && (!Array.isArray(s.misconceptions) || s.misconceptions.length > 4)) errs.push(n + "misconceptions must be a list with one entry per option.");
+    if (s.minutes != null && !(s.minutes > 0 && s.minutes <= 60)) errs.push(n + "minutes must be between 1 and 60.");
+    if (s.long != null && typeof s.long !== "boolean") errs.push(n + "long must be true or false.");
     if (mode === "type") {
       if (!s.prompt) errs.push(n + "a typed question needs a prompt.");
-      if (!Array.isArray(s.accept) || !s.accept.length) errs.push(n + "a typed question needs a list of accepted answers.");
+      if (!s.long && (!Array.isArray(s.accept) || !s.accept.length)) errs.push(n + "a typed question needs a list of accepted answers (or \"long\": true for an explain answer).");
       if (s.wrong != null && !Array.isArray(s.wrong)) errs.push(n + "wrong must be a list.");
       (s.wrong || []).forEach(function (w, j) { if (!wrongAnswers(w).length) errs.push(n + "wrong answer " + (j + 1) + " needs answers."); });
     }
     if (s.info != null && typeof s.info !== "string") errs.push(n + "info must be text.");
     if (s.steps != null && (!Array.isArray(s.steps) || s.steps.some(function (x) { return typeof x !== "string"; }))) errs.push(n + "steps must be a list of text.");
-    if (s.section != null && !SECTIONS.some(function (x) { return x[0] === s.section; })) errs.push(n + "section must be hinge, deeper, modelled, compare or bridge.");
+    if (s.section != null && !SECTIONS.some(function (x) { return x[0] === s.section; })) errs.push(n + "section must be hinge, deeper, modelled, compare, bridge or exit.");
     if (s.routes != null) {
       if (isCheck) { errs.push(n + "a check question can't have routes."); return; }
       if (!Array.isArray(s.routes)) { errs.push(n + "routes must be a list."); return; }
@@ -218,9 +220,43 @@
     if (!d.title || String(d.title).length > 120) errs.push("The deck needs a title (up to 120 characters).");
     if (!Array.isArray(d.scenes) || !d.scenes.length || d.scenes.length > 60) errs.push("The deck needs 1 to 60 scenes.");
     (d.scenes || []).forEach(function (s, i) { checkScene(s || {}, "Scene " + (i + 1) + ": ", errs, false); });
+    if (d.prep != null && !/^[a-z0-9-]{3,40}$/.test(d.prep)) errs.push("prep must be a prep page id, e.g. a12-t2-l11.");
+    if (d.catchup != null && (typeof d.catchup !== "string" || d.catchup.length > 600)) errs.push("catchup must be text (up to 600 characters).");
     return errs;
   }
+  // The lesson template's rules. A deck that breaks them still loads, but the teacher is shown each warning first.
+  function lintDeck(d) {
+    var w = [], sc = d.scenes || [], qs = [], all = [];
+    sc.forEach(function (s, i) { all.push([s, "Slide " + (i + 1)]); (s.routes || []).forEach(function (r, j) { if (r.check) all.push([r.check, "Slide " + (i + 1) + " route " + (j + 1) + " check"]); }); });
+    all.forEach(function (x) {
+      var s = x[0], n = x[1] + ": ";
+      if (s.mode === "shapes" && s.options && s.correct != null) {
+        var len = s.options.map(function (o) { return String(o).length; }), c = len[s.correct], others = len.filter(function (_, i) { return i !== s.correct; });
+        if (c > Math.max.apply(null, others) * 1.25 && c - Math.max.apply(null, others) > 8) w.push(n + "the right answer is clearly the longest option. Make the wrong options as long.");
+        qs.push(Number(s.correct));
+      }
+      if ((s.mode === "shapes" || s.mode === "tf" || s.mode === "type") && /\b(NOT|not|except|EXCEPT|isn't)\b/.test(s.prompt || "") && s.mode !== "tf")
+        w.push(n + "the question is worded negatively (not / except). Ask it positively.");
+      if (s.mode === "shapes" && s.misconceptions == null && x[1].indexOf("check") < 0) w.push(n + "no misconceptions for the wrong options.");
+      if (/\?/.test(s.script || "")) w.push(n + "the script has a question mark. Keep scripts as statements.");
+    });
+    if (qs.length >= 3 && qs.every(function (q) { return q === qs[0]; })) w.push("Every multiple choice answer is on the same shape. Spread the right answers.");
+    var hinge = sc.filter(function (s) { return s.section === "hinge" && s.mode && s.mode !== "display"; });
+    if (sc.some(function (s) { return s.section; })) {
+      if (hinge.length && hinge.filter(function (s) { return s.mode === "type"; }).length < 2) w.push("Fewer than two typed hinge questions. Make at least two recall, not recognition.");
+      hinge.forEach(function (s) { if (!(s.routes || []).length) w.push("Hinge '" + s.title + "' has no routes."); });
+      if (!sc.some(function (s) { return s.section === "exit"; })) w.push("No Exit Check section.");
+      if (sc.some(function (s) { return s.section === "modelled"; }) && !sc.some(function (s) { return s.section === "modelled" && s.mode === "type"; })) w.push("The Modelled Exam Answer has no 'your turn' question.");
+      if (sc.some(function (s) { return !s.info; })) w.push(sc.filter(function (s) { return !s.info; }).length + " slides have no background info.");
+      var mins = sc.reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
+      if (!mins) w.push("No minutes on the slides, so the laptop can't pace the lesson.");
+      else if (mins > 60) w.push("The slides add up to " + mins + " minutes. Cut to fit the lesson.");
+      if (!d.prep) w.push("No prep page linked (\"prep\"), so the laptop can't show who did the prep.");
+      if (d.prep && !d.catchup) w.push("No catch-up task (\"catchup\") for students who haven't done the prep.");
+    }
+    return w;
+  }
   window.Board = { SHAPES: SHAPES, TF: TF, PENS: PENS, SECTIONS: SECTIONS, esc: esc, choices: choices, media: media, stage: stage, fit: fit,
-    drawStrokes: drawStrokes, painter: painter, chart: chart, checkDeck: checkDeck, norm: norm, match: match, typedGroups: typedGroups,
+    drawStrokes: drawStrokes, painter: painter, chart: chart, checkDeck: checkDeck, lintDeck: lintDeck, norm: norm, match: match, typedGroups: typedGroups,
     summary: summary, routes: routes, label: label, groupChart: groupChart, steps: steps };
 })();
