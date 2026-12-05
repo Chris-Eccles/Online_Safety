@@ -11,6 +11,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); BANK = os.path.join(HERE, "ma
 AI_TYPES = ("written", "rank", "spot", "examiner", "create", "odd", "choose", "debate", "fix", "code", "essay")
 
 def strip(h):
+    # an overbar (<span class="ov">) means NOT: keep it as ¬( ) so the AI marker's notes keep the meaning
+    h, n = str(h or ""), 1
+    while n: h, n = re.subn(r'<span class="ov">([^<]*)</span>', lambda m: "¬(" + m.group(1) + ")", h)
     return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", str(h or "")))).strip()
 
 def qmarks(q):

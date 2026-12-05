@@ -1,0 +1,838 @@
+{
+ "title": "Boolean simplification: exam practice (Y12 P2 T3 L6)",
+ "course": "alevel",
+ "prep": "a12-t3-l06",
+ "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l06) and do the two worked past papers while the class answers the hinge questions. Then join back in.",
+ "scenes": [
+  {
+   "section": "hinge",
+   "title": "Simplification: exam practice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "1 mark: the answer.\n3 marks: the working.\nMarking stops at the first wrong step.\nCount the operators at the end.\n\nJoin at abity.co.uk/board"
+   },
+   "script": "Join at abity.co.uk/board. Exam practice today. Five questions first, on your own, then tap how sure you are.",
+   "info": "Spec 4.6.5.1. Past 4-mark simplifications: June 2022 3.3 (A·B + C), June 2023 9.3 (A), June 2024 6.3 (A ⊕ B), June 2025 13 (¬(A + C)).",
+   "minutes": 1
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 1: where marking stops",
+   "mode": "shapes",
+   "prompt": "Lines 1 and 2 of the working are right, line 3 is wrong, lines 4 and 5 follow correctly from line 3. How many working marks.",
+   "script": "AQA 7517/2 2023 to 2025 marking guidance.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 2",
+     "script": "2. Marks for working until an incorrect step has been made."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks correct later lines still earn marks",
+      "min": 25
+     },
+     "label": "Reteach: marking stops",
+     "script": "Lines 4 and 5 are done correctly, so it feels fair to credit them. AQA's rule: award marks for working until an incorrect step. Everything after line 3 rests on a wrong line.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Correct steps after a wrong step still earn working marks.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks the answer mark counts as working",
+      "min": 25
+     },
+     "label": "Reteach: answer and working are separate",
+     "script": "The answer feels like the last line of working. It's its own mark, and here it is wrong because line 3 was.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "The final-answer mark is one of the 3 working marks.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks one error loses all but one mark",
+      "min": 25
+     },
+     "label": "Reteach: earlier marks are kept",
+     "script": "One mistake can feel like it ruins the whole answer. Marks earned before the error stay.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "Working marks earned before a mistake are kept.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: read it like an examiner",
+     "script": "Go down the lines. Tick each correct rule until a line is wrong, then stop. Count the ticks, up to 3. The answer mark is separate.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Line 1 is wrong. Lines 2 to 5 follow from it correctly. Working marks.",
+      "options": [
+       "0",
+       "2",
+       "3",
+       "4"
+      ],
+      "correct": 0
+     }
+    }
+   ],
+   "options": [
+    "1",
+    "4",
+    "2",
+    "3"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Thinks one error loses all but one mark",
+    "Thinks the answer mark counts as working",
+    null,
+    "Thinks correct later lines still earn marks"
+   ],
+   "info": "Marking guidance: award marks for working out until an incorrect step has been made.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 2: a useful result",
+   "mode": "type",
+   "prompt": "Simplify A + ¬A·C. Type the answer.",
+   "script": "Typed. A + ¬A·B = A + B is worth learning by heart.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 3",
+     "script": "A + C. The step that unlocks June 2025 13."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Cancels A + ¬A across an AND term",
+      "min": 20
+     },
+     "label": "Reteach: ¬A is tied to C",
+     "script": "A and ¬A side by side look like X + ¬X. But ¬A·C is one AND term. Test it: A = 0, C = 0 gives 0, so it can't be 1. Two rows: A = 1 gives 1; A = 0 gives C. That's A + C.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Simplify B + ¬B·D. Type the answer.",
+      "accept": [
+       "B + D",
+       "B+D",
+       "D + B",
+       "D+B"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "1"
+        ],
+        "misconception": "Cancels A + ¬A across an AND term"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Drops A as if it were absorbed",
+      "min": 20
+     },
+     "label": "Reteach: absorption needs the same letter",
+     "script": "It looks like absorption. Absorption needs A + A·C; here it's ¬A·C, so A is kept and the ¬A goes.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A + ¬A·C = C",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: split on A",
+     "script": "Ask what happens for each value of A. A = 1: the output is 1. A = 0: the output is C. Something that is 1 when A is 1 and C otherwise is A + C.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Simplify ¬A + A·B. Type the answer.",
+      "accept": [
+       "¬A + B",
+       "¬A+B",
+       "~A + B",
+       "~A+B",
+       "!A + B",
+       "!A+B",
+       "B + ¬A",
+       "B+¬A",
+       "B + ~A",
+       "B+~A",
+       "B + !A",
+       "B+!A"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "1"
+        ],
+        "misconception": "Cancels A + ¬A across an AND term"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "A + C",
+    "A+C",
+    "C + A",
+    "C+A"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "1"
+     ],
+     "misconception": "Cancels A + ¬A across an AND term"
+    },
+    {
+     "answers": [
+      "C"
+     ],
+     "misconception": "Drops A as if it were absorbed"
+    }
+   ],
+   "info": "A + ¬A·B = A + B. Used in June 2025 13 (A + ¬A·C = A + C).",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 3: the XOR finish",
+   "mode": "shapes",
+   "prompt": "June 2024 6.3 reached ¬A·B + A·¬B. Which is the expected final answer.",
+   "script": "AQA June 2024 6.3: final answer A ⊕ B; also accepted ¬A·B + A·¬B and XOR.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 4",
+     "script": "A ⊕ B: one operator instead of five."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Confuses XOR with NAND",
+      "min": 25
+     },
+     "label": "Reteach: XOR versus NAND",
+     "script": "Both give 1 when the inputs differ, so they blur. NAND also gives 1 when both are 0. ¬A·B + A·¬B is 0 when both are 0. That's XOR.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "¬(A·B) is 1 when A = 0 and B = 0.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks XOR is the same as OR",
+      "min": 25
+     },
+     "label": "Reteach: the 1 1 row",
+     "script": "XOR and OR agree on three rows. On A = 1, B = 1, OR gives 1 but ¬A·B + A·¬B gives 0. Exclusive: one or the other, not both.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "A ⊕ B when A = 1 and B = 1 is",
+      "options": [
+       "B",
+       "0",
+       "1",
+       "A"
+      ],
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Confuses XOR with XNOR",
+      "min": 25
+     },
+     "label": "Reteach: differ, not match",
+     "script": "XNOR is the one that gives 1 when they match. ¬A·B + A·¬B needs exactly one of them to be 1, so the inputs differ: XOR.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "¬A·B + A·¬B is 1 when A and B are the same.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: read the terms",
+     "script": "¬A·B is 'B but not A'. A·¬B is 'A but not B'. ORed: exactly one of them. That is exclusive OR, written A ⊕ B.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the gate name for ¬A·B + A·¬B.",
+      "accept": [
+       "XOR",
+       "exclusive or",
+       "exclusive-or",
+       "eor",
+       "x-or"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "OR"
+        ],
+        "misconception": "Thinks XOR is the same as OR"
+       },
+       {
+        "answers": [
+         "NAND"
+        ],
+        "misconception": "Confuses XOR with NAND"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "¬(A·B)",
+    "¬(A ⊕ B)",
+    "A + B",
+    "A ⊕ B"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Confuses XOR with NAND",
+    "Confuses XOR with XNOR",
+    "Thinks XOR is the same as OR",
+    null
+   ],
+   "info": "June 2024 6.3: 1 mark for A ⊕ B; A. XOR instead of ⊕; A. ¬A·B + A·¬B.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 4: one step further",
+   "mode": "type",
+   "prompt": "Correct working ends at ¬A·¬C. Type the expression with fewer operators.",
+   "script": "June 2025 13 mark scheme: R ¬A·¬C. The report says some students got 3 of 4 for missing this.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 5",
+     "script": "¬(A + C). June 2025 rejected ¬A·¬C."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Keeps the operator when going backwards",
+      "min": 20
+     },
+     "label": "Reteach: backwards changes the sign",
+     "script": "Joining the bars up feels like undoing a break, so the · stays. De Morgan works both ways, sign change included: ¬A·¬C = ¬(A + C).",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Rewrite ¬B·¬D using a single ¬. Type it.",
+      "accept": [
+       "¬(B + D)",
+       "¬(B+D)",
+       "~(B + D)",
+       "~(B+D)",
+       "!(B + D)",
+       "!(B+D)",
+       "¬(D + B)",
+       "¬(D+B)",
+       "~(D + B)",
+       "~(D+B)",
+       "!(D + B)",
+       "!(D+B)"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "¬(B·D)",
+         "~(B·D)",
+         "!(B·D)",
+         "¬(B.D)",
+         "~(B.D)",
+         "!(B.D)",
+         "¬(BD)",
+         "~(BD)",
+         "!(BD)"
+        ],
+        "misconception": "Keeps the operator when going backwards"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: count and compare",
+     "script": "¬A·¬C: two NOTs and an AND, 3 operators. ¬(A + C): one NOT and an OR, 2. Same truth table, fewer operators: that's the expected answer.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Rewrite ¬A·¬B·¬C using a single ¬. Type it.",
+      "accept": [
+       "¬(A + B + C)",
+       "¬(A+B+C)",
+       "~(A + B + C)",
+       "~(A+B+C)",
+       "!(A + B + C)",
+       "!(A+B+C)"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "¬(A·B·C)",
+         "~(A·B·C)",
+         "!(A·B·C)",
+         "¬(A.B.C)",
+         "~(A.B.C)",
+         "!(A.B.C)",
+         "¬(ABC)",
+         "~(ABC)",
+         "!(ABC)"
+        ],
+        "misconception": "Keeps the operator when going backwards"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "¬(A + C)",
+    "¬(A+C)",
+    "~(A + C)",
+    "~(A+C)",
+    "!(A + C)",
+    "!(A+C)",
+    "¬(C + A)",
+    "¬(C+A)",
+    "~(C + A)",
+    "~(C+A)",
+    "!(C + A)",
+    "!(C+A)"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "¬(A·C)",
+      "~(A·C)",
+      "!(A·C)",
+      "¬(A.C)",
+      "~(A.C)",
+      "!(A.C)",
+      "¬(AC)",
+      "~(AC)",
+      "!(AC)",
+      "¬(C·A)",
+      "~(C·A)",
+      "!(C·A)",
+      "¬(C.A)",
+      "~(C.A)",
+      "!(C.A)",
+      "¬(CA)",
+      "~(CA)",
+      "!(CA)"
+     ],
+     "misconception": "Keeps the operator when going backwards"
+    }
+   ],
+   "info": "June 2025 13: 1 mark for ¬(A + C), R ¬A·¬C. Report: some students got 3 of 4 by missing the final De Morgan step.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 5: the first step",
+   "mode": "shapes",
+   "prompt": "Which is a correct first step for ¬(A·B + ¬A·C + B·C + ¬B·A).",
+   "script": "AQA June 2025 13 report: the commonest first-step error was De Morgan without brackets.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Going Deeper",
+     "script": "Factorise under the bar. AQA June 2025's route."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Applies De Morgan first and drops the brackets",
+      "min": 25
+     },
+     "label": "Reteach: the bracket trap",
+     "script": "The long bar is the most obvious thing on the page. Breaking it first needs four bracketed terms: (¬A + ¬B)·(A + ¬C)·(¬B + ¬C)·(B + ¬A). Without them the line is wrong and marking stops.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "¬(A·B + C) = ¬A + ¬B·¬C",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Cancels terms that aren't complements",
+      "min": 25
+     },
+     "label": "Reteach: complements only",
+     "script": "B·C and ¬B·A both have B in, so they look like a pair. Only X and ¬X cancel, and only when joined directly. These are different terms.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "B·C + ¬B·A = A + C",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a bar over everything can be ignored",
+      "min": 25
+     },
+     "label": "Reteach: the bar is the answer's NOT",
+     "script": "A bar over everything can look like decoration. It's a NOT on the whole result. Simplify underneath, then keep it: ¬(A + C).",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "¬(A + C) and A + C are equivalent.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: inside first",
+     "script": "Leave the bar. Underneath: A·B + ¬B·A factorises to A·(B + ¬B) = A. Then A + ¬A·C = A + C, and C + B·C = C. Put the bar back on: ¬(A + C).",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Simplify A·B + A·¬B + ¬A·C (no bar). Type the answer.",
+      "accept": [
+       "A + C",
+       "A+C",
+       "C + A",
+       "C+A"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "1"
+        ],
+        "misconception": "Cancels terms that aren't complements"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "Break the bar, writing ¬A + ¬B·A + …",
+    "Factorise A·B + ¬B·A under the bar",
+    "Cancel B·C with ¬B·A to give A + C",
+    "Delete the bar, since it covers all"
+   ],
+   "correct": 1,
+   "misconceptions": [
+    "Applies De Morgan first and drops the brackets",
+    null,
+    "Cancels terms that aren't complements",
+    "Thinks a bar over everything can be ignored"
+   ],
+   "info": "June 2025 13 report: applying De Morgan first often gave ¬A + ¬B·A + ¬C·¬B + ¬C·B + ¬A, incorrect because AND binds before OR; correct only with brackets.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "What if you test it instead",
+   "mode": "display",
+   "media": {
+    "type": "code",
+    "value": "1 = ¬(A·B + ¬A·C + B·C + ¬B·A)    2 = ¬(A + C)\nA B C | 1 | 2\n0 0 0 | 1 | 1\n0 0 1 | 0 | 0\n0 1 0 | 1 | 1\n0 1 1 | 0 | 0\n1 0 0 | 0 | 0\n1 0 1 | 0 | 0\n1 1 0 | 0 | 0\n1 1 1 | 0 | 0"
+   },
+   "prompt": "Going beyond the prep: a truth table proves the June 2025 answer without any algebra.",
+   "steps": [
+    "All 8 rows match, so the expressions are equivalent.",
+    "The algebra is still needed for the marks: the question says use Boolean algebra."
+   ],
+   "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three.",
+   "info": "The truth table on the slide was worked out by the deck builder from both expressions.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: the table proves it",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why matching outputs on all 8 rows proves the two expressions are equivalent.",
+   "steps": [
+    "Model answer: the table covers every possible combination of A, B and C; if the outputs match on all of them, there is no input where the expressions differ, which is what equivalent means."
+   ],
+   "script": "Everyone types first. Listen for 'every possible combination'.",
+   "info": "Credit: every combination of inputs is tested; equivalent means the same output for every input.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: algebra still matters",
+   "mode": "type",
+   "long": true,
+   "prompt": "Give two reasons an exam asks for Boolean algebra rather than a truth table.",
+   "steps": [
+    "Model answer: the working shows the rules used, so method marks can be given; with more inputs a truth table grows fast (16 rows for 4 letters, 32 for 5), and algebra also finds the simplest form rather than just checking one."
+   ],
+   "script": "Cold call. Credit marks, size and finding the answer.",
+   "info": "Credit any two: method marks need visible rules; tables double in size with each input; algebra finds the simplest form.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: find your own error",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain how a truth table can find the first wrong line of your own working.",
+   "steps": [
+    "Model answer: work out one row (or the whole table) for each line in turn; every correct line matches the original, so the first line whose output differs is the first wrong step."
+   ],
+   "script": "Link to the worksheet's detective tasks.",
+   "info": "Credit: compare each line with the original on a row; the first mismatch is the first wrong step.",
+   "minutes": 3
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: what I notice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Using the rules of Boolean algebra, simplify ¬A·(B·C·D + B·C·¬D + B) + ¬(¬A + B). Show your working. [4 marks] (AQA June 2024 6.3)"
+   },
+   "steps": [
+    "Inside the bracket: B·C·D and B·C·¬D differ only in D.",
+    "B is ORed with terms that contain B: absorption.",
+    "One bar: a De Morgan step, needed for more than 2 working marks.",
+    "Rule out: stopping at ¬A·B + A·¬B."
+   ],
+   "script": "Think aloud. Find the De Morgan step first, because without it working was capped at 2.",
+   "info": "June 2024 6.3: max 2 for working without a successful De Morgan step.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: my plan",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Using the rules of Boolean algebra, simplify ¬A·(B·C·D + B·C·¬D + B) + ¬(¬A + B). Show your working. [4 marks] (AQA June 2024 6.3)"
+   },
+   "steps": [
+    "1. Factorise B·C·(D + ¬D).",
+    "2. Identities and absorption to reach ¬A·B.",
+    "3. De Morgan on ¬(¬A + B).",
+    "4. Spot XOR."
+   ],
+   "script": "Three different techniques, three working marks.",
+   "info": "Factorise, identity/absorption, De Morgan: three techniques, one mark each.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: the finished answer",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Using the rules of Boolean algebra, simplify ¬A·(B·C·D + B·C·¬D + B) + ¬(¬A + B). Show your working. [4 marks] (AQA June 2024 6.3)"
+   },
+   "steps": [
+    "¬A·(B·C·(D + ¬D) + B) + ¬(¬A + B)   (factorise) [1]",
+    "¬A·(B·C + B) + ¬(¬A + B) = ¬A·B + ¬(¬A + B)   (X + ¬X = 1, X·1 = X, absorption) [1]",
+    "¬A·B + A·¬B   (De Morgan, ¬¬A = A) [1]",
+    "Final answer: A ⊕ B [1]"
+   ],
+   "script": "This is AQA's Example Solution 1, written with ¬. Point at the last line: one operator.",
+   "info": "AQA June 2024 6.3 Example Solution 1, in ¬ notation. Final answer A ⊕ B.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Your turn",
+   "mode": "type",
+   "long": true,
+   "media": {
+    "type": "text",
+    "value": "Using the rules of Boolean algebra, simplify ¬(¬A·¬B)·¬(A·B). Show your working. [4 marks]"
+   },
+   "prompt": "Your turn. Two bars, then expand, then look for the finish.",
+   "steps": [
+    "Model answer: (A + B)·(¬A + ¬B) (De Morgan on both bars, double NOTs cancel) [1]; A·¬A + A·¬B + B·¬A + B·¬B (expand) [1]; A·¬B + ¬A·B (X·¬X = 0, X + 0 = X) [1]; final answer A ⊕ B [1]."
+   ],
+   "script": "Five minutes alone. Show an answer that stopped at A·¬B + ¬A·B and ask what it scores.",
+   "info": "Mark points: De Morgan on both bars (1); expand (1); X·¬X = 0 and X + 0 = X (1); A ⊕ B (1). Accept A·¬B + ¬A·B for the answer only if the class has agreed AQA's 2024 acceptance applies.",
+   "minutes": 5
+  },
+  {
+   "section": "compare",
+   "title": "Two answers side by side",
+   "mode": "shapes",
+   "media": {
+    "type": "compare",
+    "left": {
+     "title": "Answer A",
+     "value": "A·(B + ¬B) + ¬A·C + B·C  factorise\nA + ¬A·C + B·C   X + ¬X = 1, X·1 = X\nA + C            A + ¬A·B = A + B, absorption\n¬A·¬C            De Morgan"
+    },
+    "right": {
+     "title": "Answer B",
+     "value": "¬(A + C)"
+    }
+   },
+   "prompt": "Question: AQA June 2025 13 [4 marks]. Vote: which answer scores more. Then say which marks each one gets.",
+   "options": [
+    "Neither answer scores any marks",
+    "They both score the same marks",
+    "Answer B scores more marks",
+    "Answer A scores more marks"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Thinks the bar must be broken first to score",
+    "Thinks a wrong last line cancels all working",
+    "Thinks only the final answer is marked",
+    null
+   ],
+   "steps": [
+    "Model answer: A scores 3: three correct working steps, but ¬A·¬C is rejected as the final answer. B scores 1: the right answer with no working."
+   ],
+   "script": "Vote, then pairs, then cold call. Both lessons in one slide: show working, then count operators.",
+   "info": "A: 3 (working) + 0 (answer rejected). B: 1 (answer only).",
+   "minutes": 4
+  },
+  {
+   "section": "bridge",
+   "title": "Bridge task: under the bar",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Simplify ¬(A·B + A·¬B + ¬A·C).\nShow your working, one line per step."
+   },
+   "steps": [
+    "Leave the bar. Factorise A·(B + ¬B).",
+    "X + ¬X = 1, X·1 = X: ¬(A + ¬A·C).",
+    "A + ¬A·C = A + C: ¬(A + C).",
+    "Count operators: 2. Stop here.",
+    "Check: a truth table row, A = 0, C = 0, gives 1 for both."
+   ],
+   "script": "Same type as the worksheet's June 2025 question. Step 1 together, step 2 from the class, then the rest alone.",
+   "info": "¬(A·B + A·¬B + ¬A·C) = ¬(A + C). Mirrors June 2025 13 with fewer terms.",
+   "minutes": 6
+  },
+  {
+   "section": "exit",
+   "title": "Exit 1: first part of June 2024",
+   "mode": "type",
+   "prompt": "Simplify B·C·D + B·C·¬D + B. Type the answer.",
+   "accept": [
+    "B"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "B·C",
+      "B.C",
+      "BC"
+     ],
+     "misconception": "Stops after the first factorise"
+    },
+    {
+     "answers": [
+      "1"
+     ],
+     "misconception": "Cancels terms that aren't complements"
+    }
+   ],
+   "script": "On your own. Names behind wrong answers come in the end-of-lesson email.",
+   "info": "B·C·(D + ¬D) + B = B·C + B = B.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Exit 2: the lost mark",
+   "mode": "shapes",
+   "prompt": "Correct working ends at ¬A·¬C, as in June 2025. Which mark is lost.",
+   "options": [
+    "The final-answer mark",
+    "One working mark",
+    "All three working marks",
+    "No marks at all"
+   ],
+   "correct": 0,
+   "misconceptions": [
+    null,
+    "Thinks the answer mark is a working mark",
+    "Thinks a late slip cancels earlier working",
+    "Thinks any equivalent answer scores"
+   ],
+   "script": "On your own. Wrong answers here mean the operator count habit needs another go next lesson.",
+   "info": "Only the final-answer mark is lost: June 2025 13 mark scheme R ¬A·¬C.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: Boolean simplification: exam practice.\nCheck → Challenge → Apply → Check your own work."
+   },
+   "script": "Open the worksheet in admin. The three past paper questions and the self-check at the end matter most. End the board when the lesson finishes.",
+   "info": "Worksheet: Check (marking rules, past answers, a route to order), Challenge (A + ¬A·C, June 2023 9.3, the ¬A·¬C mark), Apply (June 2024 6.3, June 2025 13, be the examiner, truth table link, C# operator counter), self-check against the mark scheme rules.",
+   "minutes": 7
+  }
+ ]
+}
