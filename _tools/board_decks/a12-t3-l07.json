@@ -1,0 +1,841 @@
+{
+ "title": "Floating point representation (Y12 P2 T3 L7)",
+ "course": "alevel",
+ "prep": "a12-t3-l07",
+ "catchup": "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l07) and do Two parts, then Decoding, while the class answers the hinge questions. Then join back in.",
+ "scenes": [
+  {
+   "section": "hinge",
+   "title": "Floating point representation",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Value = mantissa × 2^exponent\nBoth two's complement.\nPoint after the first mantissa bit.\nExponent +: point right. Exponent −: point left.\n\nJoin at abity.co.uk/board"
+   },
+   "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are.",
+   "info": "Spec 4.5.4.4: floating point in a given number of bits, mantissa + exponent, both two's complement in exams. Students don't need IEEE 754.",
+   "minutes": 1
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 1: which way the point moves",
+   "mode": "shapes",
+   "prompt": "Calculate the denary value of 0.1101000 1101.",
+   "script": "AQA June 2023 6.1. The commonest error was moving the point right, giving 6.5.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 2",
+     "script": "13/128. 1101 is −3, so the point moves 3 places left: 0.0001101."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Moves the point right for a negative exponent",
+      "min": 25
+     },
+     "label": "Reteach: negative means left",
+     "script": "Moving right is what the last few questions needed, so it feels automatic. A negative exponent divides by a power of 2, so the number shrinks. 0.1101 is already under 1, and the answer has to be smaller still.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Calculate the denary value of 0.1110000 1110.",
+      "options": [
+       "7/32",
+       "−7/32",
+       "7/8",
+       "3.5"
+      ],
+      "correct": 0,
+      "misconceptions": [
+       null,
+       "Thinks a negative exponent makes the number negative",
+       "Ignores the exponent",
+       "Moves the point right for a negative exponent"
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Thinks a negative exponent makes the number negative",
+      "min": 25
+     },
+     "label": "Reteach: the sign lives in the mantissa",
+     "script": "The exponent has a minus sign, so the answer seems to need one too. The exponent only says how far the point moves. The first mantissa bit is 0, so the number is positive.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "0.1010000 1101 stores a positive number.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Ignores the exponent",
+      "min": 25
+     },
+     "label": "Reteach: two parts, one value",
+     "script": "0.8125 is a correct conversion of the mantissa, so it feels finished. The value is mantissa × 2 to the power of the exponent: 0.8125 × ⅛.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Calculate the denary value of 0.1000000 0111.",
+      "accept": [
+       "64"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "0.5",
+         "1/2"
+        ],
+        "misconception": "Ignores the exponent"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: exponent first",
+     "script": "Fresh example: 0.1100000 1111. Exponent first: 1111 is −1. Negative, so one place left: 0.011. That is ¼ + ⅛ = 0.375. Exponent, direction, then read the bits.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Calculate the denary value of 0.1010000 1101. Type a fraction or a decimal.",
+      "accept": [
+       "5/64",
+       "0.078125"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "5"
+        ],
+        "misconception": "Moves the point right for a negative exponent"
+       },
+       {
+        "answers": [
+         "-5/64",
+         "−5/64",
+         "-0.078125",
+         "−0.078125"
+        ],
+        "misconception": "Thinks a negative exponent makes the number negative"
+       }
+      ]
+     }
+    }
+   ],
+   "options": [
+    "6.5",
+    "0.8125",
+    "13/128",
+    "−13/128"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Moves the point right for a negative exponent",
+    "Ignores the exponent",
+    null,
+    "Thinks a negative exponent makes the number negative"
+   ],
+   "info": "0.1101 × 2^−3 = 0.0001101 = 13/128. AQA June 2023 6.1: commonest error 6.5 (point moved right).",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 2: the exponent",
+   "mode": "type",
+   "prompt": "Type the denary value of the exponent 1101.",
+   "script": "Typed recall. Most errors come from reading 1101 as 13.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 3",
+     "script": "−3. The leftmost exponent bit is worth −8."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Reads the exponent as unsigned",
+      "min": 20
+     },
+     "label": "Reteach: the exponent is two's complement too",
+     "script": "13 is what 1101 means in unsigned binary, which is the first thing everyone learns. In these questions the exponent is two's complement: −8 + 4 + 1 = −3.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the denary value of the exponent 1010.",
+      "accept": [
+       "-6",
+       "−6"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "10"
+        ],
+        "misconception": "Reads the exponent as unsigned"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: place values",
+     "script": "Write the place values over the bits: −8, 4, 2, 1. 1101 has −8, 4 and 1: −3. 0111 has 4, 2 and 1: 7. A 1 at the front always means negative.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the denary value of the exponent 1000.",
+      "accept": [
+       "-8",
+       "−8"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "8"
+        ],
+        "misconception": "Reads the exponent as unsigned"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "-3",
+    "−3",
+    "minus 3",
+    "negative 3"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "13"
+     ],
+     "misconception": "Reads the exponent as unsigned"
+    },
+    {
+     "answers": [
+      "3"
+     ],
+     "misconception": "Drops the sign of the exponent"
+    }
+   ],
+   "info": "4-bit two's complement exponents run from −8 (1000) to 7 (0111). 1101 = −8 + 4 + 1 = −3.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 3: storing −23.25",
+   "mode": "shapes",
+   "prompt": "Store −23.25 with a mantissa that starts 1.0.",
+   "script": "AQA June 2023 6.2. The commonest error was −23 then +0.25, which is −22.75.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 4",
+     "script": "1.0100011 0101. +23.25 first, then two's complement of the whole number."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Converts −23 and the 0.25 separately",
+      "min": 25
+     },
+     "label": "Reteach: the fraction bits are positive",
+     "script": "Writing −23 and then .01 feels like writing −23 and then the 0.25. But every bit after the point adds a positive amount, so .01 pulls −23 up to −22.75. Convert the whole +23.25, then flip and add 1 in the last place.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "101001.01 in two's complement is −23.25.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Forgets to make the mantissa negative",
+      "min": 25
+     },
+     "label": "Reteach: the sign is the first mantissa bit",
+     "script": "The exponent and shift took all the effort, so the sign slips. A mantissa starting 0 is positive, whatever comes after it. −23.25 needs a mantissa starting 1.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "0.1011101 0101 stores −23.25.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Makes the exponent negative as well",
+      "min": 25
+     },
+     "label": "Reteach: the exponent is how far",
+     "script": "Negative number, so everything seems to need a minus. The exponent says the point moved 5 places, which is +5 for any number from 16 to 32, positive or negative.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Type the exponent, in binary, for storing −23.25.",
+      "accept": [
+       "0101",
+       "101"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "1011"
+        ],
+        "misconception": "Makes the exponent negative as well"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: positive first",
+     "script": "Fresh example: −5.375. +5.375 = 0101.011. Flip and add 1 at the end: 1010.101. Move the point 3 places to 1.010101. Mantissa 1.0101010, exponent 0011.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Store −5.375 with a mantissa that starts 1.0.",
+      "options": [
+       "1.0110110 0011",
+       "1.0101010 0011",
+       "1.0101010 1101",
+       "0.1010110 0011"
+      ],
+      "correct": 1,
+      "misconceptions": [
+       "Converts −23 and the 0.25 separately",
+       null,
+       "Makes the exponent negative as well",
+       "Forgets to make the mantissa negative"
+      ]
+     }
+    }
+   ],
+   "options": [
+    "0.1011101 0101",
+    "1.0100011 1011",
+    "1.0100101 0101",
+    "1.0100011 0101"
+   ],
+   "correct": 3,
+   "misconceptions": [
+    "Forgets to make the mantissa negative",
+    "Makes the exponent negative as well",
+    "Converts −23 and the 0.25 separately",
+    null
+   ],
+   "info": "June 2023 6.2 answer 10100011 0101. Method marks: 10111.01; 101000.11; exponent 5; mantissa. −23 then +0.25 gives 101001.01 = −22.75.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 4: a negative mantissa",
+   "mode": "type",
+   "prompt": "Calculate the denary value of 1.0110000 0010.",
+   "script": "Typed. Check the sign on every answer.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Hinge 5",
+     "script": "−2.5. −0.625 × 4."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Ignores the exponent",
+      "min": 20
+     },
+     "label": "Reteach: apply the exponent",
+     "script": "−0.625 is a correct reading of the mantissa, so it feels like the answer. The exponent 2 still has to move the point: −0.625 × 4 = −2.5.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Calculate the denary value of 1.0100000 0001.",
+      "accept": [
+       "-1.5",
+       "−1.5",
+       "-3/2",
+       "−3/2"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "-0.75",
+         "−0.75"
+        ],
+        "misconception": "Ignores the exponent"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Reads the shifted mantissa as unsigned",
+      "min": 20
+     },
+     "label": "Reteach: the first bit stays negative",
+     "script": "After moving the point, 101.1 looks like an ordinary binary number. The leftmost bit is still the sign bit and is now worth −4: −4 + 1 + ½ = −2.5.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "101.1 in two's complement is −2.5.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: two methods",
+     "script": "Method 1: mantissa × 2^exponent: −1 + ¼ + ⅛ = −0.625, times 4 = −2.5. Method 2: move the point 2 right to 101.1 and use −4, 2, 1, ½: −2.5. Use one and check with the other.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Calculate the denary value of 1.0100000 0010.",
+      "accept": [
+       "-3",
+       "−3"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "5"
+        ],
+        "misconception": "Reads the shifted mantissa as unsigned"
+       },
+       {
+        "answers": [
+         "-0.75",
+         "−0.75"
+        ],
+        "misconception": "Ignores the exponent"
+       }
+      ]
+     }
+    }
+   ],
+   "accept": [
+    "-2.5",
+    "−2.5",
+    "-5/2",
+    "−5/2",
+    "minus 2.5"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "-0.625",
+      "−0.625"
+     ],
+     "misconception": "Ignores the exponent"
+    },
+    {
+     "answers": [
+      "5.5",
+      "2.5"
+     ],
+     "misconception": "Reads the shifted mantissa as unsigned"
+    }
+   ],
+   "info": "1.0110000 = −0.625; × 2^2 = −2.5. Or 101.1 with place values −4, 2, 1, ½.",
+   "minutes": 3
+  },
+  {
+   "section": "hinge",
+   "title": "Hinge 5: moving a negative point left",
+   "mode": "shapes",
+   "prompt": "Calculate the denary value of 1.0101000 1100.",
+   "script": "AQA June 2025 12.4 used a 6-bit exponent; the report saw +21/256 instead of −11/256.",
+   "routes": [
+    {
+     "trigger": {
+      "type": "correct",
+      "min": 80
+     },
+     "label": "Skip ahead to Going Deeper",
+     "script": "−11/256. The new bits on the left are copies of the sign bit."
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Pads a negative mantissa with 0s when the point moves left",
+      "min": 25
+     },
+     "label": "Reteach: copy the sign bit",
+     "script": "Padding with 0s works for positive numbers, so it gets used here too. A 0 at the front makes the number positive. Copy the sign bit instead: 1.0101 becomes 1.11110101, still negative.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "1.0101 with the point moved 4 places left is 1.11110101.",
+      "correct": 0
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Moves the point right for a negative exponent",
+      "min": 25
+     },
+     "label": "Reteach: negative means left",
+     "script": "Moving right is the habit from positive exponents. 1100 is −4, so the point moves 4 places left and the number gets closer to zero.",
+     "check": {
+      "title": "Check question",
+      "mode": "tf",
+      "prompt": "A negative exponent moves the point to the right.",
+      "correct": 1
+     }
+    },
+    {
+     "trigger": {
+      "type": "wrong",
+      "misconception": "Ignores the exponent",
+      "min": 25
+     },
+     "label": "Reteach: two parts, one value",
+     "script": "−11/16 is the mantissa, read correctly. It still has to be multiplied by 2^−4 = 1/16.",
+     "check": {
+      "title": "Check question",
+      "mode": "type",
+      "prompt": "Calculate the denary value of 1.0100000 1111.",
+      "accept": [
+       "-3/8",
+       "−3/8",
+       "-0.375",
+       "−0.375"
+      ],
+      "wrong": [
+       {
+        "answers": [
+         "-0.75",
+         "−0.75",
+         "-3/4",
+         "−3/4"
+        ],
+        "misconception": "Ignores the exponent"
+       }
+      ]
+     }
+    },
+    {
+     "trigger": {
+      "type": "split",
+      "max": 40
+     },
+     "label": "Full reteach: multiply instead",
+     "script": "Moving the point is one route. The safer route for negatives: mantissa −11/16, exponent −4, so −11/16 × 1/16 = −11/256. No padding to think about.",
+     "check": {
+      "title": "Check question",
+      "mode": "shapes",
+      "prompt": "Calculate the denary value of 1.0111000 1011.",
+      "options": [
+       "−18",
+       "−9/16",
+       "23/512",
+       "−9/512"
+      ],
+      "correct": 3,
+      "misconceptions": [
+       "Moves the point right for a negative exponent",
+       "Ignores the exponent",
+       "Pads a negative mantissa with 0s when the point moves left",
+       null
+      ]
+     }
+    }
+   ],
+   "options": [
+    "−11",
+    "−11/256",
+    "21/256",
+    "−11/16"
+   ],
+   "correct": 1,
+   "misconceptions": [
+    "Moves the point right for a negative exponent",
+    null,
+    "Pads a negative mantissa with 0s when the point moves left",
+    "Ignores the exponent"
+   ],
+   "info": "1.0101 = −11/16; × 2^−4 = −11/256. Padding with 0s gives 0.00010101 = 21/256, the June 2025 12.4 error (there with a 6-bit exponent 111100).",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "What if the exponent were unsigned",
+   "mode": "display",
+   "media": {
+    "type": "code",
+    "value": "0.1000000 × 2^7   = 64\n0.1000000 × 2^0   = 0.5\n0.1000000 × 2^−8  = 1/512\n\nSame mantissa. The signed exponent\nreaches above 1 and below 1."
+   },
+   "prompt": "Going beyond the prep: why both parts are two's complement.",
+   "steps": [
+    "A negative exponent is how floating point stores tiny numbers.",
+    "A negative mantissa is how it stores negative numbers. Two jobs, two signs."
+   ],
+   "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three.",
+   "info": "With an unsigned exponent the point could only move right, so nothing below ½ (normalised) could be stored.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: a signed exponent",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why the exponent is stored in two's complement, with negative values allowed.",
+   "steps": [
+    "Model answer: an unsigned exponent could only move the point right, so the system could not store numbers smaller than ½; negative exponents move the point left to store small values close to zero."
+   ],
+   "script": "Everyone types first. Show a strong and a weak answer without names.",
+   "info": "Credit: negative exponents move the point left / store small numbers close to zero.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: where the sign is",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why 0.1010000 1101 is positive even though its exponent is negative.",
+   "steps": [
+    "Model answer: the sign of the number comes from the first mantissa bit, which is 0; the negative exponent only moves the point left, making the value smaller (5/64), not negative."
+   ],
+   "script": "Link to Hinge 1. Push for 'size' versus 'sign'.",
+   "info": "Credit: first mantissa bit 0 means positive; the exponent changes size, not sign. Value 5/64.",
+   "minutes": 3
+  },
+  {
+   "section": "deeper",
+   "title": "Explain why: positive first",
+   "mode": "type",
+   "long": true,
+   "prompt": "Explain why storing −23.25 starts by writing +23.25 in fixed point.",
+   "steps": [
+    "Model answer: the bits after the point are positive place values, so −23 followed by .01 is −22.75; converting the whole of +23.25 to two's complement makes every bit, including the fraction, part of the negative number."
+   ],
+   "script": "Link to Hinge 3. Credit an example showing −22.75.",
+   "info": "Credit: fraction bits add positive amounts; −23 then .01 = −22.75; convert the whole value.",
+   "minutes": 3
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: what I notice",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −13.75 using an 8-bit mantissa and 4-bit exponent, both two's complement. Show your working. [3 marks]"
+   },
+   "steps": [
+    "Negative, with a fraction: the −23.25 trap.",
+    "13.75 is between 8 and 16, so 4 binary digits before the point.",
+    "Mantissa must start 1.0 for a negative number.",
+    "Rule out: writing −13 and then .11."
+   ],
+   "script": "Think aloud. Point at each feature and say what it means for the answer.",
+   "info": "13.75 = 1101.11. Negative with a fraction, so the −23.25 trap applies.",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: my plan",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −13.75 using an 8-bit mantissa and 4-bit exponent, both two's complement. Show your working. [3 marks]"
+   },
+   "steps": [
+    "1. +13.75 in fixed point.",
+    "2. Two's complement of the whole thing.",
+    "3. Move the point to get 1.0, count the places.",
+    "4. Pad to 8 bits and convert back to check."
+   ],
+   "script": "Each step is a method mark if the final answer goes wrong.",
+   "info": "AQA method marks for conversions: positive fixed point, negative fixed point, exponent, mantissa (max 2 if the answer is wrong).",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Exam question: the finished answer",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −13.75 using an 8-bit mantissa and 4-bit exponent, both two's complement. Show your working. [3 marks]"
+   },
+   "steps": [
+    "+13.75 = 01101.11 [1]",
+    "−13.75 = 10010.01 (flip, add 1 in the last place) [1]",
+    "Point moves 4 places: 1.001001, exponent 0100 [1]",
+    "Answer: mantissa 10010010, exponent 0100. Check: −0.859375 × 16 = −13.75"
+   ],
+   "script": "One line per mark. Finish with the check, out loud.",
+   "info": "10010010 0100 = −0.859375 × 16 = −13.75 (checked in the build).",
+   "minutes": 2
+  },
+  {
+   "section": "modelled",
+   "title": "Your turn",
+   "mode": "type",
+   "long": true,
+   "media": {
+    "type": "text",
+    "value": "Write the normalised floating point representation of −5.375 (8-bit mantissa, 4-bit exponent, two's complement). Show your working. [3 marks]"
+   },
+   "prompt": "Your turn. Positive first, then two's complement, then shift.",
+   "steps": [
+    "Model answer: +5.375 = 0101.011 [1]; −5.375 = 1010.101 [1]; mantissa 10101010, exponent 0011 [1]. Check: −0.671875 × 8 = −5.375."
+   ],
+   "script": "Five minutes alone. Show one answer that used −5 then .375, without a name, and ask what it really stores.",
+   "info": "Mark points: 0101.011 (1); 1010.101 (1); 10101010 0011 (1). Checked in the build.",
+   "minutes": 5
+  },
+  {
+   "section": "compare",
+   "title": "Two answers side by side",
+   "mode": "shapes",
+   "media": {
+    "type": "compare",
+    "left": {
+     "title": "Answer A",
+     "value": "Mantissa −0.5625, exponent −5\n−0.5625 × 2^−5 = −0.017578125"
+    },
+    "right": {
+     "title": "Answer B",
+     "value": "Mantissa −0.5625, exponent −5\nMove the point 5 places right:\n101110.00 = −18"
+    }
+   },
+   "prompt": "Question: Calculate the denary value of 1.0111000 1011. [2 marks] Vote: which answer scores more. Then explain the difference.",
+   "options": [
+    "Answer A scores more marks",
+    "Neither answer scores any marks",
+    "Answer B scores more marks",
+    "They both score the same marks"
+   ],
+   "correct": 0,
+   "misconceptions": [
+    null,
+    "Thinks a wrong final answer scores nothing",
+    "Thinks a whole-number answer is more likely right",
+    "Thinks the method mark is all that counts"
+   ],
+   "steps": [
+    "Model answer: A scores 2. B scores 1: the method mark for the correct mantissa and exponent, but the point went the wrong way."
+   ],
+   "script": "Vote, then pairs for one minute, then cold call. AQA June 2024 4.2.",
+   "info": "AQA June 2024 4.2: 2 marks for −9/512; 1 method mark for mantissa −0.5625 and exponent −5. B moved the point right.",
+   "minutes": 4
+  },
+  {
+   "section": "bridge",
+   "title": "Bridge task: −9.5",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Store −9.5 with a mantissa that starts 1.0.\nShow every step, then check it."
+   },
+   "steps": [
+    "+9.5 = 01001.1",
+    "Flip the bits and add 1 in the last place: 10110.1",
+    "Move the point 4 places: 1.01101",
+    "Mantissa 10110100, exponent 0100",
+    "Check: −1 + ¼ + ⅛ + 1/32 = −0.59375, × 16 = −9.5"
+   ],
+   "script": "Same type as the worksheet's 3-mark question. Step 1 together, step 2 from the class, then the rest alone.",
+   "info": "−9.5 = 1.0110100 0100, the worksheet's follow-up task. Checked in the build.",
+   "minutes": 6
+  },
+  {
+   "section": "exit",
+   "title": "Exit 1: a small positive",
+   "mode": "type",
+   "prompt": "Calculate the denary value of 0.1010000 1101. Type a fraction or a decimal.",
+   "accept": [
+    "5/64",
+    "0.078125"
+   ],
+   "wrong": [
+    {
+     "answers": [
+      "5"
+     ],
+     "misconception": "Moves the point right for a negative exponent"
+    },
+    {
+     "answers": [
+      "-5/64",
+      "−5/64",
+      "-0.078125",
+      "−0.078125"
+     ],
+     "misconception": "Thinks a negative exponent makes the number negative"
+    }
+   ],
+   "script": "On your own. Names behind wrong answers come in the end-of-lesson email.",
+   "info": "0.101 × 2^−3 = 5/64. 5 means the point moved right; −5/64 means the exponent was read as the sign.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Exit 2: storing a negative",
+   "mode": "shapes",
+   "prompt": "Store −6.75 with a mantissa that starts 1.0.",
+   "options": [
+    "1.0010100 1101",
+    "1.0101100 0011",
+    "1.0010100 0011",
+    "0.1101100 0011"
+   ],
+   "correct": 2,
+   "misconceptions": [
+    "Makes the exponent negative as well",
+    "Converts the whole number and the fraction separately",
+    null,
+    "Forgets to make the mantissa negative"
+   ],
+   "script": "On your own. If more than a fifth choose 1.0101100, start next lesson with Hinge 3's reteach.",
+   "info": "−6.75 = 1.0010100 0011. 1.0101100 0011 is −5.25: −6 written as 1010 then .11.",
+   "minutes": 2
+  },
+  {
+   "section": "exit",
+   "title": "Worksheet time",
+   "mode": "display",
+   "media": {
+    "type": "text",
+    "value": "Open the worksheet: Floating point representation.\nCheck → Challenge → Apply → Create."
+   },
+   "script": "Open the worksheet in admin. Point students at the −6.75 question, the examiner task and the C# decoder. End the board when the lesson finishes.",
+   "info": "Worksheet: Check (rules, exponents), Challenge (decoding, 13/128, ordering 6.75), Apply (−6.75, be the examiner on −23.25, beat the teacher, Term 1 fixed point link, C# decoder), Create (own −23.25-style question). Follow-ups are set on any 3+ mark answer that drops marks.",
+   "minutes": 7
+  }
+ ]
+}

@@ -99,6 +99,14 @@ def fp_extremes(mb, eb):
     vals = [v for _, _, v in fp_all(mb, eb)]
     return {"max": max(vals), "mostneg": min(vals), "minpos": min(v for v in vals if v > 0), "leastneg": max(v for v in vals if v < 0)}
 
+def fp_is(m, e, x):
+    """Stop the build if mantissa m and exponent e don't make x (used by the floating point preps, worksheets and decks)."""
+    v = fp_value(m, e); assert v == Fr(x), f"{m} {e} is {v}, not {x}"; return v
+
+def fp_closest(x, m, e, mb=8, eb=4):
+    """Stop the build unless (m, e) is normalised and the closest normalised value to x."""
+    bm, be, v = fp_encode(x, mb, eb); assert (m, e) == (bm, be), f"closest to {x} is {bm} {be} ({v}), not {m} {e}"; return v
+
 def tc_bits(n, bits):
     assert -(1 << (bits - 1)) <= n < (1 << (bits - 1)), (n, bits)
     return format(n % (1 << bits), f"0{bits}b")

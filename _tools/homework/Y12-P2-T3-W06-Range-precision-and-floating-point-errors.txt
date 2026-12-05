@@ -1,0 +1,149 @@
+Title: Range, precision and floating point errors, with spaced retrieval
+Spec: AQA 7517 · 4.5.4.5, 4.5.4.6, 4.5.4.7, 4.5.4.9 (retrieval: 4.5.4.4, 4.5.4.8, 4.6.5.1, 4.10.2, 4.5.4.3, 4.5.6.3, 4.7.3.4, 4.5.6.4)
+Intro: Most of this homework is on last week's lessons: range, precision and rounding, then absolute and relative error, overflow and underflow. Unless a question says otherwise, the mantissa is 8 bits and the exponent 4 bits, both two's complement and normalised. Type bit patterns with a space between the mantissa and the exponent, for example 0.1100110 0100. Floating point representation and normalisation come next, then older topics in Retrieval. In error calculations, find the absolute error first, divide by the true value, and check whether a percentage is wanted.
+
+## Remember
+
+1. With the total number of bits fixed, which change gives a floating point format a bigger range? [1]
+A) More bits for the exponent
+B) More bits for the mantissa
+C) Storing the mantissa unsigned
+D) Moving the binary point to the end of the mantissa
+Answer: A
+
+2. In the same number of bits, calculations on fixed point numbers are usually faster than calculations on floating point numbers. True or false? [1]
+Answer: True
+
+3. What is the largest value that can be stored with an 8-bit mantissa and a 4-bit exponent? [1]
+Type: quick
+Answer: 127
+
+4. A calculation's result is so close to zero that zero is stored. Which type of error is this? [1]
+A) Overflow
+B) Stack overflow
+C) Underflow
+D) Truncation
+Answer: C
+
+## Understand
+
+5. Explain how this floating point format could be changed to represent numbers more precisely, without changing the total number of bits. [1]
+Type: written
+Mark scheme:
+- Move a bit or bits from the exponent to the mantissa (1)
+- Or: use an implied bit, i.e. don't store one of the two bits either side of the point, as in a normalised number one is the opposite of the other (1)
+- Max 1. Not enough: "add more bits to the mantissa" or "make the mantissa bigger and the exponent smaller" with no bit counts
+
+6. Explain why 0.1 in denary cannot be stored exactly in binary, however many bits are used. [2]
+Type: written
+Mark scheme:
+- Only values that are sums of halves, quarters, eighths and so on (binary fractions) can be stored exactly, and 0.1 is not one (1)
+- In binary 0.1 is a recurring fraction (0.000110011…), so any finite number of bits cuts it off and a rounded value is stored (1)
+
+7. Compare the absolute and relative errors when 1000.5 is stored as 1000 and when 2.5 is stored as 2. [2]
+Type: written
+Mark scheme:
+- The absolute errors are the same: 0.5 each time (1)
+- The relative errors differ: 0.05% for 1000.5 and 20% for 2.5, so the same absolute error matters far more for the small number (1)
+
+## Apply
+
+8. A system uses a normalised floating point representation with a 10-bit mantissa and a 6-bit exponent, both two's complement. In denary, what is the most negative number it can represent? You should show your working. [2]
+Type: written
+Mark scheme:
+- Correct answer −2 147 483 648 / −2^31 / −1 × 2^31 (2 marks)
+- If the answer is wrong, 1 mark for giving the most negative mantissa 1.000000000 and the exponent 011111 (31)
+- −2^−32 (the most negative exponent used) scores 0
+
+9. The decimal number 12.765625 cannot be represented exactly in this floating point system. Write the closest possible normalised representation. You should show your working. [3]
+Type: written
+Mark scheme:
+- Correct answer mantissa 01100110, exponent 0100 (3 marks)
+- If the answer is wrong, up to 2 marks, one for each of: 1100.110001 (1); rounded to 1100.110 (1); mantissa 0.1100110 (1); exponent 4 / 100 or the point shifted 4 places (1)
+Follow-up: Write the value just below and the value just above 12.765625 that this format can store, and show which one is closer. [2]
+Follow-up answer:
+- 12.75 (0.1100110 0100) and 12.875 (0.1100111 0100) (1)
+- 12.765625 − 12.75 = 0.015625 is smaller than 12.875 − 12.765625 = 0.109375, so 12.75 is closer (1)
+
+10. What is the smallest number of bits that would need to be added to the mantissa so that 12.765625 could be represented exactly? [1]
+Type: quick
+Answer: 3
+
+11. The closest representation of −0.22558594 in a floating point system stores −0.2265625. Calculate the relative error as a percentage to 2 decimal places. You should show your working. [2]
+Type: written
+Mark scheme:
+- Absolute error 0.00097656 (accept 0.000977 or 0.00098) (1)
+- Relative error 0.43% (1)
+
+12. A system uses an 8-bit mantissa and a 6-bit exponent, both two's complement. Write the closest possible normalised floating point representation of 43 057 152. You should show your working. [3]
+Type: written
+Mark scheme:
+- Correct answer mantissa 01010010, exponent 011010 (3 marks)
+- If the answer is wrong, up to 2 marks, one for each of: binary 10 1001 0001 0000 0000 0000 0000 (1); identifying 2^25, 2^23 and 2^20 or the closest value 42 991 616 (1); exponent 26 / 11010 or the point moved 26 places (1); correct mantissa 0.1010010 (1)
+- Exponent 25 (011001) loses the exponent mark: that answer stores 21 495 808
+Follow-up: Count the binary digits of 43 057 152 and use the count to check your exponent. Explain how the number of digits and the exponent are linked. [2]
+Follow-up answer:
+- 26 digits (1)
+- For a positive normalised number the point moves in front of every digit, so the exponent equals the number of digits: 26 = 011010 (1)
+
+13. 43 057 152 was stored as 42 991 616. Calculate the relative error as a percentage to 4 decimal places. Type the number only. [1]
+Type: quick
+Answer: 0.1522 | 0.1522% | 0.15220
+
+14. Be the examiner. Mark this answer and explain your mark. [3]
+Type: examiner
+Original: Name the type of error in each situation: (a) a result is so close to zero that zero is stored; (b) a result is too large to fit in the available number of bits; (c) a decimal value can't be represented exactly in the available number of bits. [2]
+Candidate:
+    (a) Underflow
+    (b) Stack overflow
+    (c) Rounding error
+Shown scheme:
+- 2 marks for all three correct, 1 mark for two correct
+- (a) Underflow
+- (b) Overflow. Reject stack overflow
+- (c) Rounding. Accept truncation
+Examiner mark: 1
+Examiner comment: Underflow and rounding are correct. Stack overflow is a different thing (a full stack) and is rejected for (b), so two of the three are correct: 1 mark.
+
+## Retrieval
+
+15. Convert the floating point number 1.0100000 1111 to denary. [1]
+Type: quick
+Answer: -0.375 | -3/8
+
+16. Normalise the floating point number 1.1110100 0000. [1]
+Type: quick
+Answer: 1.0100000 1101 | 10100000 1101 | 1.0100000,1101 | 10100000,1101
+
+17. Simplify A + A.B. Type the answer. [1]
+Type: quick
+Answer: A
+
+18. Explain what a foreign key is. [2]
+Type: written
+Mark scheme:
+- An attribute (or set of attributes) in one relation (1)
+- That is the primary key of another relation, used to link the two relations (1)
+
+19. Calculate 30 − 50 using 8-bit two's complement. Give your answer as an 8-bit binary number and show your working. [2]
+Type: written
+Mark scheme:
+- 50 = 00110010, so −50 = 11001110, and 30 = 00011110 (1)
+- 00011110 + 11001110 = 11101100 (which is −20) (1)
+
+20. Describe how an analogue to digital converter turns a sound wave into binary data. [2]
+Type: written
+Mark scheme:
+- The amplitude of the analogue signal is measured (sampled) at regular intervals (1)
+- Each measurement is given the nearest value that can be stored in the sample resolution's number of bits (quantised) and stored in binary (1)
+
+21. What is the main difference between a Harvard architecture and a Von Neumann architecture? [1]
+A) Harvard has separate memories and buses for instructions and data
+B) Harvard stores instructions and data in the same memory
+C) Harvard has no buses
+D) Harvard can only run one program
+Answer: A
+
+22. A bitmap image is 100 pixels wide and 50 pixels high with a colour depth of 8 bits. What is its size in bytes, ignoring metadata? [1]
+Type: quick
+Answer: 5000

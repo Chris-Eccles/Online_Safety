@@ -986,6 +986,611 @@ def a12_t3_l06():
            "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l06) and do the two worked past papers while the class answers the hinge questions. Then join back in.",
            "20261205130600_board_deck_a12_t3_l06.sql", seed=66)
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Block 3: floating point (4.5.4.4 to 4.5.4.9). Mantissa and exponent are both two's complement with the point after the
+# first mantissa bit. Every value on the slides is worked out by labcheck (fp_is, fp_closest, fp_extremes), so a wrong
+# number stops the build. Typed bit patterns accept the usual ways of typing them: see fpa().
+from fractions import Fraction as Fr
+from labcheck import fp_is, fp_closest, fp_extremes
+
+def fpa(m, e, *more):
+    """Accepted spellings of a mantissa and exponent: with or without the point, a space or a comma between them."""
+    out = []
+    for mm, ee in [(m, e)] + list(zip(more[::2], more[1::2])):
+        for a in (mm[0] + "." + mm[1:], mm):
+            for sep in (" ", ", ", ",", " , "):
+                t = a + sep + ee
+                if t not in out: out.append(t)
+    return out
+def F(m, e): return f"{m[0]}.{m[1:]} {e}"
+
+@deck
+def a12_t3_l07():
+    fp_is("01101000", "1101", "13/128"); fp_is("10100011", "0101", -23.25); fp_is("10100101", "0101", -22.75); fp_is("01011101", "0101", 23.25)
+    fp_is("10100011", "1011", Fr(-93, 4) / 1024); fp_is("10110000", "0010", -2.5); fp_is("10101000", "1100", "-11/256"); fp_is("10010010", "0100", -13.75)
+    fp_is("10101010", "0011", -5.375); fp_is("10111000", "1011", "-9/512"); fp_is("01010000", "1101", "5/64"); fp_is("10010100", "0011", -6.75)
+    fp_is("01011000", "0011", 5.5); fp_is("01110000", "1110", "7/32"); fp_is("01000000", "0111", 64); fp_is("01000000", "1000", "1/512")
+    assert Fr(21, 256) == Fr(0b00010101, 256) and Fr(-11) == -16 + 4 + 1   # the two wrong answers to Hinge 5
+    S = []
+    S.append({"section": "hinge", "title": "Floating point representation", "mode": "display",
+      "media": {"type": "text", "value": "Value = mantissa × 2^exponent\nBoth two's complement.\nPoint after the first mantissa bit.\nExponent +: point right. Exponent −: point left.\n\nJoin at abity.co.uk/board"},
+      "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are."})
+    M1 = ["Moves the point right for a negative exponent", "Thinks a negative exponent makes the number negative", "Ignores the exponent"]
+    S.append(hinge("Hinge 1: which way the point moves", "shapes", "Calculate the denary value of " + F("01101000", "1101") + ".",
+      [r_ok("Skip ahead to Hinge 2", "13/128. 1101 is −3, so the point moves 3 places left: 0.0001101."),
+       r_mis(M1[0], "Reteach: negative means left", "Moving right is what the last few questions needed, so it feels automatic. A negative exponent divides by a power of 2, so the number shrinks. 0.1101 is already under 1, and the answer has to be smaller still.",
+             shapes("Calculate the denary value of " + F("01110000", "1110") + ".", ["7/32", "3.5", "−7/32", "7/8"], mis=[None, M1[0], M1[1], M1[2]])),
+       r_mis(M1[1], "Reteach: the sign lives in the mantissa", "The exponent has a minus sign, so the answer seems to need one too. The exponent only says how far the point moves. The first mantissa bit is 0, so the number is positive.",
+             tf(F("01010000", "1101") + " stores a positive number.", 0)),
+       r_mis(M1[2], "Reteach: two parts, one value", "0.8125 is a correct conversion of the mantissa, so it feels finished. The value is mantissa × 2 to the power of the exponent: 0.8125 × ⅛.",
+             typed("Calculate the denary value of " + F("01000000", "0111") + ".", ["64"], [(["0.5", "1/2"], M1[2])])),
+       r_split("Full reteach: exponent first", "Fresh example: 0.1100000 1111. Exponent first: 1111 is −1. Negative, so one place left: 0.011. That is ¼ + ⅛ = 0.375. Exponent, direction, then read the bits.",
+             typed("Calculate the denary value of " + F("01010000", "1101") + ". Type a fraction or a decimal.", ["5/64", "0.078125"], [(["5"], M1[0]), (["-5/64", "−5/64", "-0.078125", "−0.078125"], M1[1])]))],
+      "AQA June 2023 6.1. The commonest error was moving the point right, giving 6.5.",
+      options=["13/128", "6.5", "−13/128", "0.8125"], correct=0, misconceptions=[None] + M1))
+    S.append(hinge("Hinge 2: the exponent", "type", "Type the denary value of the exponent 1101.",
+      [r_ok("Skip ahead to Hinge 3", "−3. The leftmost exponent bit is worth −8."),
+       r_mis("Reads the exponent as unsigned", "Reteach: the exponent is two's complement too", "13 is what 1101 means in unsigned binary, which is the first thing everyone learns. In these questions the exponent is two's complement: −8 + 4 + 1 = −3.",
+             typed("Type the denary value of the exponent 1010.", ["-6", "−6"], [(["10"], "Reads the exponent as unsigned")]), 20),
+       r_split("Full reteach: place values", "Write the place values over the bits: −8, 4, 2, 1. 1101 has −8, 4 and 1: −3. 0111 has 4, 2 and 1: 7. A 1 at the front always means negative.",
+             typed("Type the denary value of the exponent 1000.", ["-8", "−8"], [(["8"], "Reads the exponent as unsigned")]))],
+      "Typed recall. Most errors come from reading 1101 as 13.",
+      accept=["-3", "−3", "minus 3", "negative 3"], wrong=[{"answers": ["13"], "misconception": "Reads the exponent as unsigned"}, {"answers": ["3"], "misconception": "Drops the sign of the exponent"}]))
+    M3 = ["Converts −23 and the 0.25 separately", "Forgets to make the mantissa negative", "Makes the exponent negative as well"]
+    S.append(hinge("Hinge 3: storing −23.25", "shapes", "Store −23.25 with a mantissa that starts 1.0.",
+      [r_ok("Skip ahead to Hinge 4", "1.0100011 0101. +23.25 first, then two's complement of the whole number."),
+       r_mis(M3[0], "Reteach: the fraction bits are positive", "Writing −23 and then .01 feels like writing −23 and then the 0.25. But every bit after the point adds a positive amount, so .01 pulls −23 up to −22.75. Convert the whole +23.25, then flip and add 1 in the last place.",
+             tf("101001.01 in two's complement is −23.25.", 1)),
+       r_mis(M3[1], "Reteach: the sign is the first mantissa bit", "The exponent and shift took all the effort, so the sign slips. A mantissa starting 0 is positive, whatever comes after it. −23.25 needs a mantissa starting 1.",
+             tf(F("01011101", "0101") + " stores −23.25.", 1)),
+       r_mis(M3[2], "Reteach: the exponent is how far", "Negative number, so everything seems to need a minus. The exponent says the point moved 5 places, which is +5 for any number from 16 to 32, positive or negative.",
+             typed("Type the exponent, in binary, for storing −23.25.", ["0101", "101"], [(["1011"], M3[2])])),
+       r_split("Full reteach: positive first", "Fresh example: −5.375. +5.375 = 0101.011. Flip and add 1 at the end: 1010.101. Move the point 3 places to 1.010101. Mantissa 1.0101010, exponent 0011.",
+             shapes("Store −5.375 with a mantissa that starts 1.0.", [F("10101010", "0011"), F("10110110", "0011"), F("01010110", "0011"), F("10101010", "1101")], mis=[None, M3[0], M3[1], M3[2]]))],
+      "AQA June 2023 6.2. The commonest error was −23 then +0.25, which is −22.75.",
+      options=[F("10100011", "0101"), F("10100101", "0101"), F("01011101", "0101"), F("10100011", "1011")], correct=0, misconceptions=[None] + M3))
+    S.append(hinge("Hinge 4: a negative mantissa", "type", "Calculate the denary value of " + F("10110000", "0010") + ".",
+      [r_ok("Skip ahead to Hinge 5", "−2.5. −0.625 × 4."),
+       r_mis("Ignores the exponent", "Reteach: apply the exponent", "−0.625 is a correct reading of the mantissa, so it feels like the answer. The exponent 2 still has to move the point: −0.625 × 4 = −2.5.",
+             typed("Calculate the denary value of " + F("10100000", "0001") + ".", ["-1.5", "−1.5", "-3/2", "−3/2"], [(["-0.75", "−0.75"], "Ignores the exponent")]), 20),
+       r_mis("Reads the shifted mantissa as unsigned", "Reteach: the first bit stays negative", "After moving the point, 101.1 looks like an ordinary binary number. The leftmost bit is still the sign bit and is now worth −4: −4 + 1 + ½ = −2.5.",
+             tf("101.1 in two's complement is −2.5.", 0), 20),
+       r_split("Full reteach: two methods", "Method 1: mantissa × 2^exponent: −1 + ¼ + ⅛ = −0.625, times 4 = −2.5. Method 2: move the point 2 right to 101.1 and use −4, 2, 1, ½: −2.5. Use one and check with the other.",
+             typed("Calculate the denary value of " + F("10100000", "0010") + ".", ["-3", "−3"], [(["5"], "Reads the shifted mantissa as unsigned"), (["-0.75", "−0.75"], "Ignores the exponent")]))],
+      "Typed. Check the sign on every answer.",
+      accept=["-2.5", "−2.5", "-5/2", "−5/2", "minus 2.5"],
+      wrong=[{"answers": ["-0.625", "−0.625"], "misconception": "Ignores the exponent"}, {"answers": ["5.5", "2.5"], "misconception": "Reads the shifted mantissa as unsigned"}]))
+    M5 = ["Pads a negative mantissa with 0s when the point moves left", "Moves the point right for a negative exponent", "Ignores the exponent"]
+    S.append(hinge("Hinge 5: moving a negative point left", "shapes", "Calculate the denary value of " + F("10101000", "1100") + ".",
+      [r_ok("Skip ahead to Going Deeper", "−11/256. The new bits on the left are copies of the sign bit."),
+       r_mis(M5[0], "Reteach: copy the sign bit", "Padding with 0s works for positive numbers, so it gets used here too. A 0 at the front makes the number positive. Copy the sign bit instead: 1.0101 becomes 1.11110101, still negative.",
+             tf("1.0101 with the point moved 4 places left is 1.11110101.", 0)),
+       r_mis(M5[1], "Reteach: negative means left", "Moving right is the habit from positive exponents. 1100 is −4, so the point moves 4 places left and the number gets closer to zero.",
+             tf("A negative exponent moves the point to the right.", 1)),
+       r_mis(M5[2], "Reteach: two parts, one value", "−11/16 is the mantissa, read correctly. It still has to be multiplied by 2^−4 = 1/16.",
+             typed("Calculate the denary value of " + F("10100000", "1111") + ".", ["-3/8", "−3/8", "-0.375", "−0.375"], [(["-0.75", "−0.75", "-3/4", "−3/4"], M5[2])])),
+       r_split("Full reteach: multiply instead", "Moving the point is one route. The safer route for negatives: mantissa −11/16, exponent −4, so −11/16 × 1/16 = −11/256. No padding to think about.",
+             shapes("Calculate the denary value of " + F("10111000", "1011") + ".", ["−9/512", "23/512", "−18", "−9/16"], mis=[None, M5[0], M5[1], M5[2]]))],
+      "AQA June 2025 12.4 used a 6-bit exponent; the report saw +21/256 instead of −11/256.",
+      options=["−11/256", "21/256", "−11", "−11/16"], correct=0, misconceptions=[None] + M5))
+    S.append({"section": "deeper", "title": "What if the exponent were unsigned", "mode": "display",
+      "media": {"type": "code", "value": "0.1000000 × 2^7   = 64\n0.1000000 × 2^0   = 0.5\n0.1000000 × 2^−8  = 1/512\n\nSame mantissa. The signed exponent\nreaches above 1 and below 1."},
+      "prompt": "Going beyond the prep: why both parts are two's complement.",
+      "steps": ["A negative exponent is how floating point stores tiny numbers.", "A negative mantissa is how it stores negative numbers. Two jobs, two signs."],
+      "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three."})
+    S.append(explain("Explain why: a signed exponent", "Explain why the exponent is stored in two's complement, with negative values allowed.",
+      "an unsigned exponent could only move the point right, so the system could not store numbers smaller than ½; negative exponents move the point left to store small values close to zero.",
+      "Everyone types first. Show a strong and a weak answer without names."))
+    S.append(explain("Explain why: where the sign is", "Explain why " + F("01010000", "1101") + " is positive even though its exponent is negative.",
+      "the sign of the number comes from the first mantissa bit, which is 0; the negative exponent only moves the point left, making the value smaller (5/64), not negative.",
+      "Link to Hinge 1. Push for 'size' versus 'sign'."))
+    S.append(explain("Explain why: positive first", "Explain why storing −23.25 starts by writing +23.25 in fixed point.",
+      "the bits after the point are positive place values, so −23 followed by .01 is −22.75; converting the whole of +23.25 to two's complement makes every bit, including the fraction, part of the negative number.",
+      "Link to Hinge 3. Credit an example showing −22.75."))
+    Q4 = "Write the normalised floating point representation of −13.75 using an 8-bit mantissa and 4-bit exponent, both two's complement. Show your working. [3 marks]"
+    S.append({"section": "modelled", "title": "Exam question: what I notice", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["Negative, with a fraction: the −23.25 trap.", "13.75 is between 8 and 16, so 4 binary digits before the point.", "Mantissa must start 1.0 for a negative number.", "Rule out: writing −13 and then .11."],
+      "script": "Think aloud. Point at each feature and say what it means for the answer."})
+    S.append({"section": "modelled", "title": "Exam question: my plan", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["1. +13.75 in fixed point.", "2. Two's complement of the whole thing.", "3. Move the point to get 1.0, count the places.", "4. Pad to 8 bits and convert back to check."],
+      "script": "Each step is a method mark if the final answer goes wrong."})
+    S.append({"section": "modelled", "title": "Exam question: the finished answer", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["+13.75 = 01101.11 [1]", "−13.75 = 10010.01 (flip, add 1 in the last place) [1]", "Point moves 4 places: 1.001001, exponent 0100 [1]", "Answer: mantissa 10010010, exponent 0100. Check: −0.859375 × 16 = −13.75"],
+      "script": "One line per mark. Finish with the check, out loud."})
+    S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+      "media": {"type": "text", "value": "Write the normalised floating point representation of −5.375 (8-bit mantissa, 4-bit exponent, two's complement). Show your working. [3 marks]"},
+      "prompt": "Your turn. Positive first, then two's complement, then shift.",
+      "steps": ["Model answer: +5.375 = 0101.011 [1]; −5.375 = 1010.101 [1]; mantissa 10101010, exponent 0011 [1]. Check: −0.671875 × 8 = −5.375."],
+      "script": "Five minutes alone. Show one answer that used −5 then .375, without a name, and ask what it really stores."})
+    S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+      "media": {"type": "compare", "left": {"title": "Answer A", "value": "Mantissa −0.5625, exponent −5\n−0.5625 × 2^−5 = −0.017578125"},
+                "right": {"title": "Answer B", "value": "Mantissa −0.5625, exponent −5\nMove the point 5 places right:\n101110.00 = −18"}},
+      "prompt": "Question: Calculate the denary value of 1.0111000 1011. [2 marks] Vote: which answer scores more. Then explain the difference.",
+      "options": ["Answer A scores more marks", "Answer B scores more marks", "They both score the same marks", "Neither answer scores any marks"], "correct": 0,
+      "misconceptions": [None, "Thinks a whole-number answer is more likely right", "Thinks the method mark is all that counts", "Thinks a wrong final answer scores nothing"],
+      "steps": ["Model answer: A scores 2. B scores 1: the method mark for the correct mantissa and exponent, but the point went the wrong way."],
+      "script": "Vote, then pairs for one minute, then cold call. AQA June 2024 4.2."})
+    S.append({"section": "bridge", "title": "Bridge task: −9.5", "mode": "display",
+      "media": {"type": "text", "value": "Store −9.5 with a mantissa that starts 1.0.\nShow every step, then check it."},
+      "steps": ["+9.5 = 01001.1", "Flip the bits and add 1 in the last place: 10110.1", "Move the point 4 places: 1.01101", "Mantissa 10110100, exponent 0100", "Check: −1 + ¼ + ⅛ + 1/32 = −0.59375, × 16 = −9.5"],
+      "script": "Same type as the worksheet's 3-mark question. Step 1 together, step 2 from the class, then the rest alone."})
+    S.append({"section": "exit", "title": "Exit 1: a small positive", "mode": "type", "prompt": "Calculate the denary value of " + F("01010000", "1101") + ". Type a fraction or a decimal.",
+      "accept": ["5/64", "0.078125"], "wrong": [{"answers": ["5"], "misconception": "Moves the point right for a negative exponent"}, {"answers": ["-5/64", "−5/64", "-0.078125", "−0.078125"], "misconception": "Thinks a negative exponent makes the number negative"}],
+      "script": "On your own. Names behind wrong answers come in the end-of-lesson email."})
+    S.append({"section": "exit", "title": "Exit 2: storing a negative", "mode": "shapes", "prompt": "Store −6.75 with a mantissa that starts 1.0.",
+      "options": [F("10010100", "0011"), F("10101100", "0011"), F("01101100", "0011"), F("10010100", "1101")], "correct": 0,
+      "misconceptions": [None, "Converts the whole number and the fraction separately", "Forgets to make the mantissa negative", "Makes the exponent negative as well"],
+      "script": "On your own. If more than a fifth choose 1.0101100, start next lesson with Hinge 3's reteach."})
+    fp_is("10101100", "0011", -5.25)   # −6 then .75: the value the separate-conversion option really stores
+    S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
+      "media": {"type": "text", "value": "Open the worksheet: Floating point representation.\nCheck → Challenge → Apply → Create."},
+      "script": "Open the worksheet in admin. Point students at the −6.75 question, the examiner task and the C# decoder. End the board when the lesson finishes."})
+    INFO = {
+     "Floating point representation": "Spec 4.5.4.4: floating point in a given number of bits, mantissa + exponent, both two's complement in exams. Students don't need IEEE 754.",
+     "Hinge 1: which way the point moves": "0.1101 × 2^−3 = 0.0001101 = 13/128. AQA June 2023 6.1: commonest error 6.5 (point moved right).",
+     "Hinge 2: the exponent": "4-bit two's complement exponents run from −8 (1000) to 7 (0111). 1101 = −8 + 4 + 1 = −3.",
+     "Hinge 3: storing −23.25": "June 2023 6.2 answer 10100011 0101. Method marks: 10111.01; 101000.11; exponent 5; mantissa. −23 then +0.25 gives 101001.01 = −22.75.",
+     "Hinge 4: a negative mantissa": "1.0110000 = −0.625; × 2^2 = −2.5. Or 101.1 with place values −4, 2, 1, ½.",
+     "Hinge 5: moving a negative point left": "1.0101 = −11/16; × 2^−4 = −11/256. Padding with 0s gives 0.00010101 = 21/256, the June 2025 12.4 error (there with a 6-bit exponent 111100).",
+     "What if the exponent were unsigned": "With an unsigned exponent the point could only move right, so nothing below ½ (normalised) could be stored.",
+     "Explain why: a signed exponent": "Credit: negative exponents move the point left / store small numbers close to zero.",
+     "Explain why: where the sign is": "Credit: first mantissa bit 0 means positive; the exponent changes size, not sign. Value 5/64.",
+     "Explain why: positive first": "Credit: fraction bits add positive amounts; −23 then .01 = −22.75; convert the whole value.",
+     "Exam question: what I notice": "13.75 = 1101.11. Negative with a fraction, so the −23.25 trap applies.",
+     "Exam question: my plan": "AQA method marks for conversions: positive fixed point, negative fixed point, exponent, mantissa (max 2 if the answer is wrong).",
+     "Exam question: the finished answer": "10010010 0100 = −0.859375 × 16 = −13.75 (checked in the build).",
+     "Your turn": "Mark points: 0101.011 (1); 1010.101 (1); 10101010 0011 (1). Checked in the build.",
+     "Two answers side by side": "AQA June 2024 4.2: 2 marks for −9/512; 1 method mark for mantissa −0.5625 and exponent −5. B moved the point right.",
+     "Bridge task: −9.5": "−9.5 = 1.0110100 0100, the worksheet's follow-up task. Checked in the build.",
+     "Exit 1: a small positive": "0.101 × 2^−3 = 5/64. 5 means the point moved right; −5/64 means the exponent was read as the sign.",
+     "Exit 2: storing a negative": "−6.75 = 1.0010100 0011. 1.0101100 0011 is −5.25: −6 written as 1010 then .11.",
+     "Worksheet time": "Worksheet: Check (rules, exponents), Challenge (decoding, 13/128, ordering 6.75), Apply (−6.75, be the examiner on −23.25, beat the teacher, Term 1 fixed point link, C# decoder), Create (own −23.25-style question). Follow-ups are set on any 3+ mark answer that drops marks."}
+    MIN = {t: STD_MIN.get(s["section"], 0) for s in S for t in [s["title"]]}
+    MIN.update({"Floating point representation": 1, "Your turn": 5, "Two answers side by side": 4, "Bridge task: −9.5": 6, "Exit 1: a small positive": 2, "Exit 2: storing a negative": 2, "Worksheet time": 7})
+    finish("a12-t3-l07", "Floating point representation (Y12 P2 T3 L7)", S, INFO, MIN,
+           "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l07) and do Two parts, then Decoding, while the class answers the hinge questions. Then join back in.",
+           "20261205130700_board_deck_a12_t3_l07.sql", seed=77)
+
+@deck
+def a12_t3_l08():
+    for a, b, v in [(("00011000", "0010"), ("01100000", "0000"), 0.75), (("11110100", "0000"), ("10100000", "1101"), "-3/32"), (("11000000", "0000"), ("10000000", "1111"), -0.5),
+                    (("00101000", "0011"), ("01010000", "0010"), 2.5), (("00001100", "0101"), ("01100000", "0010"), 3), (("11101000", "0011"), ("10100000", "0001"), -1.5)]:
+        fp_is(*a, v); fp_is(*b, v)
+    fp_is("11010000", "1110", "-3/32"); fp_is("10100000", "0011", -6); fp_is("01010000", "1101", "5/64"); fp_is("10110000", "1110", -0.15625); fp_is("01100000", "0100", 12)
+    fp_is("11100000", "1001", "-1/512"); fp_is("01010000", "0100", 10)
+    S = []
+    S.append({"section": "hinge", "title": "Normalising floating point", "mode": "display",
+      "media": {"type": "text", "value": "Normalised: the first two mantissa bits differ.\nPositive 0.1…   Negative 1.0…\nShift left, take the shift off the exponent.\n\nJoin at abity.co.uk/board"},
+      "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are."})
+    M1 = ["Thinks a normalised negative mantissa starts 1.1", "Looks only at the sign bit", "Thinks leading 1s are always significant"]
+    S.append(hinge("Hinge 1: spot the normalised one", "shapes", "Choose the normalised bit pattern.",
+      [r_ok("Skip ahead to Hinge 2", "1.0110000. The first two bits differ."),
+       r_mis(M1[0], "Reteach: 1.0 for negatives", "0.1 for positives makes 1.1 look like its partner. The rule is that the two bits differ, so a negative starts 1.0. In 1.1 the second 1 is a wasted copy of the sign, like the extra 1 in 1101 for −3.",
+             tf("1.1010000 is a normalised mantissa.", 1)),
+       r_mis(M1[1], "Reteach: two bits, never one", "The first bit gives the sign, so it feels like the bit that matters. Normalised is about the first two: 0.0110000 has a wasted 0 after the point.",
+             tf("0.0101000 is a normalised mantissa.", 1)),
+       r_mis(M1[2], "Reteach: sign extension", "Every 1 seems to add value. In two's complement, 11101 and 101 are both −3, so extra leading 1s carry nothing. 1.1110100 has two wasted 1s.",
+             shapes("Choose the normalised bit pattern.", [F("10110000", "0001"), F("11011000", "0001"), F("00110000", "0001"), F("11110000", "0001")], mis=[None, M1[0], M1[1], M1[2]])),
+       r_split("Full reteach: the two-bit test", "Cover everything except the first two mantissa bits. 01 or 10: normalised. 00 or 11: not. That is the whole test, and the exponent plays no part.",
+             typed("Type the first two bits of a normalised negative mantissa.", ["10", "1.0", "1 0"], [(["11", "1.1"], M1[0])]))],
+      "AQA June 2025 12.1: most students spotted the pattern that wasn't normalised.",
+      options=[F("10110000", "0011"), F("11011000", "0011"), F("00110000", "0011"), F("11110100", "0011")], correct=0, misconceptions=[None] + M1))
+    S.append(hinge("Hinge 2: the new exponent", "type", "Normalise " + F("00011000", "0010") + ". Type the new exponent in denary.",
+      [r_ok("Skip ahead to Hinge 3", "0. Shifted left 2, so 2 − 2 = 0."),
+       r_mis("Adds the shift to the exponent", "Reteach: shift left, exponent down", "The mantissa gets bigger, so the exponent seems to grow with it. But a bigger mantissa needs a smaller power of 2 to keep the same value. Shift left 2, take 2 off.",
+             typed("Normalise " + F("00101000", "0011") + ". Type the new exponent in denary.", ["2"], [(["4"], "Adds the shift to the exponent")]), 20),
+       r_mis("Counts the wrong number of places", "Reteach: count to the first 1", "Counting all the 0s, or counting the sign bit, feels thorough. Count only the 0s between the point and the first 1: 0.0011 has two.",
+             typed("How many places does 0.0001100 shift to be normalised. Type a number.", ["3"], [(["4"], "Counts the wrong number of places")]), 20),
+       r_split("Full reteach: decode both", "Shift and adjust, then prove it. 0.0011000 × 2^2 = 0.75 and 0.1100000 × 2^0 = 0.75. If the two values differ, the exponent is wrong.",
+             typed("Normalise " + F("00001100", "0101") + ". Type the new exponent in denary.", ["2"], [(["8"], "Adds the shift to the exponent")]))],
+      "Typed. A wrong exponent was one of the commonest errors in June 2024.",
+      accept=["0", "0000"], wrong=[{"answers": ["4", "0100"], "misconception": "Adds the shift to the exponent"}, {"answers": ["1", "-1", "−1"], "misconception": "Counts the wrong number of places"}]))
+    M3 = ["Adds the shift to the exponent", "Thinks a normalised negative mantissa starts 1.1", "Shifts the sign bit out and makes it positive"]
+    S.append(hinge("Hinge 3: normalising a negative", "shapes", "Normalise " + F("11110100", "0000") + ".",
+      [r_ok("Skip ahead to Hinge 4", "1.0100000 1101. Shift 3, exponent −3."),
+       r_mis(M3[0], "Reteach: shift left, exponent down", "Shifting feels like making the number bigger, so the exponent goes up too. The value must stay the same: the mantissa doubled three times, so the exponent loses 3.",
+             tf(F("10100000", "0011") + " has the same value as " + F("11110100", "0000") + ".", 1)),
+       r_mis(M3[1], "Reteach: stop at 1.0", "Stopping at 1.1 matches the 0.1 pattern for positives. Keep shifting until the bits differ: 1.1010000 still has a wasted 1.",
+             tf(F("11010000", "1110") + " is normalised.", 1)),
+       r_mis(M3[2], "Reteach: the sign bit stays", "Shifting until a 0 comes first can feel the same as for positives. A negative mantissa must still start with 1. Stop when the pattern is 1.0.",
+             shapes("Normalise " + F("11101000", "0011") + ".", [F("10100000", "0001"), F("10100000", "0101"), F("11010000", "0010"), F("01000000", "0000")], mis=[None, M3[0], M3[1], M3[2]])),
+       r_split("Full reteach: decode both", "1.1110100 = −0.09375, × 1 = −3/32. 1.0100000 = −0.75, × 2^−3 = −3/32. Same value, so the normalised answer is right.",
+             typed("Normalise " + F("11110100", "0000") + ". Type the new exponent in binary.", ["1101"], [(["0011"], M3[0]), (["1110"], M3[1])]))],
+      "AQA June 2024 4.3 report: exponents and shift distances caused most lost marks.",
+      options=[F("10100000", "1101"), F("10100000", "0011"), F("11010000", "1110"), F("01000000", "1101")], correct=0, misconceptions=[None] + M3))
+    S.append(hinge("Hinge 4: normalised −0.5", "type", "Type the normalised form of −0.5, mantissa then exponent.",
+      [r_ok("Skip ahead to Hinge 5", "1.0000000 1111: −1 × 2^−1."),
+       r_mis("Thinks a normalised negative mantissa starts 1.1", "Reteach: −0.5 is a trap", "1.1000000 is −0.5 with exponent 0, which feels like the obvious answer. It starts 1.1, so it isn't normalised. Shift once: 1.0000000 is −1, and the exponent drops to −1.",
+             typed("Type the normalised form of −0.25, mantissa then exponent.", fpa("10000000", "1110"), [(fpa("11000000", "1111"), "Thinks a normalised negative mantissa starts 1.1")]), 20),
+       r_split("Full reteach: −1 is a mantissa too", "The most negative mantissa, 1.0000000, is −1. So −0.5 = −1 × ½ = 1.0000000 with exponent −1. Any power of 2 that is negative works the same way.",
+             typed("Type the normalised form of −2, mantissa then exponent.", fpa("10000000", "0001"), [(fpa("11000000", "0010"), "Thinks a normalised negative mantissa starts 1.1")]))],
+      "Typed. Accept with or without the point, and with a space or comma.",
+      accept=fpa("10000000", "1111"), wrong=[{"answers": fpa("11000000", "0000"), "misconception": "Thinks a normalised negative mantissa starts 1.1"}]))
+    fp_is("10000000", "1110", -0.25); fp_is("10000000", "0001", -2)
+    M5 = ["Thinks normalising removes the sign", "Confuses precision with range", "Thinks normalising makes values exact"]
+    S.append(hinge("Hinge 5: why normalise", "shapes", "Choose a reason AQA accepts for normalising floating point values.",
+      [r_ok("Skip ahead to Going Deeper", "Unique representation. Maximum precision was also accepted."),
+       r_mis(M5[0], "Reteach: the sign survives", "Normalising removes leading digits, so it can sound like it removes the sign. A normalised negative mantissa starts 1.0 and is still negative.",
+             tf("A normalised value can be negative.", 0)),
+       r_mis(M5[1], "Reteach: precision, not range", "Bigger and more precise both sound like 'better'. Normalising frees mantissa bits for digits, which is precision. Range comes from the exponent bits, and normalising doesn't add any.",
+             tf("Normalising gives more precision in the bits available.", 0)),
+       r_mis(M5[2], "Reteach: rounding still happens", "More precision feels like no error. 0.1 still recurs in binary, so it is still rounded. Normalising makes the rounding as small as the bits allow.",
+             tf("Normalised floating point can store 0.1 exactly.", 1)),
+       r_split("Full reteach: two bit patterns, one value", "0.0011000 0010 and 0.1100000 0000 are both 0.75. A program comparing bits would call them different. Normalise everything and each value has one pattern, and every mantissa bit is a significant digit.",
+             shapes("Choose a reason AQA accepts for normalising floating point values.", ["It maximises precision in the bits available", "It makes every stored number positive", "It gives the exponent a bigger range", "It removes rounding errors from values"], mis=[None, M5[0], M5[1], M5[2]]))],
+      "AQA June 2025 12.3: about a quarter of students scored. Accepted: unique representation (simpler equality tests) or maximum precision.",
+      options=["One bit pattern per value, so equality tests are simpler", "It makes every stored number a positive number", "It gives the exponent a much bigger range", "It removes every rounding error from the values"], correct=0, misconceptions=[None] + M5))
+    S.append({"section": "deeper", "title": "What if the exponent runs out", "mode": "display",
+      "media": {"type": "code", "value": "1.1100000 1001     (−1/512)\nshift left 2  →  1.0000000\nexponent −7 − 2 = −9\n4-bit exponents stop at −8\n\nIt can't be normalised: underflow."},
+      "prompt": "Going beyond the prep: when normalising breaks.",
+      "steps": ["The exponent would need to go below its minimum.", "This is the edge of the range: underflow, next lesson."],
+      "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three."})
+    S.append(explain("Explain why: the exponent goes down", "Explain why shifting the mantissa left means the exponent must go down.",
+      "each place left doubles the mantissa, so the exponent must drop by one per place (halving the value) to keep the stored value the same.",
+      "Everyone types first. Show a strong and a weak answer without names."))
+    S.append(explain("Explain why: zero", "Explain why zero has no normalised form.",
+      "the mantissa is all 0s, so no amount of shifting produces 0.1 or 1.0; the first two bits are always the same.",
+      "Push for 'the first two bits are always equal'."))
+    S.append(explain("Explain why: more precision", "Explain how normalising gives more precision for the same number of bits.",
+      "leading 0s or 1s carry no information; shifting them out lets every mantissa bit hold a significant digit, so more binary places of the value are kept.",
+      "Link to Hinge 5. Credit an example with wasted bits."))
+    Q4 = "Write the normalised floating point representation of −0.15625 using an 8-bit mantissa and a 4-bit exponent, both two's complement. Show your working. [3 marks]"
+    S.append({"section": "modelled", "title": "Exam question: what I notice", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["Negative and below ½: the exponent will be negative.", "Two's complement first, then normalise.", "Rule out: a mantissa starting 1.1."],
+      "script": "Think aloud. Say which features decide the sign of the exponent."})
+    S.append({"section": "modelled", "title": "Exam question: my plan", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["1. +0.15625 in binary.", "2. Two's complement of the whole number.", "3. Shift left until 1.0, count the places.", "4. Exponent = −places; check by decoding."],
+      "script": "Each step is a method mark if the answer goes wrong."})
+    S.append({"section": "modelled", "title": "Exam question: the finished answer", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["+0.15625 = 0.00101 [1]", "−0.15625 = 1.11011 [1]", "Shift left 2: 1.011, exponent −2 = 1110 [1]", "Answer 1.0110000 1110. Check: −0.625 × ¼ = −0.15625"],
+      "script": "One line per mark. Finish with the check."})
+    S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+      "media": {"type": "text", "value": "Write the normalised floating point representation of −0.09375 (8-bit mantissa, 4-bit exponent, two's complement). Show your working. [3 marks]"},
+      "prompt": "Your turn. Positive first, then two's complement, then normalise.",
+      "steps": ["Model answer: +0.09375 = 0.00011 [1]; −0.09375 = 1.11101 [1]; shift left 3 to 1.01, exponent −3: mantissa 10100000, exponent 1101 [1]."],
+      "script": "Five minutes alone. Show one answer with a positive exponent, without a name, and ask which way the shift went."})
+    S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+      "media": {"type": "compare", "left": {"title": "Answer A", "value": "So that each number can only be\nstored one way, which makes it\neasier to test two numbers are equal."},
+                "right": {"title": "Answer B", "value": "To make the numbers more accurate."}},
+      "prompt": "Question: State one reason why floating point values are usually normalised. [1 mark] Vote: which answer scores more. Then explain the difference.",
+      "options": ["Answer A scores more marks", "Answer B scores more marks", "They both score the same marks", "Neither answer scores any marks"], "correct": 0,
+      "misconceptions": [None, "Thinks 'more accurate' means more precise", "Thinks any reason about accuracy scores", "Thinks the reason has to mention bits"],
+      "steps": ["Model answer: A scores 1: unique representation, simpler equality tests. B scores 0: too vague; 'maximises precision for the number of bits' would have scored."],
+      "script": "Vote, then pairs for one minute, then cold call. AQA June 2025 12.3."})
+    S.append({"section": "bridge", "title": "Bridge task: same value, two patterns", "mode": "display",
+      "media": {"type": "text", "value": "One program stores 0.0001100 0101, another 0.1100000 0010.\nShow they hold the same value, normalise the first,\nand explain why a bit-by-bit comparison fails."},
+      "steps": ["0.0001100 × 2^5 = 0.00011 × 32 = 3", "0.1100000 × 2^2 = 0.75 × 4 = 3", "Normalise the first: shift left 3, exponent 5 − 3 = 2: 0.1100000 0010", "The patterns were different, so comparing bits says 'not equal'", "Normalised, each value has one pattern: equal values, equal bits"],
+      "script": "Same type as the worksheet's 3-mark question. Step 1 together, step 2 from the class, then the rest alone."})
+    S.append({"section": "exit", "title": "Exit 1: normalise", "mode": "type", "prompt": "Normalise " + F("00101000", "0011") + ". Type the mantissa and exponent.",
+      "accept": fpa("01010000", "0010"), "wrong": [{"answers": fpa("01010000", "0100"), "misconception": "Adds the shift to the exponent"}],
+      "script": "On your own. Names behind wrong answers come in the end-of-lesson email."})
+    S.append({"section": "exit", "title": "Exit 2: wasted bits", "mode": "shapes", "prompt": "Choose the bit pattern with wasted bits in its mantissa.",
+      "options": [F("11010000", "0011"), F("10110000", "0011"), F("01010000", "1101"), F("10000000", "1111")], "correct": 0,
+      "misconceptions": [None, "Thinks a normalised negative mantissa starts 1.1", "Thinks a negative exponent means wasted bits", "Thinks −1 as a mantissa is never normalised"],
+      "script": "On your own. If more than a fifth choose 1.0110000, start next lesson with Hinge 1's reteach."})
+    S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
+      "media": {"type": "text", "value": "Open the worksheet: Normalising floating point.\nCheck → Challenge → Apply → Create."},
+      "script": "Open the worksheet in admin. Point students at −0.15625, the equality question and the C# normaliser. End the board when the lesson finishes."})
+    INFO = {
+     "Normalising floating point": "Spec 4.5.4.8: know why floating point numbers are normalised and normalise un-normalised numbers with positive or negative mantissas.",
+     "Hinge 1: spot the normalised one": "Normalised: first two mantissa bits differ (01 or 10). 1.1 and 0.0 are not.",
+     "Hinge 2: the new exponent": "0.0011000 0010: shift 2, exponent 2 − 2 = 0. Value 0.75 before and after.",
+     "Hinge 3: normalising a negative": "1.1110100 0000 → 1.0100000 1101 (−3/32). 1.1010000 1110 is the same value but still not normalised.",
+     "Hinge 4: normalised −0.5": "−0.5 = 1.0000000 × 2^−1. 1.1000000 0000 has the right value but isn't normalised.",
+     "Hinge 5: why normalise": "AQA June 2025 12.3 mark: unique representation so equality testing is simpler, or maximises precision for the bits available.",
+     "What if the exponent runs out": "1.1100000 1001 = −1/512 needs exponent −9 when normalised; 4 bits stop at −8. Lesson 10 covers underflow.",
+     "Explain why: the exponent goes down": "Credit: shifting left doubles the mantissa per place; the exponent falls by the same number of places to keep the value.",
+     "Explain why: zero": "Credit: an all-zero mantissa always starts 0.0; there is no 1 to shift up.",
+     "Explain why: more precision": "Credit: wasted leading bits removed; every bit becomes a significant digit.",
+     "Exam question: what I notice": "−0.15625 = −5/32. Below ½ in size, so a negative exponent.",
+     "Exam question: my plan": "Method marks as for AQA conversions: positive fixed point, negative fixed point, exponent, mantissa.",
+     "Exam question: the finished answer": "1.0110000 1110 = −0.625 × ¼ = −0.15625 (checked in the build).",
+     "Your turn": "−0.09375 = −3/32 → 1.0100000 1101 (checked in the build). Mark points: 0.00011 (1); 1.11101 (1); answer (1).",
+     "Two answers side by side": "A: 1 mark (unique representation, equality). B: 0 ('more accurate' is not enough).",
+     "Bridge task: same value, two patterns": "Both are 3. Mirrors the worksheet's 3-mark equality question.",
+     "Exit 1: normalise": "0.0101000 0011 → 0.1010000 0010 (2.5). 0.1010000 0100 is 10: the exponent was increased.",
+     "Exit 2: wasted bits": "1.1010000 has a wasted 1. 1.0000000 1111 is −0.5, correctly normalised.",
+     "Worksheet time": "Worksheet: Check (rules, matching, reasons, sort), Challenge (normalise, exponent, reasons, 0.15625 and −0.15625), Apply (equality, be the examiner, beat the teacher, Term 1 sign extension link, C# normaliser), Create (own card sort)."}
+    MIN = {t: STD_MIN.get(s["section"], 0) for s in S for t in [s["title"]]}
+    MIN.update({"Normalising floating point": 1, "Your turn": 5, "Two answers side by side": 4, "Bridge task: same value, two patterns": 6, "Exit 1: normalise": 2, "Exit 2: wasted bits": 2, "Worksheet time": 7})
+    finish("a12-t3-l08", "Normalising floating point (Y12 P2 T3 L8)", S, INFO, MIN,
+           "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l08) and do Spot it, then Normalise it, while the class answers the hinge questions. Then join back in.",
+           "20261205130800_board_deck_a12_t3_l08.sql", seed=88)
+
+@deck
+def a12_t3_l09():
+    X = fp_extremes(8, 4); assert (X["max"], X["mostneg"], X["minpos"]) == (127, -128, Fr(1, 512))
+    assert fp_extremes(10, 6)["mostneg"] == -2 ** 31 and fp_extremes(6, 6)["mostneg"] == -2 ** 31 and fp_extremes(10, 2)["max"] == Fr(511, 256)
+    assert fp_extremes(8, 5)["mostneg"] == -2 ** 15 and fp_extremes(8, 3)["max"] == Fr(127, 16)
+    fp_closest(Fr(817, 64), "01100110", "0100"); fp_closest(3.3, "01101010", "0010"); fp_is("01100111", "0100", 12.875); fp_is("01101001", "0010", "105/32")
+    fp_is("01111111", "0111", 127); fp_is("01000000", "0111", 64); fp_is("01000001", "0111", 65); fp_is("01000000", "0000", 0.5); fp_is("01000001", "0000", Fr(65, 128))
+    S = []
+    S.append({"section": "hinge", "title": "Range, precision and rounding", "mode": "display",
+      "media": {"type": "text", "value": "Mantissa bits → precision.\nExponent bits → range.\nToo many digits → store the closest value.\n\nJoin at abity.co.uk/board"},
+      "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are."})
+    S.append(hinge("Hinge 1: the largest value", "type", "8-bit mantissa, 4-bit exponent. Type the largest value that can be stored.",
+      [r_ok("Skip ahead to Hinge 2", "127: 0.1111111 × 2^7."),
+       r_mis("Takes the largest mantissa as 1", "Reteach: just under 1", "Seven 1s after the point feel like 1, so the answer looks like 128. 0.1111111 is 1 − 1/128, so the value is 128 − 1 = 127.",
+             typed("8-bit mantissa, 3-bit exponent. Type the largest value as a fraction or decimal.", ["127/16", "7.9375"], [(["8"], "Takes the largest mantissa as 1")]), 20),
+       r_mis("Ignores the exponent", "Reteach: biggest of both", "0.9921875 is the biggest mantissa, correctly found. The largest value also uses the biggest exponent, 0111 = 7.",
+             tf("The largest value uses the largest mantissa and the largest exponent.", 0), 20),
+       r_split("Full reteach: push both to the limit", "Biggest positive mantissa: 0.1111111. Biggest exponent: 0111 = 7. Move the point 7 right: 01111111 = 127.",
+             typed("8-bit mantissa, 3-bit exponent. Type the largest exponent in denary.", ["3"], [(["7"], "Reads the exponent as unsigned")]))],
+      "Typed. 128 is the usual wrong answer.",
+      accept=["127"], wrong=[{"answers": ["128"], "misconception": "Takes the largest mantissa as 1"}, {"answers": ["0.9921875", "127/128"], "misconception": "Ignores the exponent"}]))
+    M2 = ["Uses the most negative exponent", "Takes the largest 6-bit exponent as 32", "Uses the mantissa length as the exponent"]
+    S.append(hinge("Hinge 2: the most negative value", "shapes", "10-bit mantissa, 6-bit exponent. Choose the most negative value it can store.",
+      [r_ok("Skip ahead to Hinge 3", "−2^31. Just under half got this in June 2024."),
+       r_mis(M2[0], "Reteach: negative number, positive exponent", "Most negative sounds like it needs the most negative of everything. A negative exponent makes a number tiny. −1 × 2^−32 is almost zero. The biggest exponent makes it as large as possible in size.",
+             tf("−1 × 2^−8 is the most negative value in an 8-bit/4-bit system.", 1)),
+       r_mis(M2[1], "Reteach: two's complement limits", "6 bits gives 64 patterns, so 32 feels like the top. In two's complement 6 bits run from −32 to 31.",
+             typed("Type the largest 6-bit two's complement exponent.", ["31"], [(["32", "63"], M2[1])])),
+       r_mis(M2[2], "Reteach: the mantissa is −1", "The 10-bit mantissa feels like it should appear. Its most negative value, 1.000000000, is −1 whatever its length. Only the exponent sets the size.",
+             shapes("6-bit mantissa, 6-bit exponent. Choose the most negative value.", ["−2^31", "−2^−32", "−2^32", "−2^5"], mis=[None, M2[0], M2[1], M2[2]])),
+       r_split("Full reteach: −1 × 2^max", "Fresh example: 8-bit mantissa, 5-bit exponent. Mantissa −1. Largest exponent 01111 = 15. Most negative value −1 × 2^15 = −32 768.",
+             typed("8-bit mantissa, 5-bit exponent. Type the most negative value.", ["-32768", "−32768", "-32 768", "−32 768", "-2^15", "−2^15"], [(["-2^-16", "−2^−16"], M2[0])]))],
+      "AQA June 2024 4.5: −2 147 483 648. Method mark: mantissa 1.000000000 and exponent 011111.",
+      options=["−2^31", "−2^−32", "−2^32", "−2^9"], correct=0, misconceptions=[None] + M2))
+    M3 = ["Ignores the fixed total of bits", "Mixes up range and precision", "Thinks a larger exponent value means more precision"]
+    S.append(hinge("Hinge 3: more precise, same bits", "shapes", "Choose the change that makes an 8-bit/4-bit system more precise while the total stays 12 bits.",
+      [r_ok("Skip ahead to Hinge 4", "Move a bit from the exponent to the mantissa. An implied bit also scored in June 2023."),
+       r_mis(M3[0], "Reteach: the total is fixed", "More mantissa bits is the right idea, so 'add one' feels enough. AQA said not enough: the bit has to come from somewhere, and only the exponent has any.",
+             tf("Adding a bit to the mantissa keeps the total at 12 bits.", 1)),
+       r_mis(M3[1], "Reteach: which part does which job", "Both changes move a bit, so they look alike. The mantissa holds the digits: more digits, more precision. The exponent sets how far the point moves: that is range.",
+             tf("More mantissa bits give more precision.", 0)),
+       r_mis(M3[2], "Reteach: the exponent sets the size", "A bigger exponent feels like a bigger, better number. It moves the point further, which spreads the same mantissa digits over a larger value. Precision only comes from more mantissa bits.",
+             tf("More exponent bits give more range.", 0)),
+       r_split("Full reteach: 8/4 against 10/2", "Same 12 bits. 8/4: 7 binary places, largest 127. 10/2: 9 binary places, largest just under 2. Bits moved to the mantissa buy precision and cost range.",
+             shapes("Choose the split with the most precision.", ["10-bit mantissa, 2-bit exponent", "6-bit mantissa, 6-bit exponent", "8-bit mantissa, 4-bit exponent", "4-bit mantissa, 8-bit exponent"], mis=[None, M3[1], "Thinks the usual 8/4 split is the most precise", M3[2]]))],
+      "AQA June 2023 6.4. 'Add more bits to the mantissa' and 'make the mantissa larger and the exponent smaller' were marked not enough.",
+      options=["Move a bit from the exponent to the mantissa", "Add one more bit to the end of the mantissa", "Move a bit from the mantissa to the exponent", "Store a larger exponent value in the 4 bits"], correct=0, misconceptions=[None] + M3))
+    S.append(hinge("Hinge 4: the closest value", "type", "Type the closest normalised representation of 12.765625, mantissa then exponent.",
+      [r_ok("Skip ahead to Hinge 5", "0.1100110 0100 = 12.75."),
+       r_mis("Rounds up without comparing", "Reteach: compare both neighbours", "The extra bits 001 feel like 'something left over', so rounding up seems fair. 12.765625 is 0.015625 above 12.75 and 0.109375 below 12.875. The lower one is closer.",
+             typed("Type the closest normalised representation of 3.3, mantissa then exponent.", fpa("01101010", "0010"), [(fpa("01101001", "0010"), "Truncates instead of finding the closest value")]), 20),
+       r_mis("Gets the exponent one too small", "Reteach: count the digits", "Counting the shift is easy to get off by one. 1100.110001 has 4 digits before the point, so the point moves 4: exponent 0100.",
+             tf("12.765625 needs exponent 4 when normalised.", 0), 20),
+       r_split("Full reteach: four steps", "1100.110001 in full. Normalise: 0.1100110001 × 2^4. Only 7 bits fit: 0.1100110 or 0.1100111. Decode both: 12.75 and 12.875. 12.75 is closer.",
+             shapes("Choose the closest value to 12.765625 that the system can store.", ["12.75", "12.875", "12.5", "12.765625"], mis=[None, "Rounds up without comparing", "Drops too many bits", "Thinks every value fits exactly"]))],
+      "Typed. AQA June 2024 4.3, then 4.4 (3 more bits for an exact value).",
+      accept=fpa("01100110", "0100"), wrong=[{"answers": fpa("01100111", "0100"), "misconception": "Rounds up without comparing"}, {"answers": fpa("01100110", "0011"), "misconception": "Gets the exponent one too small"}]))
+    M5 = ["Thinks fixed point has the bigger range", "Thinks floating point is always more precise", "Mixes up the two formats"]
+    S.append(hinge("Hinge 5: fixed or floating", "shapes", "In the same number of bits, choose the true statement.",
+      [r_ok("Skip ahead to Going Deeper", "Fixed point is usually faster. AQA June 2024 4.1."),
+       r_mis(M5[0], "Reteach: the exponent buys range", "Fixed point numbers look big and plain, so they feel roomy. Floating point's exponent moves the point far in both directions, so it covers a much bigger range.",
+             tf("Floating point has a bigger range than fixed point in the same bits.", 0)),
+       r_mis(M5[1], "Reteach: precision is shared out", "Floating point sounds more advanced. But some of its bits go to the exponent, so fixed point can store some values with more binary places.",
+             tf("Fixed point can store some values more precisely than floating point.", 0)),
+       r_mis(M5[2], "Reteach: names to formats", "Both formats store fractions, so the terms blur. Mantissa and exponent belong to floating point. Fixed point is one two's complement number with the point in a fixed place.",
+             tf("Fixed point uses a mantissa and an exponent.", 1)),
+       r_split("Full reteach: speed, range, precision", "Fixed point: one number, so arithmetic is quick, and all bits can be digits. Floating point: two parts to handle, slower, but the exponent gives a huge range and values near zero.",
+             shapes("In the same number of bits, choose the true statement.", ["Floating point can store values closer to zero", "Fixed point has the bigger range of values", "Floating point arithmetic is usually quicker", "Fixed point stores a mantissa and exponent"], mis=[None, M5[0], "Thinks floating point is quicker", M5[2]]))],
+      "AQA June 2024 4.1: true statements A (fixed faster), D (fixed sometimes more precise), E (floating bigger range).",
+      options=["Fixed point arithmetic is usually quicker", "Fixed point has the bigger range of values", "Floating point is always the more precise", "Fixed point stores a mantissa and exponent"], correct=0, misconceptions=[None] + M5))
+    S.append({"section": "deeper", "title": "What if the numbers get big", "mode": "display",
+      "media": {"type": "code", "value": "8-bit mantissa, 4-bit exponent\nnear 0.5:   0.5, 0.5078125 …     gap 1/128\nnear 64:    64, 65, 66 …          gap 1\n\nSame 7 binary places. The gap grows\nwith the exponent."},
+      "prompt": "Going beyond the prep: precision is relative.",
+      "steps": ["Every value has 7 significant binary places after the leading digit.", "So the gap between neighbours doubles each time the exponent goes up by 1."],
+      "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three."})
+    S.append(explain("Explain why: the gap grows", "Explain why the gap between neighbouring values is 1 near 64 but 1/128 near 0.5.",
+      "the mantissa always has 7 bits after the point; near 64 the exponent is 7, so the smallest mantissa step 1/128 is multiplied by 2^7 = 128, giving 1; near 0.5 the exponent is 0.",
+      "Everyone types first. Show a strong and a weak answer without names."))
+    S.append(explain("Explain why: 0.1", "Explain why 0.1 can never be stored exactly, however many bits are used.",
+      "0.1 is not a sum of halves, quarters, eighths and so on; in binary it recurs (0.000110011…), so any finite number of bits cuts it off and the closest value is stored.",
+      "Link to the prep. Credit 'recurring' with a reason."))
+    S.append(explain("Explain why: jitter", "A game stores positions as floating point. Explain why objects far from the centre of the world move in jerky steps.",
+      "far from the centre the values are large, so the exponent is large and the gap between storable values is big; small movements round to the same value or jump to the next one.",
+      "Link to the gap slide. Push for 'exponent' and 'gap'."))
+    Q4 = "The decimal number 12.765625 cannot be represented exactly in this floating point system (8-bit mantissa, 4-bit exponent, two's complement). Write the closest possible normalised representation. Show your working. [3 marks]"
+    S.append({"section": "modelled", "title": "Exam question: what I notice", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["Can't be represented exactly: rounding to the closest value.", "Between 8 and 16: exponent 4.", "Rule out: chopping the extra bits without checking the value above."],
+      "script": "Think aloud. Point at 'closest possible' and say what it demands."})
+    S.append({"section": "modelled", "title": "Exam question: my plan", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["1. Full fixed point binary.", "2. Normalise and count the shift.", "3. Write the two 7-bit neighbours.", "4. Decode both, pick the closer."],
+      "script": "Each step is a method mark if the answer goes wrong."})
+    S.append({"section": "modelled", "title": "Exam question: the finished answer", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["12.765625 = 1100.110001 [1]", "Rounded to 7 bits after normalising: 1100.110 (12.75 is closer than 12.875) [1]", "Mantissa 0.1100110, exponent 4 = 0100 [1]", "Answer 0.1100110 0100"],
+      "script": "One line per mark. Show the comparison of the two neighbours."})
+    S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+      "media": {"type": "text", "value": "3.3 cannot be represented exactly (8-bit mantissa, 4-bit exponent, two's complement). Write the closest possible normalised representation. Show your working. [3 marks]"},
+      "prompt": "Your turn. Full binary, normalise, two neighbours, pick the closer.",
+      "steps": ["Model answer: 3.3 = 11.0100110011… [1]; neighbours 0.1101001 (3.28125) and 0.1101010 (3.3125); 3.3125 is closer [1]; mantissa 01101010, exponent 0010 [1]."],
+      "script": "Five minutes alone. Show one answer that truncated to 3.28125, without a name, and ask what was skipped."})
+    S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+      "media": {"type": "compare", "left": {"title": "Answer A", "value": "Take a bit from the exponent and\nuse it in the mantissa."},
+                "right": {"title": "Answer B", "value": "Add more bits to the mantissa so\nthere are more binary places."}},
+      "prompt": "Question: Explain how the system could be changed to represent numbers more precisely, without changing the total number of bits. [1 mark] Vote: which answer scores more. Then explain the difference.",
+      "options": ["Answer A scores more marks", "Answer B scores more marks", "They both score the same marks", "Neither answer scores any marks"], "correct": 0,
+      "misconceptions": [None, "Ignores the fixed total of bits", "Thinks any mention of the mantissa scores", "Thinks precision needs a new format"],
+      "steps": ["Model answer: A scores 1. B scores 0: adding bits changes the total, which the question rules out (AQA June 2023 6.4)."],
+      "script": "Vote, then pairs for one minute, then cold call."})
+    S.append({"section": "bridge", "title": "Bridge task: two splits of 12 bits", "mode": "display",
+      "media": {"type": "text", "value": "Compare an 8-bit mantissa with a 4-bit exponent and a\n10-bit mantissa with a 2-bit exponent, using the largest\nvalue and the smallest positive value of each."},
+      "steps": ["8/4: exponents −8 to 7; largest 0.1111111 × 2^7 = 127", "8/4: smallest positive 0.1 × 2^−8 = 1/512", "10/2: exponents −2 to 1; largest 0.111111111 × 2 = 511/256, just under 2", "10/2: smallest positive 0.1 × 2^−2 = 1/8", "10/2 has 9 binary places, so more precision, but far less range"],
+      "script": "Same type as the worksheet's 3-mark comparison. Step 1 together, step 2 from the class, then the rest alone."})
+    S.append({"section": "exit", "title": "Exit 1: most negative", "mode": "type", "prompt": "8-bit mantissa, 4-bit exponent. Type the most negative value that can be stored.",
+      "accept": ["-128", "−128", "-2^7", "−2^7"], "wrong": [{"answers": ["-1/256", "−1/256", "-2^-8", "−2^−8"], "misconception": "Uses the most negative exponent"}, {"answers": ["-127", "−127"], "misconception": "Mirrors the largest value"}],
+      "script": "On your own. Names behind wrong answers come in the end-of-lesson email."})
+    S.append({"section": "exit", "title": "Exit 2: smallest positive", "mode": "shapes", "prompt": "8-bit mantissa, 4-bit exponent. Choose the smallest positive normalised value.",
+      "options": ["1/512", "1/256", "1/128", "1/32768"], "correct": 0,
+      "misconceptions": [None, "Takes −7 as the most negative 4-bit exponent", "Uses the smallest mantissa place value alone", "Uses an un-normalised mantissa"],
+      "script": "On your own. If more than a fifth choose 1/32768, revisit normalisation next lesson."})
+    assert Fr(1, 2) * Fr(1, 128) == Fr(1, 256) and Fr(1, 128) * Fr(1, 256) == Fr(1, 32768)
+    S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
+      "media": {"type": "text", "value": "Open the worksheet: Range, precision and rounding.\nCheck → Challenge → Apply → Create."},
+      "script": "Open the worksheet in admin. Point students at 12.765625, the examiner task on −2^31 and the C# range finder. End the board when the lesson finishes."})
+    INFO = {
+     "Range, precision and rounding": "Spec 4.5.4.5 rounding errors and 4.5.4.7 range and precision: compare fixed and floating point for range, precision and speed.",
+     "Hinge 1: the largest value": "0.1111111 × 2^7 = 127 (checked in the build).",
+     "Hinge 2: the most negative value": "AQA June 2024 4.5: −2^31. Mantissa 1.000000000 (−1), exponent 011111 (31).",
+     "Hinge 3: more precise, same bits": "AQA June 2023 6.4 accepted: move bits from exponent to mantissa, or use an implied bit. NE: add more bits to the mantissa.",
+     "Hinge 4: the closest value": "12.765625 = 1100.110001 → 0.1100110 0100 = 12.75 (12.875 is further). 4.4: 3 more mantissa bits for an exact value.",
+     "Hinge 5: fixed or floating": "June 2024 4.1: A, D and E true. B (fixed uses mantissa/exponent) and C (fixed closer to zero) false.",
+     "What if the numbers get big": "Gap = 2^(exponent − 7) with an 8-bit mantissa: 1/128 at exponent 0, 1 at exponent 7 (checked in the build).",
+     "Explain why: the gap grows": "Credit: fixed number of mantissa bits; the exponent scales the smallest step.",
+     "Explain why: 0.1": "Credit: recurs in binary / not a finite sum of powers of ½.",
+     "Explain why: jitter": "Credit: large exponent, large gap between representable values, small movements rounded.",
+     "Exam question: what I notice": "AQA June 2024 4.3.",
+     "Exam question: my plan": "Method marks: 1100.110001; rounded 1100.110; mantissa 0.1100110; exponent 4.",
+     "Exam question: the finished answer": "0.1100110 0100 = 12.75 (checked in the build).",
+     "Your turn": "3.3 → 0.1101010 0010 = 3.3125; truncation gives 3.28125 (both checked in the build).",
+     "Two answers side by side": "A: 1 mark. B: 0 (NE in the June 2023 mark scheme).",
+     "Bridge task: two splits of 12 bits": "8/4: 127 and 1/512. 10/2: 511/256 and 1/8 (checked in the build). Mirrors the worksheet's 3-mark comparison.",
+     "Exit 1: most negative": "−1 × 2^7 = −128.",
+     "Exit 2: smallest positive": "0.1 × 2^−8 = 1/512. 1/256 uses −7; 1/32768 uses 0.0000001, which isn't normalised.",
+     "Worksheet time": "Worksheet: Check (rules, limits, June 2023 6.4), Challenge (9/3 largest, 8/5 most negative, closest to 0.1 and 12.765625, extra bits), Apply (8/4 v 10/2, be the examiner on 4.5, beat the teacher on fixed v floating, Term 1 link, C# range finder), Create (16-bit weather format)."}
+    MIN = {t: STD_MIN.get(s["section"], 0) for s in S for t in [s["title"]]}
+    MIN.update({"Range, precision and rounding": 1, "Your turn": 5, "Two answers side by side": 4, "Bridge task: two splits of 12 bits": 6, "Exit 1: most negative": 2, "Exit 2: smallest positive": 2, "Worksheet time": 7})
+    finish("a12-t3-l09", "Range, precision and rounding (Y12 P2 T3 L9)", S, INFO, MIN,
+           "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l09) and do Range, then Rounding, while the class answers the hinge questions. Then join back in.",
+           "20261205130900_board_deck_a12_t3_l09.sql", seed=99)
+
+@deck
+def a12_t3_l10():
+    assert fp_closest(43057152, "01010010", "011010", 8, 6) == 42991616 and fp_is("01010010", "011001", 21495808) and fp_is("01010011", "011010", 43515904)
+    assert fp_closest(5000, "01001110", "001101", 8, 6) == 4992 and f"{float(Fr(8, 5000) * 100):.2f}" == "0.16"
+    assert f"{float(Fr(65536, 43057152) * 100):.4f}" == "0.1522" and f"{float(Fr(1, 2) / Fr(2001, 2) * 100):.2f}" == "0.05"
+    R22 = (Fr("0.2265625") - Fr("0.22558594")) / Fr("0.22558594") * 100; assert f"{float(R22):.2f}" == "0.43"
+    assert fp_closest(0.1, "01100110", "1101") == Fr(51, 512) and 10 * Fr(51, 512) == Fr(255, 256)
+    S = []
+    S.append({"section": "hinge", "title": "Floating point errors", "mode": "display",
+      "media": {"type": "text", "value": "Absolute error = |true − stored|\nRelative error = absolute ÷ |true|  (× 100 for %)\nOverflow: too big.  Underflow: too close to 0.\n\nJoin at abity.co.uk/board"},
+      "script": "Join at abity.co.uk/board. You did the prep, so five quick questions first. Answer on your own, then tap how sure you are."})
+    M1 = ["Mixes up overflow and underflow", "Confuses overflow with stack overflow", "Thinks every lost value is a rounding error"]
+    S.append(hinge("Hinge 1: name the error", "shapes", "A result is so close to zero that zero is stored. Name the error.",
+      [r_ok("Skip ahead to Hinge 2", "Underflow. Most students couldn't name all three in June 2023."),
+       r_mis(M1[0], "Reteach: over the top, under the bottom", "Both words describe running out of room, so they swap easily. Overflow: too large for the bits. Underflow: too close to zero, below the smallest value, so zero is stored.",
+             tf("A result too large for the available bits is underflow.", 1)),
+       r_mis(M1[1], "Reteach: a number, not a stack", "Stack overflow is the overflow most people have heard of. It means a full stack. AQA rejected it in June 2023: the question is about a number too large for its bits.",
+             tf("Stack overflow is an accepted name for a number too large for its bits.", 1)),
+       r_mis(M1[2], "Reteach: three different errors", "The value is lost, which sounds like rounding. Rounding is when the closest value is stored. Here the value is too small for any normalised pattern, so zero is stored: underflow.",
+             typed("A value is converted to floating point and can't be represented exactly. Type the name of the error.", ["rounding", "rounding error", "truncation", "truncation error", "a rounding error"], [(["underflow", "overflow"], M1[2])])),
+       r_split("Full reteach: the number line", "Picture 8-bit/4-bit on a number line. Above 127: overflow. Between 0 and 1/512: underflow, stored as 0. In between, values that don't fit exactly: rounding.",
+             shapes("A result is too large for the available bits. Name the error.", ["Overflow", "Underflow", "Stack overflow", "Rounding error"], mis=[None, M1[0], M1[1], M1[2]]))],
+      "AQA June 2023 6.3: underflow, overflow (reject stack overflow), rounding (accept truncation).",
+      options=["Underflow", "Overflow", "Stack overflow", "Rounding error"], correct=0, misconceptions=[None] + M1))
+    S.append(hinge("Hinge 2: relative error", "type", "1000.5 is stored as 1000. Type the relative error as a percentage, to 2 decimal places.",
+      [r_ok("Skip ahead to Hinge 3", "0.05%. 0.5 ÷ 1000.5 × 100."),
+       r_mis("Leaves the relative error as a fraction", "Reteach: read the last line", "0.0005 is a correct relative error, so it feels finished. The question asked for a percentage: × 100.",
+             typed("2.5 is stored as 2. Type the relative error as a percentage.", ["20", "20%"], [(["0.2"], "Leaves the relative error as a fraction")]), 20),
+       r_mis("Gives the absolute error", "Reteach: divide by the true value", "0.5 is the first number you work out, so it can feel like the answer. Relative error divides it by the true value: 0.5 ÷ 1000.5.",
+             typed("2.5 is stored as 2. Type the absolute error.", ["0.5"], [(["20", "20%"], "Gives the relative error for the absolute")]), 20),
+       r_split("Full reteach: three steps", "Absolute: 1000.5 − 1000 = 0.5. Divide by the true value: 0.5 ÷ 1000.5 = 0.0005. × 100: 0.05%. Always in that order.",
+             typed("100.5 is stored as 100. Type the relative error as a percentage, to 2 decimal places.", ["0.50", "0.5", "0.50%", "0.5%"], [(["0.005"], "Leaves the relative error as a fraction")]))],
+      "Typed. Accept 0.05 or 0.05%.",
+      accept=["0.05", "0.05%", "0.050", "0.05 %"], wrong=[{"answers": ["0.0005"], "misconception": "Leaves the relative error as a fraction"}, {"answers": ["0.5", "0.5%"], "misconception": "Gives the absolute error"}]))
+    assert f"{float(Fr(1, 2) / Fr(201, 2) * 100):.2f}" == "0.50"
+    M3 = ["Thinks bigger numbers have bigger relative errors", "Thinks equal absolute errors give equal relative errors", "Divides the true value by the error"]
+    S.append(hinge("Hinge 3: which error matters more", "shapes", "Each value is stored 0.5 away from its true value. Choose the one with the largest relative error.",
+      [r_ok("Skip ahead to Hinge 4", "2.5 stored as 2: 20%."),
+       r_mis(M3[0], "Reteach: compare with the size", "A big number feels like it carries a big error. The relative error divides by the true value, so the same 0.5 is tiny next to 1000.5 and huge next to 2.5.",
+             tf("An error of 0.5 is a larger relative error for 1000.5 than for 2.5.", 1)),
+       r_mis(M3[1], "Reteach: same gap, different size", "Same absolute error sounds like same error. Relative error compares the gap with the number: 0.5 out of 2.5 is a fifth; 0.5 out of 1000.5 is one two-thousandth.",
+             tf("Equal absolute errors always give equal relative errors.", 1)),
+       r_mis(M3[2], "Reteach: error on top", "Dividing the bigger number by the smaller one is the habit. The error goes on top: error ÷ true value.",
+             typed("2.5 is stored as 2. Type the relative error as a fraction or decimal.", ["0.2", "1/5"], [(["5"], M3[2])])),
+       r_split("Full reteach: work all three", "2.5 → 2: 0.5 ÷ 2.5 = 20%. 10.5 → 10: about 4.8%. 1000.5 → 1000: 0.05%. Same absolute error, and the smallest number suffers most.",
+             shapes("Each is stored 1 away from its true value. Choose the largest relative error.", ["5 stored as 4", "500 stored as 499", "All of them are equal", "50 stored as 49"], mis=[None, M3[0], M3[1], M3[2]]))],
+      "Spec 4.5.4.6: compare absolute and relative errors for large and small numbers and numbers close to one.",
+      options=["2.5 stored as 2", "1000.5 stored as 1000", "All three are the same", "10.5 stored as 10"], correct=0, misconceptions=[None] + M3))
+    S.append(hinge("Hinge 4: a large exponent", "type", "43 057 152 has 26 binary digits. Type the exponent, in denary, for its normalised form.",
+      [r_ok("Skip ahead to Hinge 5", "26. The point moves past all 26 digits."),
+       r_mis("Gets the exponent one too small", "Reteach: the point moves past every digit", "25 comes from counting the digits after the first one, like a power of 2. Normalised form puts the point in front of every digit: 0.1010010001… × 2^26.",
+             typed("1000 is 1111101000 in binary. Type the exponent for its normalised form.", ["10"], [(["9"], "Gets the exponent one too small")]), 20),
+       r_split("Full reteach: a small example first", "6 is 110: 3 digits. Normalised it is 0.11 × 2^3 = 6. So the exponent equals the number of digits. 26 digits: exponent 26 = 011010.",
+             typed("13 is 1101 in binary. Type the exponent for its normalised form.", ["4"], [(["3"], "Gets the exponent one too small")]))],
+      "Typed. AQA June 2025 12.5: 25 instead of 26 was the commonest mistake.",
+      accept=["26", "011010", "11010"], wrong=[{"answers": ["25", "011001"], "misconception": "Gets the exponent one too small"}]))
+    M5 = ["Rounds up without comparing", "Gets the exponent one too small", "Writes the exponent as a negative number"]
+    S.append(hinge("Hinge 5: the June 2025 answer", "shapes", "8-bit mantissa, 6-bit exponent. Choose the closest normalised representation of 43 057 152.",
+      [r_ok("Skip ahead to Going Deeper", "0.1010010 011010 = 42 991 616."),
+       r_mis(M5[0], "Reteach: compare both neighbours", "The bits after the 7th are 001…, which can feel like 'round up'. The value below is 65 536 away; the value above is 458 752 away. Round down.",
+             tf("43 515 904 is closer to 43 057 152 than 42 991 616 is.", 1)),
+       r_mis(M5[1], "Reteach: count every digit", "Counting from the first 1 as 2^0 gives 25. Normalised form puts the point before all 26 digits. Exponent 25 halves the value to 21 495 808.",
+             tf(F("01010010", "011001") + " stores 42 991 616.", 1)),
+       r_mis(M5[2], "Reteach: big numbers, positive exponents", "Two's complement makes every part feel like it might be negative. The point moves left 26 places to normalise a big number, so the exponent is +26.",
+             tf("Normalising a number above 1 gives a positive exponent.", 0)),
+       r_split("Full reteach: the three powers", "43 057 152 = 2^25 + 2^23 + 2^20 + 2^16. Seven bits after the point keep 2^25, 2^23 and 2^20: 42 991 616. Point moved 26 places: 011010.",
+             shapes("8-bit mantissa, 6-bit exponent. Choose the closest normalised representation of 5000.", [F("01001110", "001101"), F("01001111", "001101"), F("01001110", "001100"), F("01001110", "110011")], mis=[None, M5[0], M5[1], M5[2]]))],
+      "AQA June 2025 12.5. Method marks: the binary; 2^25, 2^23, 2^20 or 42 991 616; exponent 26; the mantissa.",
+      options=[F("01010010", "011010"), F("01010011", "011010"), F("01010010", "011001"), F("01010010", "100110")], correct=0, misconceptions=[None] + M5))
+    S.append({"section": "deeper", "title": "What if errors add up", "mode": "display",
+      "media": {"type": "code", "value": "0.1 is stored as 51/512 = 0.099609375\nAdd it ten times: 0.99609375\nTrue answer:      1\nAbsolute error:    0.00390625\n\nEach error is tiny. Repeated, they grow."},
+      "prompt": "Going beyond the prep: errors accumulate.",
+      "steps": ["Every addition carries the rounding error forward.", "A loop of a million additions can drift a long way."],
+      "script": "Going beyond the prep. Reveal the steps, then everyone types an answer to the next three."})
+    S.append(explain("Explain why: errors accumulate", "Explain why adding 0.1 ten times in floating point can give a total slightly different from 1.",
+      "0.1 can't be stored exactly, so each stored 0.1 is slightly wrong; adding it ten times adds the error ten times, and the total is off by ten small errors.",
+      "Everyone types first. Show a strong and a weak answer without names."))
+    S.append(explain("Explain why: relative error", "Explain why relative error is more useful than absolute error when comparing the accuracy of a tiny measurement and a huge one.",
+      "relative error compares the error with the size of the value, so it shows whether the error matters for that number; the same absolute error can be negligible for a huge value and enormous for a tiny one.",
+      "Link to Hinge 3."))
+    S.append(explain("Explain why: underflow hurts", "A program divides by a value that has underflowed. Explain what goes wrong.",
+      "underflow stores the tiny value as 0, so the program divides by zero: an error, or an infinite or meaningless result, even though the true value wasn't zero.",
+      "Credit any sensible consequence of storing 0."))
+    Q4 = "Using an 8-bit mantissa and a 6-bit exponent, both two's complement, write the closest possible normalised floating point representation of 43 057 152. Show your working. [3 marks]"
+    S.append({"section": "modelled", "title": "Exam question: what I notice", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["A 6-bit exponent, not 4: exponents up to 31.", "Closest possible: compare two neighbours.", "Rule out: exponent 25."],
+      "script": "Think aloud. Say what changes with a 6-bit exponent."})
+    S.append({"section": "modelled", "title": "Exam question: my plan", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["1. Binary, in groups of four.", "2. Count the digits: that is the exponent.", "3. Keep 7 bits after the point; check the value above.", "4. Exponent to 6-bit binary."],
+      "script": "Each step is a method mark if the answer goes wrong."})
+    S.append({"section": "modelled", "title": "Exam question: the finished answer", "mode": "display", "media": {"type": "text", "value": Q4},
+      "steps": ["43 057 152 = 10 1001 0001 0000 0000 0000 0000 [1]", "Closest value 2^25 + 2^23 + 2^20 = 42 991 616 (the next value up, 43 515 904, is further) [1]", "Exponent 26 = 011010 [1]", "Answer 0.1010010 011010"],
+      "script": "One line per mark. Then 12.6: relative error 65 536 ÷ 43 057 152 × 100 = 0.1522%."})
+    S.append({"section": "modelled", "title": "Your turn", "mode": "type", "long": True,
+      "media": {"type": "text", "value": "(a) Using an 8-bit mantissa and a 6-bit exponent (two's complement), write the closest normalised representation of 5000. [3 marks]\n(b) Calculate the relative error as a percentage to 2 decimal places. [1 mark]"},
+      "prompt": "Your turn. Count digits, keep 7 bits, compare neighbours, then the error.",
+      "steps": ["Model answer: (a) 5000 = 1 0011 1000 1000 (13 digits) [1]; closest 0.1001110 × 2^13 = 4992 (5056 is further) [1]; mantissa 01001110, exponent 001101 [1]. (b) 8 ÷ 5000 × 100 = 0.16% [1]."],
+      "script": "Five minutes alone. Show one answer with exponent 12, without a name."})
+    S.append({"section": "compare", "title": "Two answers side by side", "mode": "shapes",
+      "media": {"type": "compare", "left": {"title": "Answer A", "value": "0.2265625 − 0.22558594 = 0.00097656\n0.00097656 ÷ 0.22558594 × 100\n= 0.43%"},
+                "right": {"title": "Answer B", "value": "0.2265625 − 0.22558594 = 0.00097656\nSo the relative error is\n0.00097656%"}},
+      "prompt": "Question: −0.22558594 is stored as −0.2265625. Calculate the relative error as a percentage to 2 decimal places. [2 marks] Vote: which answer scores more. Then explain the difference.",
+      "options": ["Answer A scores more marks", "Answer B scores more marks", "They both score the same marks", "Neither answer scores any marks"], "correct": 0,
+      "misconceptions": [None, "Thinks the absolute error is the relative error", "Thinks the method mark is all that counts", "Thinks a percentage needs no division"],
+      "steps": ["Model answer: A scores 2. B scores 1: the absolute error, but never divided by the true value (AQA June 2022 5.5)."],
+      "script": "Vote, then pairs for one minute, then cold call."})
+    S.append({"section": "bridge", "title": "Bridge task: 12.6", "mode": "display",
+      "media": {"type": "text", "value": "43 057 152 was stored as 42 991 616.\nCalculate the relative error as a percentage\nto at least four decimal places."},
+      "steps": ["Absolute error: 43 057 152 − 42 991 616 = 65 536", "Divide by the true value: 65 536 ÷ 43 057 152 = 0.0015220…", "× 100: 0.1522%", "Dividing by the stored value would give 0.1524%: wrong"],
+      "script": "Same type as the worksheet's error questions. Step 1 together, step 2 from the class, then the rest alone."})
+    S.append({"section": "exit", "title": "Exit 1: relative error", "mode": "type", "prompt": "2.5 is stored as 2. Type the relative error as a percentage.",
+      "accept": ["20", "20%", "20.0", "20 %"], "wrong": [{"answers": ["0.2"], "misconception": "Leaves the relative error as a fraction"}, {"answers": ["25", "25%"], "misconception": "Divides by the stored value"}, {"answers": ["0.5"], "misconception": "Gives the absolute error"}],
+      "script": "On your own. Names behind wrong answers come in the end-of-lesson email."})
+    S.append({"section": "exit", "title": "Exit 2: overflow", "mode": "shapes", "prompt": "8-bit mantissa, 4-bit exponent. Choose the calculation that overflows.",
+      "options": ["100 + 100", "1/512 ÷ 4", "−64 − 64", "0.1 × 3"], "correct": 0,
+      "misconceptions": [None, "Mixes up overflow and underflow", "Thinks −128 is out of range", "Thinks every rounded result overflows"],
+      "script": "On your own. If more than a fifth choose 1/512 ÷ 4, start next lesson with Hinge 1's reteach."})
+    S.append({"section": "exit", "title": "Worksheet time", "mode": "display",
+      "media": {"type": "text", "value": "Open the worksheet: Floating point errors and exam practice.\nCheck → Challenge → Apply → Create."},
+      "script": "Open the worksheet in admin. Point students at the June 2025 question, the beat-the-teacher task and the C# error calculator. End the board when the lesson finishes."})
+    INFO = {
+     "Floating point errors": "Spec 4.5.4.6 absolute and relative errors; 4.5.4.9 underflow and overflow.",
+     "Hinge 1: name the error": "AQA June 2023 6.3: underflow; overflow (R. stack overflow); rounding (A. truncation). 2 marks for all three, 1 for two.",
+     "Hinge 2: relative error": "0.5 ÷ 1000.5 × 100 = 0.05% (checked in the build).",
+     "Hinge 3: which error matters more": "20%, about 4.8% and 0.05% for 2.5, 10.5 and 1000.5.",
+     "Hinge 4: a large exponent": "26 binary digits → exponent 26 = 011010. June 2025 report: 25 was the commonest mistake.",
+     "Hinge 5: the June 2025 answer": "01010010 011010 = 42 991 616. 0.1010011 gives 43 515 904; exponent 25 gives 21 495 808 (all checked in the build).",
+     "What if errors add up": "10 × 51/512 = 255/256 = 0.99609375 (checked in the build), assuming each sum is exact.",
+     "Explain why: errors accumulate": "Credit: each stored value has a rounding error; repeated operations add the errors.",
+     "Explain why: relative error": "Credit: error compared with the size of the value.",
+     "Explain why: underflow hurts": "Credit: stored as zero; division by zero / wrong result.",
+     "Exam question: what I notice": "AQA June 2025 12.5: 8-bit mantissa, 6-bit exponent.",
+     "Exam question: my plan": "Method marks: binary; 2^25, 2^23, 2^20 or 42 991 616; exponent 26; mantissa.",
+     "Exam question: the finished answer": "12.6: 0.1522%. The report: almost everyone who got 12.5 right got 12.6.",
+     "Your turn": "5000 → 0.1001110 001101 = 4992; relative error 0.16% (checked in the build).",
+     "Two answers side by side": "A: 2 marks. B: 1 mark (absolute error only).",
+     "Bridge task: 12.6": "65 536 ÷ 43 057 152 × 100 = 0.1522%; ÷ stored gives 0.1524% (both checked in the worksheet build).",
+     "Exit 1: relative error": "0.5 ÷ 2.5 × 100 = 20%. 25% means dividing by the stored value.",
+     "Exit 2: overflow": "200 > 127 overflows. 1/2048 underflows. −128 fits exactly.",
+     "Worksheet time": "Worksheet: Check (definitions, names, overflow), Challenge (errors, June 2022 5.5, exponent 26, June 2025 12.5 and 12.6), Apply (large/small/close to 1, be the examiner on exponent 25, beat the teacher, Term 1 overflow link, C# relative error), Create (own three-part question)."}
+    MIN = {t: STD_MIN.get(s["section"], 0) for s in S for t in [s["title"]]}
+    MIN.update({"Floating point errors": 1, "Your turn": 5, "Two answers side by side": 4, "Bridge task: 12.6": 6, "Exit 1: relative error": 2, "Exit 2: overflow": 2, "Worksheet time": 7})
+    finish("a12-t3-l10", "Floating point errors and exam practice (Y12 P2 T3 L10)", S, INFO, MIN,
+           "You haven't reached 75% of the prep yet. Open it now (abity.co.uk/gcse/a12-t3-l10) and do Errors, then Exam practice, while the class answers the hinge questions. Then join back in.",
+           "20261205131000_board_deck_a12_t3_l10.sql", seed=110)
+
 #@@
 if __name__ == "__main__":
     for lid in (sys.argv[1:] or list(DECKS)): DECKS[lid]()

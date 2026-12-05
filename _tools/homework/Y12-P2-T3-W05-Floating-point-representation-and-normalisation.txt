@@ -1,0 +1,157 @@
+Title: Floating point representation and normalisation, with spaced retrieval
+Spec: AQA 7517 · 4.5.4.4, 4.5.4.8 (retrieval: 4.6.5.1, 4.5.4.4 fixed point, 4.10.3, 4.5.5.3, 4.5.6.13, 4.6.5.2)
+Intro: Most of this homework is on last week's lessons: floating point representation and normalisation. Unless a question says otherwise, the mantissa is 8 bits and the exponent 4 bits, both two's complement, with the binary point after the first mantissa bit. Type bit patterns with a space between the mantissa and the exponent, for example 0.1011000 0011. De Morgan's laws come next, then older topics in Retrieval: type NOT as ~, AND as . and OR as +. Show your working in written answers: most of the marks are method marks.
+
+## Remember
+
+1. How is the value of a floating point number worked out from its mantissa and exponent? [1]
+A) mantissa + exponent
+B) mantissa × 2 to the power of the exponent
+C) exponent × 2 to the power of the mantissa
+D) mantissa × 10 to the power of the exponent
+Answer: B
+
+2. A floating point number with a negative exponent is always a negative number. True or false? [1]
+Answer: False
+
+3. What is the 4-bit two's complement exponent 1101 in denary? [1]
+Type: quick
+Answer: -3
+
+4. Which of these mantissas is normalised? [1]
+A) 1.1010000
+B) 0.0110000
+C) 1.0110000
+D) 1.1110100
+Answer: C
+
+## Understand
+
+5. A student stores −23.25 by writing −23 in two's complement as 101001 and then .01 for the 0.25. Explain why this is wrong and state what should be done instead. [2]
+Type: written
+Mark scheme:
+- The bits after the point are positive place values, so 101001.01 is −23 + 0.25 = −22.75, not −23.25 (1)
+- Write +23.25 in fixed point first (010111.01) and then convert the whole number, fraction included, to two's complement (101000.11) (1)
+
+6. State one reason why values stored using a floating point representation are usually normalised. [1]
+Type: written
+Mark scheme:
+- Each number has a unique representation, so testing two values for equality is simpler (1)
+- Or: precision is maximised for the number of bits / no bits are wasted on leading 0s or 1s (1)
+- Max 1. Reject "to make it more accurate" with no reference to bits or precision.
+
+## Apply
+
+7. Convert 0.1011000 0011 to denary. [1]
+Type: quick
+Answer: 5.5 | 11/2
+
+8. Convert 1.0110000 0010 to denary. [1]
+Type: quick
+Answer: -2.5 | -5/2
+
+9. Calculate the denary equivalent of the floating point number 0.1101000 1101. You should show your working. [2]
+Type: written
+Mark scheme:
+- Correct answer 13/128 or 0.1015625 (2 marks)
+- If the answer is wrong, 1 mark for any of: mantissa 13/16 (0.8125) and exponent −3 both shown; the point shifted 3 places left (0.0001101); answer = mantissa × 2^exponent used with a correct mantissa or exponent
+- 6.5 (point moved right) scores 0 unless a method mark is shown
+
+10. A system uses an 8-bit mantissa and a 6-bit exponent, both two's complement. Calculate the denary equivalent of 1.0101000 111100. Give your answer as a fraction or to at least four decimal places. You should show your working. [2]
+Type: written
+Mark scheme:
+- Correct answer −11/256 or −0.0430 (accept −0.04296875) (2 marks)
+- If the answer is wrong, 1 mark for any of: mantissa −11/16 (−0.6875) and exponent −4 both shown; the point shifted 4 places left; answer = mantissa × 2^exponent used with a correct part
+- +21/256 (sign bit padded with 0s) scores 0 unless a method mark is shown
+
+11. Write the normalised floating point representation of −13.75. You should show your working. [3]
+Type: written
+Mark scheme:
+- Correct answer mantissa 10010010, exponent 0100 (3 marks)
+- If the answer is wrong, up to 2 marks, one for each of: +13.75 as 1101.11 (accept leading 0s) (1); −13.75 as 10010.01 (1); exponent 4 / 0100 or the point moved 4 places (1); correct mantissa 1.0010010 (1)
+Follow-up: Convert your answer back to denary. If it is not −13.75, find the line where you made the number negative and redo it by converting the whole of 01101.11 at once. [2]
+Follow-up answer:
+- Correct decoding of their own answer, e.g. 1.0010010 0100 = −0.859375 × 16 = −13.75 (1)
+- 10010.01 shown as the two's complement of 01101.11, leading to mantissa 10010010 (1)
+Follow-up: Store −5.375 as a normalised floating point number, showing each step. [3]
+Follow-up answer:
+- +5.375 = 0101.011 (1)
+- −5.375 = 1010.101 (1)
+- Mantissa 10101010, exponent 0011 (1)
+
+12. Normalise the floating point number 0.0001100 0101. [1]
+Type: quick
+Answer: 0.1100000 0010 | 01100000 0010 | 0.1100000,0010 | 01100000,0010
+
+13. Write the normalised floating point representation of −0.375. You should show your working. [3]
+Type: written
+Mark scheme:
+- Correct answer mantissa 10100000, exponent 1111 (3 marks)
+- If the answer is wrong, up to 2 marks, one for each of: +0.375 as 0.011 (1); −0.375 as 1.101 (1); exponent −1 / 1111 or the mantissa shifted left 1 place (1); correct mantissa 1.0100000 (1)
+- Reject 1.1010000 0000 as the final answer: same value but not normalised
+Follow-up: Your two's complement value 1.101 starts with two 1s. Explain why that means it is not yet normalised, and say how the exponent must change when you fix it. [2]
+Follow-up answer:
+- A normalised negative mantissa starts 1.0; the second 1 is a wasted copy of the sign bit (1)
+- Shifting left 1 place doubles the mantissa, so 1 is taken off the exponent: 0 − 1 = −1 = 1111 (1)
+
+14. Be the examiner. Mark this answer and explain your mark. [3]
+Type: examiner
+Original: Normalise the floating point number with mantissa 11101000 and exponent 0011. You should show your working. [2]
+Candidate:
+    There are two extra 1s at the front, so shift left 2: 1.0100000
+    The mantissa got bigger, so add 2 to the exponent: 0101
+    So the normalised number is 1.0100000 0101
+Shown scheme:
+- Mantissa 10100000 (1)
+- Exponent 0001 (1)
+Examiner mark: 1
+Examiner comment: The mantissa is correct. Shifting left doubles the mantissa, so the exponent should go down by 2 to 0001; adding 2 gives 0101, so the answer stores −24 instead of −1.5. 1 mark.
+
+## Retrieval
+
+15. Use De Morgan's laws to simplify ~(~A + ~B). Type the answer. [1]
+Type: quick
+Answer: A.B | AB | B.A | BA | A AND B
+
+16. Use De Morgan's laws to rewrite ~(A.~B) so that NOT applies only to single letters. Show your step. [2]
+Type: written
+Mark scheme:
+- Break the bar and change the sign: ~A + ~~B (1)
+- Double NOT cancels: ~A + B (1)
+
+17. In 8-bit two's complement fixed point with 4 bits after the binary point, what is 1011.0100 in denary? [1]
+Type: quick
+Answer: -4.75 | -19/4
+
+18. Explain what is meant by a relation being in third normal form. [2]
+Type: written
+Mark scheme:
+- It is in second normal form (and first normal form): atomic values, no repeating groups, no partial dependencies on part of a composite key (1)
+- It has no transitive (non-key) dependencies: every non-key attribute depends on the key, the whole key and nothing but the key (1)
+
+19. Using even parity, which parity bit is added to the 7-bit data 1011001? [1]
+A) 0
+B) 1
+C) It depends on the first bit
+D) Parity bits are only used with odd parity
+Answer: A
+
+20. Explain why a Caesar cipher is easy to break. [2]
+Type: written
+Mark scheme:
+- There are only 25 possible shifts/keys, so every one can be tried (brute force) (1)
+- Letter frequencies are kept (e.g. the commonest ciphertext letter is probably E), so frequency analysis reveals the shift (1)
+
+21. Give two advantages of storing a logo as a vector graphic rather than as a bitmap. [2]
+Type: written
+Mark scheme:
+- Can be scaled to any size without losing quality / becoming pixelated (1)
+- Usually a smaller file, as only the objects' properties are stored, not every pixel (1)
+- Individual objects can be edited easily (1)
+- Max 2
+
+22. Describe what a D-type flip-flop does. [2]
+Type: written
+Mark scheme:
+- It stores one bit / acts as a memory unit (1)
+- The output takes the value of the D input only when the clock changes (on the rising edge), and holds it until the next clock edge (1)
