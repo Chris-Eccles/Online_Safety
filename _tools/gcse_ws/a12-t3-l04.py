@@ -105,3 +105,14 @@ WS = {
     "scheme": "Expression with three letters that simplifies to one letter (1). Three different identities used correctly (1). Each step named (1). Correct 8-row truth table proving equivalence (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can apply the Boolean identities, including absorption, to simplify short expressions',
+ 'Students can simplify an expression by factorising, showing one named rule per line',
+ 'Students can spot an invalid step and explain why it breaks the order of operations']
+CORE = {1: [1, 2, 4, 6, 7, 9], 2: [3, 5, 8], 3: [10]}
+HELP = {
+ 8: ['Look for two terms that share most of their letters.', 'A·B·C + A·B·¬C share A·B, so factorise to A·B·(C + ¬C). C + ¬C = 1.', '<pre>A·B·C + A·B·¬C + A·¬B\n= A·B·(C + ¬C) + A·¬B     factorise\n= A·B + A·¬B             X + ¬X = 1, X·1 = X\n= A·(___)                 factorise\n= ___</pre>'],
+ 10: ['Put brackets in to show the order: AND is done before OR.', "¬A + A·B means ¬A + (A·B). The A is inside an AND, so it can't cancel with ¬A. Try A = 1, B = 0.", '<pre>A = 1, B = 0:  ¬A + A·B = 0 + (1·0) = ___\nCorrect simplification: ¬A + ___</pre>'],
+}

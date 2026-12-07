@@ -117,3 +117,13 @@ WS = {
     "scheme": "Split totals 16 bits (1). Largest value calculated and at least 60 (1). Precision near 60 calculated and judged against 0.05 (e.g. 12-bit mantissa, 4-bit exponent: largest just under 128, gap near 60 is 2^6 × 2^−11 = 1/32 = 0.03125, which meets 0.05) (1). Trade-off explained: one more exponent bit makes the gap near 60 1/16 = 0.0625, too coarse; one fewer gives a largest value under 8, too small (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can explain how the split between mantissa and exponent affects range and precision',
+ 'Students can find the closest representation of a number and explain the rounding error']
+CORE = {1: [1, 2, 3, 4, 5, 10], 2: [6, 7, 8, 9]}
+HELP = {
+ 8: ['Convert the whole number part and the fraction part separately.', '12 = 1100 and 0.765625 = 0.110001, so 12.765625 = 1100.110001. The mantissa only has room for 7 bits after the sign bit.', '<pre>1100.110001 → keep 7 bits: 1100.110\nMantissa 0.1100110   Exponent: the point moves ___ places → ____</pre>'],
+ 10: ['Work out the largest and the smallest positive value for one split before you start the other.', '8/4: the biggest exponent is 7, so 0.1111111 × 2^7 = 127. 10/2: the biggest exponent is only 1.', '<pre>        largest   smallest positive\n8/4     127       0.1000000 × 2^-8 = ___\n10/2    ___       0.100000000 × 2^-2 = ___</pre>'],
+}

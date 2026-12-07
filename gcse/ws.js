@@ -48,18 +48,63 @@
   function locked(q, r) { return !!(r && r.final && !(q.type in AI && (r.tries || 0) < CHECKS)); }
   var OBJ = { rank: 1, examiner: 1, odd: 1, choose: 1, debate: 1, essay: 1 };   // answers kept as an object of fields
 
+  // ---------- differentiation (Dec 2026): objectives, core and stretch, points, help ladders, ask the teacher ----------
+  var DIFF = !!(D.objectives && D.objectives.length);
+  S.help = S.help || {};
+  function steps(q) { return S.help[q.id] || 0; }
+  function worth(q) { return steps(q) ? Math.max(1, q.marks - steps(q)) : q.marks; }
+  function mkText(q) {
+    if (!DIFF) return q.marks + (q.marks === 1 ? " mark" : " marks");
+    return steps(q) ? "Worth " + worth(q) + " of " + q.marks + " pts" : q.marks + (q.marks === 1 ? " pt" : " pts");
+  }
+  function ptsOf(q) { var r = S.r[q.id]; return r && r.final ? Math.round((r.marks / q.marks) * worth(q)) : 0; }
+  function totalPts() { return all.reduce(function (t, q) { return t + ptsOf(q); }, 0); }
+  function medalOf(p) { var m = D.medals || []; return p >= m[2] ? "Gold" : p >= m[1] ? "Silver" : p >= m[0] ? "Bronze" : ""; }
+  // Each objective: 2 met, 1 met with support (the last help step was needed on one of its core questions), 0 not yet
+  function objStatus() {
+    return D.objectives.map(function (_, k) {
+      var qs = all.filter(function (q) { return q.core === k + 1; }), got = 0, max = 0, full = false;
+      for (var i = 0; i < qs.length; i++) { var r = S.r[qs[i].id]; if (!r || !r.final) return 0; got += r.marks; max += qs[i].marks;
+        if (qs[i].help && steps(qs[i]) >= qs[i].help.length) full = true; }
+      return got >= max / 2 ? (full ? 1 : 2) : 0;
+    });
+  }
+  function extraBtns(q) {
+    if (!DIFF) return "";
+    return (q.help ? '<button type="button" class="btn ghost hbtn" data-help="' + q.id + '"' + (steps(q) >= q.help.length ? " hidden" : "") + '>' + helpLabel(q) + '</button>' : "") +
+      '<button type="button" class="btn ghost abtn" data-ask="' + q.id + '">✋ Ask the teacher</button>';
+  }
+  function helpLabel(q) { var k = steps(q), L = q.help.length === 3 ? ["This is too hard", "I need a hint", "Show me the start"] : ["This is too hard", "Show me the start"]; return L[Math.min(k, L.length - 1)]; }
+  var HELP_NAMES = ["Think about it", "Hint", "Start like this"];
+  function helpHTML(q) {
+    var k = steps(q); if (!k) return "";
+    var names = q.help.length === 3 ? HELP_NAMES : [HELP_NAMES[0], HELP_NAMES[2]];
+    return q.help.slice(0, k).map(function (h, i) { return '<div class="hstep"><b>' + names[i] + ':</b> ' + h + '</div>'; }).join("") +
+      '<p class="note" style="margin:4px 0 0">Each help step takes 1 point off this question. It is still worth ' + worth(q) + '.</p>';
+  }
+
   // ---------- build ----------
   var all = [], html = "", n = 0;
+  if (DIFF) html += '<div class="objs"><b>By the end of this lesson you can:</b><ol>' + D.objectives.map(function (o, k) {
+    return '<li id="ob-' + (k + 1) + '"><span class="ob-t">' + esc(o.replace(/^Students can /, "")) + '</span><span class="ob-s" id="obs-' + (k + 1) + '"></span></li>'; }).join("") + '</ol></div>';
   D.sections.forEach(function (sec) {
     var st = STAGES[sec.stage] || [sec.stage, ""];
     html += '<div class="stage st-' + sec.stage + '"><span class="badge">' + esc(st[0]) + '</span><h2>' + esc(sec.title || "") + '</h2><p>' + esc(sec.intro || st[1]) + '</p></div>';
     sec.qs.forEach(function (q) {
       n++; q.num = n; q.id = "q" + n; q.stage = sec.stage; q.marks = marksOf(q); all.push(q);
       if (!q.tag && TAGS[q.type] && q.type !== "written") q.tag = q.type;
-      html += '<div class="q" id="box-' + q.id + '"' + (q.tag ? ' data-t="' + q.tag + '"' : "") + '>' +
-        (q.tag ? '<span class="qtag">' + esc(q.tagText || TAGS[q.tag]) + '</span>' : "") +
-        '<div class="qh"><span>' + n + '. ' + q.q + '</span><span class="mk">' + q.marks + (q.marks === 1 ? " mark" : " marks") + '</span></div>' +
-        (q.stem ? '<div class="stem">' + q.stem + '</div>' : "") + (q.timer ? timerHTML(q) : "") + body(q) + '<div id="fb-' + q.id + '"></div></div>';
+      html += '<div class="q' + (DIFF && q.stretch ? " stretch" : "") + '" id="box-' + q.id + '"' + (q.tag ? ' data-t="' + q.tag + '"' : "") + '>' +
+        (DIFF ? '<div class="dchips">' + (q.core ? '<span class="chip core">Core · Objective ' + q.core + '</span>' : '<span class="chip str">Stretch</span>') +
+          (q.tag ? '<span class="qtag">' + esc(q.tagText || TAGS[q.tag]) + '</span>' : "") + '</div>'
+          : (q.tag ? '<span class="qtag">' + esc(q.tagText || TAGS[q.tag]) + '</span>' : "")) +
+        '<div class="qh"><span>' + n + '. ' + q.q + '</span><span class="mk" id="mk-' + q.id + '">' + mkText(q) + '</span></div>' +
+        (q.stem ? '<div class="stem">' + q.stem + '</div>' : "") + (q.timer ? timerHTML(q) : "") + body(q) +
+        (DIFF ? '<div class="helps" id="hl-' + q.id + '"></div>' + (q.type === "match" ? '<div class="row-btns">' + extraBtns(q) + '</div>' : "") +
+          '<div class="askbox" id="ak-' + q.id + '" hidden><label for="akt-' + q.id + '">Private question to your teacher about question ' + n + '</label>' +
+          '<textarea id="akt-' + q.id + '" maxlength="400" rows="2" placeholder="What are you stuck on?"></textarea>' +
+          '<div class="row-btns"><button type="button" class="btn" data-asksend="' + q.id + '">Send</button><span class="note" id="akn-' + q.id + '"></span></div></div>' +
+          '<div class="asks" id="ar-' + q.id + '"></div>' : "") +
+        '<div id="fb-' + q.id + '"></div></div>';
     });
   });
   if (D.exemplars) html = exemplarsHTML(D.exemplars) + html;
@@ -184,7 +229,7 @@
   function ta(q, f, ph, h) { var v = (S.a[q.id] || {})[f] || ""; return '<textarea data-ans="' + q.id + '" data-f="' + f + '" placeholder="' + esc(ph) + '"' + (h ? ' style="min-height:' + h + 'px"' : "") + '>' + esc(v) + '</textarea>'; }
   function timerHTML(q) { return '<div class="timer"><button type="button" class="btn ghost" data-timer="' + q.id + '">⏱ Start the ' + Math.round(q.timer / 60) + '-minute timer</button><span class="tleft" id="tl-' + q.id + '"></span></div>'; }
   function rankLi(q, i, k) { return '<li data-i="' + i + '"><b>' + (k + 1) + '</b><span>' + q.items[i] + '</span><button type="button" data-up aria-label="Move up">↑</button><button type="button" data-down aria-label="Move down">↓</button></li>'; }
-  function btn(q, label) { return '<div class="row-btns"><button class="btn" type="button" data-go="' + q.id + '">' + label + '</button>' + (q.words || q.type === "essay" ? '<span class="wc" id="wc-' + q.id + '"></span>' : "") + '<span class="note" id="nt-' + q.id + '"></span></div>'; }
+  function btn(q, label) { return '<div class="row-btns"><button class="btn" type="button" data-go="' + q.id + '">' + label + '</button>' + extraBtns(q) + (q.words || q.type === "essay" ? '<span class="wc" id="wc-' + q.id + '"></span>' : "") + '<span class="note" id="nt-' + q.id + '"></span></div>'; }
   function shuffle(arr, seed) {   // the same order every visit, so the page doesn't reshuffle on reload
     var a = arr.slice(), h = 0; for (var c = 0; c < seed.length + D.slug.length; c++) h = (h * 31 + (seed + D.slug).charCodeAt(c)) >>> 0;
     for (var i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; var j = h % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -211,6 +256,9 @@
     var t = e.target.closest("button"); if (!t) return;
     var box = t.closest(".q"); if (!box) return;
     var id = box.id.slice(4), q = byId(id);
+    if (t.dataset.help) { helpStep(q); return; }
+    if (t.dataset.ask) { var ab = $("ak-" + id); ab.hidden = !ab.hidden; if (!ab.hidden) $("akt-" + id).focus(); return; }
+    if (t.dataset.asksend) { askSend(q, t); return; }
     if (t.closest(".tfn") && t.dataset.v !== undefined) {
       if (S.r[id]) return;
       var row = t.closest(".row"), i = Number(row.dataset.i);
@@ -454,10 +502,81 @@
       document.querySelectorAll("#box-" + q.id + ' [data-l="' + i + '"], #box-' + q.id + ' [data-r="' + i + '"]').forEach(function (x) { x.classList.add("done"); }); });
   });
 
+  // ---------- points bar, help ladders, ask the teacher and the teacher's live window ----------
+  if (DIFF) {
+    var M = D.medals, G = M[2] || 1, at = function (v) { return Math.min(100, 100 * v / G) + "%"; };
+    $("prog").className = "prog pts-wrap";
+    $("prog").innerHTML = '<div class="pts-top"><b id="pts">0 pts</b><span id="medal" class="medal"></span><small id="pg-t"></small></div>' +
+      '<div class="pbar"><i id="pg"></i><s style="left:' + at(M[0]) + '"></s><s style="left:' + at(M[1]) + '"></s></div>' +
+      '<div class="plab"><span class="b">Bronze ' + M[0] + '</span><span class="s">Silver ' + M[1] + '</span><span class="g">Gold ' + M[2] + '</span></div>';
+    all.forEach(function (q) { if (steps(q)) $("hl-" + q.id).innerHTML = helpHTML(q); });
+  }
+  function helpStep(q) {
+    if (!q.help || steps(q) >= q.help.length || locked(q, S.r[q.id])) return;
+    S.help[q.id] = steps(q) + 1; save();
+    $("hl-" + q.id).innerHTML = helpHTML(q); $("mk-" + q.id).textContent = mkText(q);
+    var hb = document.querySelector('[data-help="' + q.id + '"]'); if (hb) { hb.textContent = helpLabel(q); hb.hidden = steps(q) >= q.help.length; }
+    cur = q.num; progress();
+  }
+  // Live notes for the teacher's window: no answers, only where the student is and how they are getting on
+  var me0 = (window.Abity && Abity.me()) || {}, LIVE = DIFF && !!(me0.token && me0.name), dirty = false, lastSent = 0, cur = 0, ASKS = [], liveT = null;
+  document.addEventListener("input", function (e) { var b = e.target.closest && e.target.closest(".q"); if (b) cur = byId(b.id.slice(4)).num; dirty = true; }, true);
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".q"); if (b) cur = byId(b.id.slice(4)).num; dirty = true; }, true);
+  function liveState() {
+    var first = all.filter(function (q) { return !(S.r[q.id] && S.r[q.id].final); })[0], help = {};
+    all.forEach(function (q) { if (steps(q)) help[q.num] = [steps(q), q.help.length]; });
+    var p = totalPts();
+    return { q: cur || (first ? first.num : all.length), n: all.length, done: all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length,
+      pts: p, gold: D.medals[2], medal: medalOf(p), help: help, obj: objStatus(), handed: !!(S.h && S.h.stage === "done") };
+  }
+  function live(active, ask) {
+    if (!LIVE) return;
+    if (active) dirty = true;
+    if (!ask && Date.now() - lastSent < 4000) return;   // at most one note every few seconds
+    lastSent = Date.now(); var was = dirty; dirty = false;
+    Abity.rpc("site_ws_live", { p_token: me0.token, p_page: D.slug, p_name: me0.name, p_state: liveState(), p_active: was || !!ask, p_ask: ask || null })
+      .then(function (r) { if (r && r.ok) { ASKS = r.asks || []; showAsks(); } else if (r && r.reason === "signin") LIVE = false; })
+      .catch(function () { dirty = dirty || was; });
+  }
+  if (LIVE) {
+    liveT = setInterval(function () {
+      var waiting = ASKS.some(function (a) { return a.status === "waiting"; });
+      if (dirty || Date.now() - lastSent > (waiting ? 8000 : 45000)) { if (!document.hidden || dirty) live(false); }
+    }, 5000);
+    setTimeout(function () { live(true); }, 500);
+  }
+  function askSend(q, b) {
+    var ta = $("akt-" + q.id), t = ta.value.trim();
+    if (!LIVE) return ($("akn-" + q.id).textContent = "Open this worksheet from your class link to ask your teacher.");
+    if (t.length < 3) return ($("akn-" + q.id).textContent = "Type your question first.");
+    b.disabled = true; lastSent = 0;
+    Abity.rpc("site_ws_live", { p_token: me0.token, p_page: D.slug, p_name: me0.name, p_state: liveState(), p_active: true, p_ask: { q: q.num, text: t } })
+      .then(function (r) { b.disabled = false; if (!r || !r.ok) throw new Error(); lastSent = Date.now(); ASKS = r.asks || []; ta.value = ""; $("ak-" + q.id).hidden = true; showAsks(); })
+      .catch(function () { b.disabled = false; $("akn-" + q.id).textContent = "That didn't send. Check your connection and try again."; });
+  }
+  function showAsks() {
+    all.forEach(function (q) {
+      var el = $("ar-" + q.id); if (!el) return;
+      var mine = ASKS.filter(function (a) { return a.q === q.num; });
+      el.innerHTML = mine.map(function (a) {
+        return '<div class="ask s-' + a.status + '"><div><b>You asked:</b> ' + esc(a.text) + '</div><div class="ans">' +
+          (a.status === "waiting" ? "Sent. Only your teacher can see this." : a.status === "coming" ? "🙋 Your teacher is coming over." :
+           a.reply ? "<b>Your teacher:</b> " + esc(a.reply) : "Your teacher has seen this.") + '</div></div>';
+      }).join("");
+    });
+  }
+
   // ---------- progress and summary ----------
   function progress() {
     var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
-    $("pg-t").textContent = done + " of " + all.length + " done"; $("pg").style.width = (100 * done / all.length) + "%";
+    $("pg-t").textContent = done + " of " + all.length + " done";
+    if (DIFF) {
+      var p = totalPts(), m = medalOf(p), g = D.medals[2] || 1;
+      $("pts").textContent = p + " pts"; $("medal").textContent = m; $("medal").className = "medal " + m.toLowerCase();
+      $("pg").style.width = Math.min(100, 100 * p / g) + "%";
+      objStatus().forEach(function (st, k) { var el = $("obs-" + (k + 1)); if (el) { el.textContent = st === 2 ? "✓ Done" : st === 1 ? "✓ With help" : ""; el.className = "ob-s s" + st; } });
+      live(true);
+    } else $("pg").style.width = (100 * done / all.length) + "%";
     summary();
   }
   function summary() {
@@ -468,6 +587,7 @@
     if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. You can improve a written or code answer and check it again, up to ' + CHECKS + ' times.</p>'; return; }
     try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
+      (DIFF ? '<p style="margin:4px 0 10px"><b>' + totalPts() + ' points</b>' + (medalOf(totalPts()) ? ': ' + medalOf(totalPts()) : '') + '</p>' : '') +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
     handin();
@@ -506,7 +626,10 @@
       all.forEach(function (q) { if (S.a[q.id] != null) answers[q.id] = S.a[q.id];
         if (q.type === "code" && window.CodeBox) code[q.id] = CodeBox.status(q.id) || "";
         if (q.type === "match" && S.r[q.id]) matches[q.id] = S.r[q.id].marks; });
-      send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, assist: document.documentElement.classList.contains("a11y-assist"), code: code } });
+      var diff = DIFF ? { pts: totalPts(), medal: medalOf(totalPts()), help: liveState().help,
+        obj: D.objectives.map(function (o, k) { return { t: o, qs: all.filter(function (q) { return q.core === k + 1; }).map(function (q) { return q.num; }) }; }),
+        asks: ASKS.map(function (a) { return { q: a.q, text: a.text, reply: a.reply || (a.status === "coming" ? "(came over)" : "") }; }) } : null;
+      send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, assist: document.documentElement.classList.contains("a11y-assist"), code: code, diff: diff } });
     };
   }
   function send(extra) {

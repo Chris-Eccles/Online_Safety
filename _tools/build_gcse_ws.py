@@ -59,12 +59,47 @@ def check(lid, M):
             low = text_of(q).lower()
             for b in BANNED:
                 if b in low: errs.append(f"{w}: AI phrasing '{b}'")
+    errs += check_diff(M, ws)
     if errs: raise SystemExit(lid + ": " + "; ".join(errs))
+
+# Differentiation (Dec 2026): OBJECTIVES = ["Students can ...", ...] (2 or 3), CORE = {objective number: [question numbers]},
+# HELP = {question number: [nudge, hint, start]} (2 or 3 steps, HTML allowed). Every question not in CORE is stretch.
+# Optional MEDALS = (bronze, silver, gold); by default bronze is 60% of the core points, silver all of them, gold silver
+# plus half the stretch points.
+def check_diff(M, ws):
+    objs = getattr(M, "OBJECTIVES", None)
+    if objs is None: return ["missing OBJECTIVES, CORE and HELP (worksheet differentiation)"]
+    errs, n = [], sum(len(s["qs"]) for s in ws["sections"])
+    core, helps = getattr(M, "CORE", {}), getattr(M, "HELP", {})
+    if not 2 <= len(objs) <= 3: errs.append("2 or 3 objectives")
+    for o in objs:
+        if not o.startswith("Students can "): errs.append(f"objective '{o[:30]}' should start 'Students can'")
+    if sorted(core) != list(range(1, len(objs) + 1)): errs.append("CORE needs one entry per objective")
+    tagged = [x for v in core.values() for x in v]
+    if len(tagged) != len(set(tagged)): errs.append("a question is tagged to two objectives")
+    if any(not 1 <= x <= n for x in tagged + list(helps)): errs.append("CORE or HELP names a question that doesn't exist")
+    if not all(core.values()): errs.append("every objective needs a core question")
+    if len(set(tagged)) >= n: errs.append("at least one question should be stretch")
+    for k, v in helps.items():
+        if not 2 <= len(v) <= 3 or not all(v): errs.append(f"Q{k}: help needs 2 or 3 steps")
+    return errs
+
+def apply_diff(M, ws):
+    core, helps, n, ctot, stot = getattr(M, "CORE", {}), getattr(M, "HELP", {}), 0, 0, 0
+    which = {x: k for k, v in core.items() for x in v}
+    for sec in ws["sections"]:
+        for q in sec["qs"]:
+            n += 1
+            if n in which: q["core"] = which[n]; ctot += qmarks(q)
+            else: q["stretch"] = 1; stot += qmarks(q)
+            if n in helps: q["help"] = helps[n]
+    ws["objectives"] = M.OBJECTIVES
+    ws["medals"] = list(getattr(M, "MEDALS", (-(-ctot * 6 // 10), ctot, ctot + -(-stot // 2))))
 
 def build(lid):
     sp = importlib.util.spec_from_file_location("w", os.path.join(SRC, lid + ".py")); M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
     check(lid, M)
-    ws = json.loads(json.dumps(M.WS)); ws.update(slug=lid, title=M.TITLE, context=M.CONTEXT, level="alevel" if getattr(M, "COURSE", "") == "alevel" else "",
+    ws = json.loads(json.dumps(M.WS)); apply_diff(M, ws); ws.update(slug=lid, title=M.TITLE, context=M.CONTEXT, level="alevel" if getattr(M, "COURSE", "") == "alevel" else "",
               lang=getattr(M, "CODE_LANG", "cs" if getattr(M, "COURSE", "") == "alevel" else "py"))
     marks = sum(qmarks(q) for sec in ws["sections"] for q in sec["qs"])
     ws, bank = mark_bank.split_ws(ws); mark_bank.save(bank)   # mark schemes stay on the server
@@ -82,12 +117,12 @@ def build(lid):
 <body>
 <header class="top"><div class="in">
   <div class="brand"><a href="/gcse/{lid}">← Prep: {html.escape(M.TITLE)}</a><b>{html.escape(M.TITLE)}: Worksheet</b><small><span class="lesson">{html.escape(M.LESSON)}</span></small></div>
-  <div class="prog"><span id="pg-t">0 done</span><span class="bar"><i id="pg"></i></span></div>
+  <div class="prog" id="prog"><span id="pg-t">0 done</span><span class="bar"><i id="pg"></i></span></div>
 </div></header>
 <main>
   <div class="intro">
     <p>{ws.get("intro", "")}</p>
-    <p class="note">{marks} marks · about {getattr(M, "MINUTES", 45)} minutes. Quick questions are checked straight away. Written and code answers get up to three checks from an AI examiner, which tells you what to improve each time. Your answers save in this browser.</p>
+    <p class="note">{marks} marks · about {getattr(M, "MINUTES", 45)} minutes. Core questions show what you need to be able to do today; stretch questions push you further and top up your points. Quick questions are checked straight away. Written and code answers get up to three checks from an AI examiner, which tells you what to improve each time. Stuck? Some questions have a "This is too hard" button, and every question has "Ask the teacher". Your answers save in this browser.</p>
   </div>
   <div id="ws"></div>
   <div class="summary" id="summary"></div>

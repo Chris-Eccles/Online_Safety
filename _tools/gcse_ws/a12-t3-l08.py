@@ -118,3 +118,13 @@ WS = {
     "scheme": "Four un-normalised patterns, two of each sign (1). Correct normalised forms with the shift and exponent change shown (1). At least one exponent ends up negative (1). Values before and after worked out and equal (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can recognise and normalise positive and negative floating point numbers',
+ 'Students can explain why floating point numbers are normalised']
+CORE = {1: [1, 2, 4, 5, 6, 8, 9, 10], 2: [3, 7, 11]}
+HELP = {
+ 9: ['Start with +0.15625 in binary.', "+0.15625 = 0.00101. Its two's complement is 1.11011. A normalised negative mantissa starts 1.0, so move the point.", '<pre>−0.15625 = 1.11011\nShift it so it starts 1.0: 1.011 × 2^___\nMantissa 1.0110000   Exponent ____</pre>'],
+ 11: ['For (a), turn each one into denary separately.', '0.0001100 with exponent 5: move the point 5 places right. 0.1100000 with exponent 2: move the point 2 places right.', '<pre>0.0001100 × 2^5 = 00011.00 = ___\n0.1100000 × 2^2 = 011.00000 = ___</pre>'],
+}

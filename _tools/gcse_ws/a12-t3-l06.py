@@ -97,3 +97,14 @@ WS = {
     "scheme": "Mark out of 4 split into answer and working (1). Identifies the first incorrect line or justifies all lines (1). Checks the final line for fewer operators (1). One specific habit linked to a rule, e.g. keep brackets after De Morgan (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can lay out a Boolean simplification so that it earns every working mark',
+ "Students can simplify past-paper expressions using factorising, absorption and De Morgan's laws"]
+CORE = {1: [1, 3, 4, 8], 2: [2, 5, 6, 7, 9, 10]}
+HELP = {
+ 7: ['Two NOTs are hidden inside the bracket. Use De Morgan on the outer bar first.', '¬(¬A + ¬B·C) = A·¬(¬B·C), then ¬(¬B·C) = B + ¬C. Then take A out as a common factor.', '<pre>A·¬B + B·¬(¬A + ¬B·C)\n= A·¬B + B·A·¬(¬B·C)      De Morgan\n= A·¬B + A·B·(B + ¬C)      De Morgan\n= A·(¬B + B·(B + ¬C))     factorise\n= A·(___) = ___</pre>'],
+ 9: ['Work on the bracket first: B·C·D + B·C·¬D + B.', 'B·C·(D + ¬D) = B·C, and B·C + B = B by absorption. Then use De Morgan on ¬(¬A + B).', '<pre>¬A·(B·C·D + B·C·¬D + B) + ¬(¬A + B)\n= ¬A·(B·C + B) + ¬(¬A + B)\n= ¬A·B + ¬(¬A + B)         absorption\n= ¬A·B + ___               De Morgan\n= ___</pre>'],
+ 10: ['Leave the outer bar alone at first and simplify what is inside it.', 'A·B + ¬B·A = A·(B + ¬B) = A. Then A + ¬A·C = A + C, and B·C is absorbed by C.', '<pre>¬(A·B + ¬A·C + B·C + ¬B·A)\n= ¬(A + ¬A·C + B·C)\n= ¬(A + C + B·C)\n= ¬(___)    keep the brackets under the bar</pre>'],
+}

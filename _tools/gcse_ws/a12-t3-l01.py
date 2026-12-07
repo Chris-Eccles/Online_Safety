@@ -134,3 +134,14 @@ WS = {
               "Payment(PaymentID (key), StudentID, TripID, Amount, Date) or equivalent so a student can pay several instalments (1). Relationships listed with correct degrees, foreign keys on the many side (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can identify the degree of a relationship and resolve a many-to-many relationship with a link entity',
+ 'Students can choose entity identifiers, including composite keys, and explain their limitations',
+ 'Students can write entity descriptions with primary and foreign keys from a written scenario']
+CORE = {1: [1, 3, 4, 6, 7], 2: [2, 5, 8, 9, 10], 3: [11, 12]}
+HELP = {
+ 12: ['Underline the nouns in the description: each thing the school stores data about is an entity.', 'You need Pupil, Teacher, Instrument and Lesson. Teachers and instruments are many-to-many, so they also need a link entity.', '<pre>Pupil(PupilID (key), Name)\nTeacher(TeacherID (key), Name)\nInstrument(InstrumentID (key), Name)\nLesson(LessonID (key), ___, ___, ___, Date, Time)\nTeacherInstrument(___, ___ (composite key))</pre>'],
+ 16: ['Look at the starter: seen remembers every key read so far.', 'A HashSet has Contains(key) to check and Add(key) to remember. return stops Main straight away.', '<pre>if (seen.Contains(key))\n{\n    Console.WriteLine("Duplicate " + row);\n    return;\n}\n___</pre>'],
+}

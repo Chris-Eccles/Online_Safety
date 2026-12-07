@@ -140,3 +140,15 @@ WS = {
               "without them programs could only do one fixed thing (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can explain sequence, selection and iteration using everyday examples',
+ 'Students can write programs that output text with print()',
+ 'Students can use input() to get data from the user and store it in a variable']
+CORE = {1: [1, 2, 5, 6], 2: [4, 7, 8, 12, 13, 14], 3: [3, 9, 10, 11, 16, 17]}
+HELP = {
+ 6: ['Think about your morning: what do you always do in the same order, what do you decide, and what do you repeat?', 'Sequence: steps in a fixed order. Selection: a choice that depends on a condition (if ... then ...). Iteration: repeating something.', '<pre>Sequence: getting ready for school: ___ → ___ → ___\nSelection: if it is ___, I ___\nIteration: I ___ every ___</pre>'],
+ 16: ['Your program needs two lines: one to ask for the name and one to say hello.', 'name = input("What is your name? ") stores what the user types. print() can show two things if you put a comma between them.', '<pre>name = input("What is your name? ")\nprint("Hello", ___)</pre>'],
+ 17: ['You need two input() lines, each stored in its own variable, then one print().', 'Store the name in name and the birthday in birthday. In print(), put commas between the text and the variables.', '<pre>name = input("What is your name? ")\nbirthday = input("When is your birthday? ")\nprint("Hello", ___ + ",", "your birthday is", ___)</pre>'],
+}

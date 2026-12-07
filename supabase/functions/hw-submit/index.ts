@@ -64,6 +64,30 @@ type Q = { id: string; num: number; text: string; marks: number; type: string; o
 type R = { id: string; num: number; section: string; type: string; question: string; marks: number; answer: string; awarded: number;
   feedback: string; by: string; expected: string; pastes: number; seconds: number; markers?: any[]; decision?: string };
 
+// Worksheet differentiation (Dec 2026): objectives with their core question numbers, the help steps opened and the
+// questions asked through "Ask the teacher". Sent by the worksheet page; marks always come from the server's marking.
+type Diff = { obj: { t: string; qs: number[] }[]; help: Record<string, [number, number]>; asks: { q: number; text: string; reply: string }[]; pts: number; medal: string };
+function cleanDiff(d: any): Diff | null {
+  if (!d || typeof d !== "object" || !Array.isArray(d.obj)) return null;
+  const num = (x: any) => Math.max(0, Math.min(99, Math.round(Number(x) || 0)));
+  const help: Record<string, [number, number]> = {};
+  for (const [k, v] of Object.entries(d.help || {}).slice(0, 60)) if (/^\d{1,2}$/.test(k) && Array.isArray(v)) help[k] = [num(v[0]), num(v[1])];
+  return {
+    obj: d.obj.slice(0, 3).map((o: any) => ({ t: clip(o?.t, 160), qs: (Array.isArray(o?.qs) ? o.qs : []).slice(0, 40).map(num) })),
+    help, pts: Math.max(0, Math.min(999, Math.round(Number(d.pts) || 0))), medal: clip(d.medal, 10),
+    asks: (Array.isArray(d.asks) ? d.asks : []).slice(0, 15).map((a: any) => ({ q: num(a?.q), text: clip(a?.text, 400), reply: clip(a?.reply, 400) })),
+  };
+}
+// Each objective from the server's own marks: met (half its core marks or more), met with help (the last help step was
+// opened on one of its questions), or not yet
+function objectives(d: Diff, results: R[]) {
+  return d.obj.map(o => {
+    const rs = results.filter(r => o.qs.includes(r.num)), got = rs.reduce((t, r) => t + r.awarded, 0), max = rs.reduce((t, r) => t + r.marks, 0);
+    const full = o.qs.some(n => d.help[String(n)] && d.help[String(n)][0] >= d.help[String(n)][1]);
+    return { objective: o.t, questions: o.qs, marks: got, of: max, status: max && got >= max / 2 ? (full ? "met with help" : "met") : "not yet" };
+  });
+}
+
 // Pull the JSON object out of a model's reply (some models add reasoning text or code fences around it)
 function extractJSON(x: any) {
   if (x && typeof x === "object") return x;
@@ -347,7 +371,7 @@ function csvCell(v: unknown) {
 }
 
 type Pending = { results: R[]; score: number; aiFailed: boolean; moderation?: boolean; started: number | null; firstAt: string; away: number;
-  assist: boolean; fu: FU | null; resub?: boolean; review?: { code: string; title: string; results: R[] } | null };
+  assist: boolean; fu: FU | null; diff?: Diff | null; resub?: boolean; review?: { code: string; title: string; results: R[] } | null };
 
 const publicResults = (results: R[]) => results.map(r => ({ id: r.id, num: r.num, marks: r.marks, awarded: r.awarded, feedback: r.feedback, by: r.by }));
 
@@ -407,6 +431,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
   const rv = p.review && p.review.results.length ? p.review : null;
   const rvGot = rv ? rv.results.filter(r => r.awarded === r.marks).length : 0;
   const card = await summarise(hw, p, fuDone);
+  const objs = p.diff ? objectives(p.diff, results) : null;
 
   const record = {
     format: "abity-homework-v3", homework: { code: hw.code, title: hw.title, spec: hw.spec, year: hw.year, total_marks: hw.data.totalMarks },
@@ -423,6 +448,8 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
     follow_up: fu ? { kind: fu.kind, question_number: fu.num, set_by: fu.source, task: fu.prompt, max_marks: fu.marks, mark_scheme: fu.scheme,
       student_answer: fuDone.answer, awarded: fuDone.awarded, marked_by: fuDone.by, markers: fuDone.markers || [], feedback: fuDone.feedback, gap_closed: fuDone.closed,
       pastes: fuDone.pastes, seconds: fuDone.seconds } : null,
+    lesson: p.diff ? { objectives: objs, points: p.diff.pts, medal: p.diff.medal,
+      help_opened: Object.entries(p.diff.help).map(([q, v]) => ({ question: Number(q), steps: v[0], of: v[1] })), asked_teacher: p.diff.asks } : null,
     personal_review: rv ? { remembered: rvGot, of: rv.results.length, questions: rv.results.map(r => ({ from: r.id.split(":")[1], question: r.question, max_marks: r.marks, awarded: r.awarded, student_answer: r.answer, marked_by: r.by })) } : null,
   };
   const cols = ["Homework", "Group", "Name", "Submitted", "Minutes taken", "Q", "Section", "Type", "Max", "Awarded", "Marked by",
@@ -466,6 +493,10 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
     <p style="margin:10px 0"><b>Next step:</b> ${esc(card.next_step)}</p>
     <table style="width:100%;font-size:13px;margin:6px 0 12px">${secRows}</table>
     <p style="margin:0 0 12px;font-size:13px;color:#475569">Paste tries (blocked unless assistive tools on): ${pastes} · Assistive tools: ${p.assist ? "used" : "not used"} · Marked by one AI marker (Gemma 4)</p>
+    ${objs ? `<div style="margin:0 0 12px"><b>Lesson objectives</b><ul style="margin:4px 0 0;padding-left:18px">${objs.map(o =>
+      `<li>${esc(o.objective.replace(/^Students can /, ""))}: <b style="color:${o.status === "met" ? "#15803d" : o.status === "met with help" ? "#b45309" : "#b91c1c"}">${o.status}</b> (${o.marks}/${o.of})</li>`).join("")}</ul>
+      <p style="margin:6px 0 0;font-size:13px;color:#475569">Points ${p.diff!.pts}${p.diff!.medal ? ` · ${esc(p.diff!.medal)}` : ""} · Help opened: ${Object.keys(p.diff!.help).length ? Object.entries(p.diff!.help).map(([q, v]) => `Q${q} (${v[0]} of ${v[1]} steps)`).join(", ") : "none"}</p>
+      ${p.diff!.asks.length ? `<p style="margin:6px 0 0;font-size:13px"><b>Asked you:</b> ${p.diff!.asks.map(a => `Q${a.q}: “${esc(a.text)}”${a.reply ? ` → ${esc(a.reply)}` : ""}`).join("; ")}</p>` : ""}</div>` : ""}
     ${attention.length ? `<div style="border:2px solid #d97706;border-radius:8px;padding:10px 14px;background:#fffbeb"><b>Needs you</b><ul style="margin:6px 0 0;padding-left:18px">${attention.join("")}</ul></div>` : ""}
     <p style="color:#64748b;font-size:12px;margin-top:14px">Full breakdown in the attached JSON (drop it into the offline dashboard) and CSV (Excel). Scores are the first hand-in; the follow-up is separate.</p></div>`;
 
@@ -640,7 +671,7 @@ async function handle(req: Request, box: any): Promise<Response> {
       }
     } catch (e) { console.error("review failed", e); }
     const p: Pending = { results, score, aiFailed, moderation, review, resub, started: Date.parse(meta.started) || null, firstAt: new Date().toISOString(),
-      away: Math.max(0, Math.min(9999, Number(meta.away) || 0)), assist: !!meta.assist, fu: null };
+      away: Math.max(0, Math.min(9999, Number(meta.away) || 0)), assist: !!meta.assist, fu: null, diff: cleanDiff(meta.diff) };
     p.fu = await planFollowUp(hw, results, hw.data?.stretch === true);
     if (!p.fu) return reply(req, await finalise(hw, name, group, p, null));
     const rvPublic = review ? publicResults(review.results) : null;

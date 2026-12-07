@@ -150,3 +150,14 @@ WS = {
               "Justified conclusion, e.g. impractical for everyday email, so a computationally secure cipher is used instead, which is secure in practice (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can encrypt and decrypt with the Caesar cipher and explain why it is easily cracked',
+ 'Students can encrypt and decrypt a byte with the Vernam cipher using XOR',
+ 'Students can state the conditions for perfect security and compare the Vernam cipher with computationally secure ciphers']
+CORE = {1: [1, 3, 5, 6, 9], 2: [2, 4, 7, 8, 11], 3: [10, 12, 17]}
+HELP = {
+ 7: ['Line the two bytes up, one above the other, and compare each column.', 'Vernam uses XOR: a column gives 1 when the two bits are different and 0 when they are the same.', '<pre>    01000011\nXOR 01101100\n    0010____</pre>Finish the last four columns.'],
+ 16: ['Look back at the Caesar section of your prep: each letter becomes a number, the key is added, and the number becomes a letter again.', 'A is 65 in ASCII, so (int)ch - 65 gives 0 to 25. After adding the key, % 26 keeps the answer between 0 and 25.', '<pre>int n = ((int)ch - 65 + key) % 26;\nciphertext += (char)(___ + 65);</pre>'],
+}

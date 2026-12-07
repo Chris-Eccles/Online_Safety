@@ -112,3 +112,12 @@ WS = {
               "touchscreen / card reader for input, CPU for processing, screen / ticket printer for output (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can describe the input, process and output stages of a system', "Students can link the IPO model to a computer's hardware"]
+CORE = {1: [1, 2, 3, 5, 6, 7, 8], 2: [4, 9, 11]}
+HELP = {
+ 5: ['Imagine using a cash machine step by step. What do you put in, what does the machine work out, and what comes out?', 'Input is what the user gives it (card, PIN, amount). Process is what the computer checks or works out. Output is what the user gets back.', '<pre>Input: the user types their ___\nProcess: the ATM checks ___\nOutput: the ATM gives out ___</pre>'],
+ 11: ['Think of one device for each stage: something you type or click with, the part that does the thinking, and something that shows or plays the result.', 'Input devices: keyboard, mouse. The process stage is done by the CPU. Output devices: monitor, speakers, printer.', '<pre>Input stage: done by input devices, e.g. ___\nProcess stage: done by the ___\nOutput stage: done by output devices, e.g. ___</pre>'],
+}
