@@ -407,7 +407,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
       if (l.week !== wk) { wk = l.week; html += '<div class="wk">Week ' + wk + '</div>'; }
       var bp = built(g, l.id, "prep"), bw = built(g, l.id, "ws"), bq = built(g, l.id, "pw"), p = sentAt(g.id, "prep", l.id), w = sentAt(g.id, "ws", l.id);
       html += '<div class="row"><div class="t"><b>Lesson ' + l.lesson + ' · ' + esc(l.focus) + '</b><span>' + esc(l.topic) + (l.spec ? " · spec " + esc(l.spec) : "") +
-        (bp ? ' · <a href="/gcse/' + esc(l.id) + '" target="_blank" rel="noopener">prep ↗</a>' : "") + (bw ? ' · <a href="/gcse/ws/' + esc(l.id) + '" target="_blank" rel="noopener">worksheet ↗</a>' : "") + '</span></div><div class="ctl">' +
+        (bp ? ' · <a href="/gcse/' + esc(l.id) + '" target="_blank" rel="opener">prep ↗</a>' : "") + (bw ? ' · <a href="/gcse/ws/' + esc(l.id) + '" target="_blank" rel="opener">worksheet ↗</a>' : "") + '</span></div><div class="ctl">' +
         (bp || bw ? '<span class="lbl">Prep' + sw(p, 'data-mark="' + g.id + '|prep|' + l.id + '"', gName(g) + " prep " + l.focus, !bp) + '</span>' +
                     '<span class="lbl">Worksheet' + sw(w, 'data-mark="' + g.id + '|ws|' + l.id + '"', gName(g) + " worksheet " + l.focus, !bw) + '</span>' +
                     '<span class="lbl">Print' + (bq ? '<a class="small-btn pw-btn" href="/gcse/pw/' + esc(l.id) + '" target="_blank" rel="noopener" title="Prep work notes sheet: open and print">PW</a>'

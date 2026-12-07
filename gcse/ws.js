@@ -10,7 +10,7 @@
   // The worksheet opens only when the teacher has opened it for the student's group in admin (This week → Open worksheet).
   // Demo groups see everything; a teacher signed in to admin in this tab can always preview.
   function gate() {
-    var admin = false; try { admin = !!sessionStorage.getItem("abity-admin"); } catch (e) {}
+    var admin = false; try { admin = !!(sessionStorage.getItem("abity-admin") || localStorage.getItem("abity-staff")); } catch (e) {}
     if (admin) return Promise.resolve(true);
     var tok = window.Abity && Abity.token();
     if (!tok) return Promise.resolve("signin");
