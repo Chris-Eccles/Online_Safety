@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Caesar and Vernam ciphers: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 2 · Lesson 11 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.5.6.10 Encryption</div><h1>Caesar and Vernam ciphers</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · The language of encryption</b><br><span>Define encryption, cipher, plaintext, ciphertext and key.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · Caesar cipher</b><br><span>How a shift works, one short example, and two reasons it is easily cracked.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Vernam cipher (one-time pad)</b><br><span>How XOR is used to encrypt and to decrypt. Every condition the key must meet.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · Perfect vs computational security</b><br><span>What makes Vernam perfectly secure, and why every other cipher could in theory be broken.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>Why Caesar and Vernam sit at opposite ends of the security scale</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">Caesar and Vernam ciphers · Back</div><div class="ft">4.5.6.10</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Cipher</div><div></div><div>Plaintext</div><div></div><div>Ciphertext</div><div></div><div>Key</div><div></div><div>One-time pad</div><div></div><div>Computational security</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: Vernam with XOR</b><span>1 XOR 1 = 0 · 0 XOR 0 = 0 · otherwise 1</span></div><table class="g"><tr><th>Plaintext (H)</th><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">1</td><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">1</td><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">0</td></tr><tr><th>Key</th><td class="mono" style="text-align:center">1</td><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">1</td><td class="mono" style="text-align:center">1</td><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">1</td><td class="mono" style="text-align:center">0</td><td class="mono" style="text-align:center">1</td></tr><tr><th style="font-weight:800">Ciphertext</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr><tr><th>Ciphertext XOR key</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr></table><p style="margin-top:1.5mm;color:#444a55">Encrypt first, then decrypt your ciphertext with the same key. What do you notice about the last row?</p></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">Encrypt KEY with a Caesar shift of 3. <span class="m">[1]</span></div><div class="wl"></div><div class="q">State two conditions the key must meet for the Vernam cipher to be perfectly secure. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Explain why the Caesar cipher is easily cracked. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Explain what is meant by computational security. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>Write "the key must be used only once", not "it must…". Answers that say "it" have lost marks.</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>
