@@ -2,3 +2,4 @@ _tools/video/parts/
 _tools/video/*.mp4
 __pycache__/
 _tools/mark_bank/
+_tools/video/parts*/

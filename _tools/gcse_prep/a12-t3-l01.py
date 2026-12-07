@@ -8,6 +8,7 @@
 COURSE = "alevel"
 SPEC = "AQA 7517 4.10.1 and 4.10.2"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 1"
+VIDEO = "/gcse/video/a12-t3-l01.mp4"
 MINUTES = 8
 
 PAGE = {
