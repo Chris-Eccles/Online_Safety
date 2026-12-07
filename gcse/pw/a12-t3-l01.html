@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>E-R modelling, relationships and keys: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 3 · Lesson 1 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.10.1 and 4.10.2 Relational databases</div><h1>E-R modelling, relationships and keys</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · Relational databases</b><br><span>Define entity, attribute and relation. Why does one long list cause problems when a student changes form?</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · Keys</b><br><span>Primary key, composite primary key and foreign key: what each one is, with an example. Why is a name a poor key?</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Relationships and E-R diagrams</b><br><span>The two questions that find the degree. Draw the crow's foot. Where the foreign key goes, and how a many-to-many link is split.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · Reading a design</b><br><span>What a foreign key assumes about the real world, and what a composite key rules out. One example of each.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>How keys link relations without copying data</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">E-R modelling, relationships and keys · Back</div><div class="ft">4.10.1 · 4.10.2</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Entity</div><div></div><div>Attribute</div><div></div><div>Primary key (entity identifier)</div><div></div><div>Composite primary key</div><div></div><div>Foreign key</div><div></div><div>Link entity</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: find the degree and place the foreign key</b><span>The first row is done for you</span></div><table class="g">
+<tr><th style="width:22%">Entities</th><th>One A has how many B?</th><th>One B has how many A?</th><th style="width:15%">Degree</th><th style="width:24%">Foreign key goes…</th></tr>
+<tr><td>Teacher, Merit</td><td>Many</td><td>One</td><td>One-to-many</td><td class="mono">TeacherID in Merit</td></tr>
+<tr><td>Customer, Order</td><td class="w"></td><td></td><td></td><td></td></tr>
+<tr><td>Student, Locker</td><td class="w"></td><td></td><td></td><td></td></tr>
+<tr><td>Student, Club</td><td class="w"></td><td></td><td></td><td></td></tr>
+</table>
+<p style="margin-top:1.5mm">For Student and Club, write the link entity in the exam format and underline its key:</p><div class="wl"></div></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">Explain why FirstName + LastName is not a suitable entity identifier for a Customer relation. <span class="m">[1]</span></div><div class="wl"></div><div class="q">Product(<u>ProductID</u>, Name, SupplierID). State an assumption this design makes about products and suppliers. <span class="m">[1]</span></div><div class="wl"></div><div class="q">Merit(<u>StudentID, TeacherID, DateAwarded</u>, Reason). Explain one thing this composite key prevents. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Students can join many clubs and each club has many students. Explain how this is represented in a relational database. <span class="m">[3]</span></div><div class="wl"></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>Only draw the relationships the database actually stores. In June 2025 many students linked Student to Teacher: true in real life, but the database links them only through Merit, so no mark.</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>

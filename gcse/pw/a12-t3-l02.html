@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Normalisation: 1NF, 2NF and 3NF: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 3 · Lesson 2 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.10.3 Database design and normalisation</div><h1>Normalisation: 1NF, 2NF and 3NF</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · Why normalise?</b><br><span>The four problems an unnormalised database causes. Describe what goes wrong in each, with an example, rather than just naming it.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · First normal form (1NF)</b><br><span>What a repeating group is, how it is removed, and why the key often becomes composite.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Second normal form (2NF)</b><br><span>Functional dependency (A → B) and partial dependency. How to remove one, and which key must stay behind as a foreign key.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · Third normal form (3NF)</b><br><span>Non-key dependency, one example and its fix. The rule: the key, the whole key and nothing but the key.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>Why storing each fact in only one place matters</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">Normalisation: 1NF, 2NF and 3NF · Back</div><div class="ft">4.10.3</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Repeating group</div><div></div><div>Atomic value</div><div></div><div>Functional dependency</div><div></div><div>Partial dependency</div><div></div><div>Non-key (transitive) dependency</div><div></div><div>Third normal form</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: normalise an order table</b><span>Underline each primary key</span></div><p class="mono" style="margin:.5mm 0 1mm">Order(OrderID, OrderDate, CustomerID, CustomerName, {ProductID, ProductName, Price, Qty})</p>
+<p style="color:#444a55">The braces show a repeating group: one order can have many products.</p>
+<table class="g">
+<tr><th style="width:16%">Step</th><th>Relations after this step</th></tr>
+<tr><td>1NF <small>remove the repeating group</small></td><td class="mono">Order(<u>OrderID, ProductID</u>, OrderDate, CustomerID, CustomerName, ProductName, Price, Qty)</td></tr>
+<tr><td>2NF <small>remove partial dependencies</small></td><td class="w" style="height:13mm"></td></tr>
+<tr><td>3NF <small>remove non-key dependencies</small></td><td class="w" style="height:13mm"></td></tr>
+</table></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">State what is meant by a repeating group. <span class="m">[1]</span></div><div class="wl"></div><div class="q">Result(<u>StudentID, TestID</u>, Score, StudentName). Explain why this relation is not in second normal form. <span class="m">[2]</span></div><div class="wl"></div><div class="q">Employee(<u>EmployeeID</u>, Name, DeptID, DeptName). Explain why this is not in 3NF and write the relations that fix it. <span class="m">[3]</span></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="q">Describe one problem that can occur with a database that is not normalised. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>"Data inconsistency" or "update anomalies" on their own scored nothing in June 2024. Describe what happens: the same data stored twice can end up with two different values.</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>

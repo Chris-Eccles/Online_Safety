@@ -1,0 +1,53 @@
+/* Prep work (PW) notes sheets: two-sided A4, printed from /gcse/pw/<lesson id>. Built by _tools/build_pw.py. */
+@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(/fonts/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(/fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:500;font-display:swap;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e5e7eb;color:#1a1d23;font-family:Nunito,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:center;padding:10px;background:#1E3A5F;color:#fff;font-size:15px}
+.bar button{font:700 15px Nunito,Arial,sans-serif;padding:8px 18px;border:0;border-radius:8px;background:#fff;color:#1E3A5F;cursor:pointer}
+.page{width:210mm;height:297mm;margin:16px auto;background:#fff;padding:11mm 12mm;display:flex;flex-direction:column;gap:3mm;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+@media print{html,body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:2px solid #1a1d23;padding-bottom:2.5mm}
+.kick{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1F4E9A}
+h1{margin:2px 0 0;font-size:24px;font-weight:800}
+.who{display:flex;flex-direction:column;gap:8px;font-size:12.5px;width:58mm}
+.who div{display:flex;gap:6px}.who i{flex:1;border-bottom:1px solid #8a909b}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm;font-size:11.5px;line-height:1.3}
+.steps div{background:#eef2f8;padding:2mm 3mm}.steps b{color:#1F4E9A}
+.lined{background:repeating-linear-gradient(#fff 0 7mm,#dde1e7 7mm calc(7mm + 1px))}
+.cornell{flex:1;display:grid;grid-template-columns:44mm 1fr;border:1.5px solid #1a1d23;min-height:0}
+.cornell .th{padding:1.5mm 3mm;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#eef2f8;border-bottom:1.5px solid #1a1d23}
+.cornell .th:first-child,.cornell .cue{border-right:1.5px solid #1a1d23}
+.cornell .cue,.cornell .note{border-bottom:1px solid #8a909b}
+.cornell .last{border-bottom:0}
+.note{display:flex;flex-direction:column}
+.note .p{padding:1.5mm 3mm .5mm;font-size:12.5px;line-height:1.3}.note .p b{color:#1F4E9A}.note .p span{font-size:11.5px;color:#444a55}
+.note .lined{flex:1}
+.box{border:1.5px solid #1a1d23;padding:2mm 3mm;display:flex;flex-direction:column;gap:1mm}
+.box .bh{display:flex;justify-content:space-between;gap:10px;font-size:11.5px}.box .bh b{text-transform:uppercase;letter-spacing:.06em}.box .bh span{color:#555b66}
+.summary{height:30mm}.summary .lined{flex:1}
+.ft{display:flex;justify-content:space-between;font-size:11px;color:#555b66}
+.terms{border:1.5px solid #1a1d23;display:grid;grid-template-columns:62mm 1fr;font-size:12.5px}
+.terms div{height:8.5mm;padding:1.8mm 3mm;border-bottom:1px solid #c9ced6}
+.terms div:nth-child(odd){border-right:1.5px solid #1a1d23}
+.terms .th{background:#eef2f8;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;height:auto;border-bottom:1.5px solid #1a1d23}
+.terms div:nth-last-child(-n+2){border-bottom:0}
+.ex{font-size:12px;line-height:1.35}.ex p{margin:0}
+table.g{width:100%;border-collapse:collapse;font-size:12px;margin-top:1mm}
+table.g th,table.g td{border:1px solid #8a909b;padding:1.4mm 2mm;text-align:left;vertical-align:top}
+table.g th{background:#eef2f8;font-size:11px}
+table.g td.w{height:9mm}
+table.g .mono,.mono{font-family:"JetBrains Mono",monospace;font-size:11.5px}
+.wl{border-bottom:1px solid #c9ced6;height:7.5mm}
+.lower{flex:1;display:grid;grid-template-columns:1.6fr 1fr;gap:3mm;min-height:0}
+.qs{font-size:12.5px;gap:1mm}.qs .q{margin-top:1.5mm;line-height:1.3}.qs .m{color:#555b66}
+.side{display:flex;flex-direction:column;gap:3mm}
+.tip{background:#fff6e5;border:1.5px solid #b45309;padding:2mm 3mm;font-size:11.5px;line-height:1.35}.tip b{color:#92400e}
+.unsure{border:1.5px dashed #1F4E9A;padding:2mm 3mm;flex:1;font-size:12.5px}.unsure b{color:#1F4E9A}
+.conf{border:1.5px solid #1a1d23;display:grid;grid-template-columns:1fr 1fr 24mm;font-size:11.5px}
+.conf>div{padding:2mm 3mm;display:flex;flex-direction:column;gap:1mm}.conf>div:not(:last-child){border-right:1px solid #c9ced6}
+.conf span{font-size:14px;letter-spacing:.15em}
+.stamp{align-items:center;justify-content:center}.stamp i{width:16mm;height:16mm;border:1.5px solid #8a909b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9.5px;color:#555b66;text-align:center;font-style:normal}
