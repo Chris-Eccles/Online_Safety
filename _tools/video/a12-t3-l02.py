@@ -39,7 +39,7 @@ def s3(t, c):
     v.table(290, 268, ["OrderID", "ProductID"], [["7", "Pen"], ["7", "Ruler"], ["7", "Glue"]], [190, 190], a=fade(t, c[3]),
             rowa=[fade(t, c[3] + .4 * i) for i in range(3)], keys={"OrderID", "ProductID"} if t >= c[4] else ())
     v.text((W // 2, 420), "Now every attribute holds one atomic value.", 21, GREEN, fade(t, c[3] + 2))
-    v.text((W // 2, 460), "OrderID alone repeats, so the key becomes composite: OrderID + ProductID.", 20, ORANGE, fade(t, c[4]))
+    v.text((W // 2, 460), "OrderID now repeats. OrderID + ProductID together pick out each row.", 20, ORANGE, fade(t, c[4]))
     return v
 
 def s4(t, c):
@@ -55,13 +55,13 @@ def s5(t, c):
     v = Canvas(); v.title("Second normal form: the whole key", fade(t, 0))
     hi = {"Price": RED, "ProductName": RED} if t >= c[2] else None
     v.rel(W // 2, 110, "OrderLine", ["OrderID", "ProductID", "Qty", "ProductName", "Price"], keys={"OrderID", "ProductID"}, size=25, a=fade(t, c[0]), anchor="m", hi=hi)
-    v.text((W // 2, 160), "Qty needs both parts of the key: how many of this product, in this order.", 20, GREEN, fade(t, c[1]))
-    v.text((W // 2, 195), "ProductName and Price depend on ProductID alone.", 20, RED, fade(t, c[2]))
-    v.text((W // 2, 230), "That is a partial dependency, so the relation is not in 2NF.", 20, RED, fade(t, c[3]))
+    v.text((W // 2, 160), "Qty needs both: how many of this product, in this order.", 20, GREEN, fade(t, c[1]))
+    v.text((W // 2, 195), "ProductName and Price need only ProductID.", 20, RED, fade(t, c[2]))
+    v.text((W // 2, 230), "A partial dependency: not in 2NF.", 20, RED, fade(t, c[3]))
     v.rel(W // 2, 300, "OrderLine", ["OrderID", "ProductID", "Qty"], keys={"OrderID", "ProductID"}, size=25, a=fade(t, c[4]), anchor="m", hi={"ProductID": BLUE} if t >= c[5] else None)
     v.rel(W // 2, 350, "Product", ["ProductID", "ProductName", "Price"], keys={"ProductID"}, size=25, a=fade(t, c[4] + .6), anchor="m")
-    v.text((W // 2, 410), "ProductID stays in OrderLine as a foreign key, so each line still knows its product.", 20, BLUE, fade(t, c[5]))
-    v.text((W // 2, 450), "Tip: a 1NF relation with a single-attribute key is already in 2NF.", 19, GREY, fade(t, c[6]))
+    v.text((W // 2, 410), "ProductID stays behind as a foreign key.", 20, BLUE, fade(t, c[5]))
+    v.text((W // 2, 450), "Shortcut: in 1NF and identified by one attribute means already in 2NF.", 19, GREY, fade(t, c[6]))
     return v
 
 def s6(t, c):
@@ -69,8 +69,8 @@ def s6(t, c):
     hi = {"CustomerName": RED, "CustomerID": YELLOW} if t >= c[1] else None
     v.rel(W // 2, 110, "Order", ["OrderID", "OrderDate", "CustomerID", "CustomerName"], keys={"OrderID"}, size=25, a=fade(t, c[0]), anchor="m", hi=hi)
     v.text((W // 2, 165), "CustomerID  →  CustomerName", 26, YELLOW, fade(t, c[1]))
-    v.text((W // 2, 210), "CustomerName depends on CustomerID, which is not the key.", 20, RED, fade(t, c[2]))
-    v.text((W // 2, 245), "A non-key dependency, so the relation is not in 3NF.", 20, RED, fade(t, c[2] + 2))
+    v.text((W // 2, 210), "CustomerName depends on CustomerID, not on the order.", 20, RED, fade(t, c[2]))
+    v.text((W // 2, 245), "A non-key dependency: not in 3NF.", 20, RED, fade(t, c[2] + 2))
     v.rel(W // 2, 315, "Order", ["OrderID", "OrderDate", "CustomerID"], keys={"OrderID"}, size=25, a=fade(t, c[3]), anchor="m", hi={"CustomerID": BLUE} if t >= c[3] + 1 else None)
     v.rel(W // 2, 365, "Customer", ["CustomerID", "CustomerName"], keys={"CustomerID"}, size=25, a=fade(t, c[3] + .6), anchor="m")
     v.text((W // 2, 430), "Each customer's name is now stored once.", 21, GREEN, fade(t, c[4]))
@@ -81,57 +81,57 @@ def s7(t, c):
     rels = [("Customer", ["CustomerID", "CustomerName"], {"CustomerID"}), ("Order", ["OrderID", "OrderDate", "CustomerID"], {"OrderID"}),
             ("OrderLine", ["OrderID", "ProductID", "Qty"], {"OrderID", "ProductID"}), ("Product", ["ProductID", "ProductName", "Price"], {"ProductID"})]
     for i, (n, at, k) in enumerate(rels): v.rel(W // 2, 120 + i * 50, n, at, keys=k, size=25, a=fade(t, c[0] + .5 * i), anchor="m")
-    v.text((W // 2, 345), "OrderLine has a composite key, and it is still in 3NF.", 21, ORANGE, fade(t, c[1]))
-    v.text((W // 2, 385), "AQA June 2022: \"every primary key is a single attribute\" is not a rule.", 19, GREY, fade(t, c[2]))
-    v.text((W // 2, 440), "Each attribute depends on the key, the whole key and nothing but the key.", 21, GREEN, fade(t, c[3]))
+    v.text((W // 2, 345), "OrderLine needs two attributes to identify a row. That is allowed.", 21, ORANGE, fade(t, c[1]))
+    v.text((W // 2, 385), "AQA June 2022: a single-attribute identifier is not a rule.", 19, GREY, fade(t, c[2]))
+    v.text((W // 2, 440), "The key, the whole key and nothing but the key.", 21, GREEN, fade(t, c[3]))
     return v
 
 def s8(t, c):
     v = Canvas(); v.title("In the exam: describe, don't name", fade(t, 0))
     v.text((W // 2, 105), "Describe a problem with a database that is not normalised.  [2]", 22, WHITE, fade(t, c[0]))
     v.box((80, 145, 470, 300), RED, fade(t, c[1])); v.text((275, 175), "No marks", 22, RED, fade(t, c[1]))
-    for i, s_ in enumerate(["\"Data inconsistency.\"", "\"Update anomalies.\"", "\"Not all attributes depend", "on the key.\""]):
+    for i, s_ in enumerate(["\"Data inconsistency.\"", "\"Update anomalies.\""]):
         v.text((275, 210 + i * 24), s_, 19, WHITE, fade(t, c[1] + .4 * min(i, 2)))
     v.box((490, 145, 880, 300), GREEN, fade(t, c[2])); v.text((685, 175), "Marks", 22, GREEN, fade(t, c[2]))
-    for i, s_ in enumerate(["The price is stored in many rows,", "so every copy must change when it", "changes. Miss one and two rows", "hold different prices."]):
+    for i, s_ in enumerate(["The price is stored in many rows,", "so every copy must change when it", "changes. Miss one and two", "rows disagree."]):
         v.text((685, 210 + i * 24), s_, 19, WHITE, fade(t, c[2] + .3))
-    v.text((W // 2, 350), "Say what goes wrong and why. A name or a property alone was marked NE in June 2024.", 19, YELLOW, fade(t, c[3]))
+    v.text((W // 2, 350), "Say what goes wrong. In June 2024, naming it alone scored nothing.", 19, YELLOW, fade(t, c[3]))
     v.text((W // 2, 440), "Now try the dependency lab on the prep page.", 22, GREEN, fade(t, c[4]))
     return v
 
 SCENES = {
- 1: (s1, ["Normalisation.", "In this video: the problems normalisation fixes,", "first normal form,", "second normal form,", "and third normal form."]),
- 2: (s2, ["Here is a shop that keeps every order line in one table, with the product's price in every row. The price of a pen appears three times.",
-          "That wastes space. Worse, when the price of pens goes up, every copy must change. Change one and miss the others, and the table holds two prices for the same pen.",
-          "It may also be impossible to store a new product until someone orders it.",
-          "And deleting an order may delete the only record of a product.",
-          "Normalisation splits relations so that each fact is stored in exactly one place."]),
- 3: (s3, ["First normal form means no repeating groups. A repeating group is something that can occur many times for one key value.",
-          "Here, order seven holds three products in one cell.", "One cell holds a list, which is hard to search, count or update.",
-          "To reach first normal form, give each product its own row. Now every attribute holds one atomic value.",
-          "Order ID now repeats, so on its own it can't be the key. The key becomes composite: order ID and product ID together."]),
- 4: (s4, ["The next two normal forms depend on one idea: the functional dependency.", "This arrow is read as: product ID determines price.",
-          "It means each value of product ID always comes with the same price.",
-          "Normal forms are all about what each non-key attribute depends on.",
-          "The key, the whole key, and nothing but the key."]),
- 5: (s5, ["Second normal form is about the whole key. Here is an order line, keyed on order ID and product ID together.",
-          "Quantity needs both parts of the key: how many of this product, in this order.",
-          "But product name and price depend on product ID alone.", "That is a partial dependency, so this relation is not in second normal form.",
-          "To fix it, move product name and price into a new relation, keyed on product ID.",
-          "Product ID stays in order line, as a foreign key, so each line still knows which product it was for.",
-          "A tip. If a relation in first normal form has a key of just one attribute, it is already in second normal form."]),
- 6: (s6, ["Third normal form is about nothing but the key. Here is an order, keyed on order ID.",
-          "Customer ID determines customer name.", "So customer name depends on customer ID, which is not the key. That is a non-key dependency, so this relation is not in third normal form.",
-          "Move customer name into its own customer relation, and keep customer ID in order as a foreign key.",
-          "Each customer's name is now stored once."]),
- 7: (s7, ["Here is the whole order, in third normal form: four relations, each about one thing.",
-          "Order line still has a composite key, and it is still in third normal form.",
-          "In June twenty twenty two, AQA asked which rule a normalised database does not have to meet. The answer was that every key is a single attribute.",
-          "Each attribute depends on the key, the whole key, and nothing but the key."]),
- 8: (s8, ["One exam warning. A common question asks you to describe a problem with a database that is not normalised.",
-          "Naming the problem earns nothing. Data inconsistency, update anomalies, or not all attributes depend on the key: none of these scored.",
-          "You need to say what goes wrong. The price is stored in many rows, so every copy must change. Miss one, and two rows hold different prices.",
-          "In June twenty twenty four, fewer than half of students scored on this question.",
+ 1: (s1, ["Normalisation.", "First, the problems it fixes.", "Then first normal form,", "second normal form,", "and third normal form."]),
+ 2: (s2, ["This shop stores every order line in one table, price included. The pen's price appears three times.",
+          "That wastes space. And when pens go up, every copy has to change. Miss one, and the table holds two prices for one pen.",
+          "A new product can't be added until someone orders it.",
+          "Delete an order, and you might lose the only record of a product.",
+          "Normalisation fixes this by storing each fact in exactly one place."]),
+ 3: (s3, ["First normal form: no repeating groups.", "Order seven lists three products in a single cell.",
+          "A list in one cell is hard to search, count or change.",
+          "So give each product its own row. Every cell now holds a single value.",
+          "Order ID repeats now, so it can't pick out a row by itself. Order ID and product ID together can."]),
+ 4: (s4, ["Next, one idea the other two forms rely on.", "This arrow means product ID determines price.",
+          "Whenever you see the same product ID, you see the same price.",
+          "Second and third normal form are both about what each attribute depends on.",
+          "The rule to remember: the key, the whole key, and nothing but the key."]),
+ 5: (s5, ["Second normal form. Each order line is identified by order ID and product ID together.",
+          "Quantity needs both: how many of this product, in this order.",
+          "Product name and price only need product ID.", "They depend on just part of the identifier, so this isn't second normal form.",
+          "Move them into a product table of their own.",
+          "Product ID stays behind as a foreign key, so each line still knows its product.",
+          "A shortcut: a table in first normal form that's identified by one attribute is already in second normal form."]),
+ 6: (s6, ["Third normal form. Each order is identified by order ID.", "But customer ID determines customer name.",
+          "So customer name depends on another ordinary attribute, not on the order itself. That breaks third normal form.",
+          "Move customer name into a customer table, and leave customer ID behind as a foreign key.",
+          "Now each customer's name is stored once."]),
+ 7: (s7, ["Here's the whole order in third normal form: four tables, each about one thing.",
+          "Order line still needs two attributes to identify a row, and that's allowed.",
+          "AQA tested this in twenty twenty two. A single-attribute identifier is not one of the rules.",
+          "Every attribute depends on the key, the whole key, and nothing but the key."]),
+ 8: (s8, ["One exam warning. You'll often be asked to describe a problem with a database that isn't normalised.",
+          "Just naming the problem scores nothing. Data inconsistency, or update anomalies, on their own: no marks.",
+          "Say what goes wrong. The price is stored in many rows, so every copy must change. Miss one, and two rows disagree.",
+          "In twenty twenty four, fewer than half of students got this mark.",
           "Now try the dependency lab on the prep page."]),
 }
 if __name__ == "__main__": main("a12-t3-l02", SCENES)

@@ -8,7 +8,7 @@
 COURSE = "alevel"
 SPEC = "AQA 7517 4.10.3 Database design and normalisation"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 2"
-VIDEO = "/gcse/video/a12-t3-l02.mp4"
+VIDEO = "/gcse/video/a12-t3-l02.mp4?v=2"
 MINUTES = 9
 
 PAGE = {
