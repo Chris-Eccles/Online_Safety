@@ -105,3 +105,13 @@ WS = {
     "scheme": "Expression that needs De Morgan (1). Two different classic mistakes in the wrong answer (1). Each labelled with the rule broken (1). Correct working that is accurate throughout (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ["Students can apply De Morgan's laws to break a NOT over an AND or an OR",
+ "Students can use De Morgan's laws in a longer simplification, showing each step"]
+CORE = {1: [1, 2, 3, 4, 6], 2: [5, 7, 8, 9]}
+HELP = {
+ 7: ['Start with the bar over the whole expression. The top-level operator is the + between A·B and ¬C·D.', 'Break the bar and change the sign: ¬(A·B + ¬C·D) = ¬(A·B)·¬(¬C·D). Then use De Morgan on each bracket.', '<pre>¬(A·B + ¬C·D)\n= ¬(A·B)·¬(¬C·D)\n= (¬A + ¬B)·(___ + ___)     the double NOT cancels</pre>'],
+ 9: ['Deal with the NOT bracket first, using De Morgan.', '¬(¬A + B) = ¬¬A·¬B = A·¬B. Now you have A·¬B + A·B: what do the two terms share?', '<pre>¬(¬A + B) + A·B\n= A·¬B + A·B         De Morgan\n= A·(___ + ___)      factorise\n= ___                X + ¬X = 1, X·1 = X</pre>'],
+}

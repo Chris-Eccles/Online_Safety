@@ -115,3 +115,13 @@ WS = {
     "scheme": "Negative value with a fraction that fits exactly (1). Correct normalised answer with working (1). Wrong answer built from the integer part then the fraction (1). The value the wrong answer stores, correctly worked out (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ["Students can convert a floating point number with a two's complement mantissa and exponent into denary",
+ 'Students can write a denary number in floating point form, including negative numbers']
+CORE = {1: [1, 2, 3, 4, 5, 6, 7, 8, 9], 2: [10, 11]}
+HELP = {
+ 8: ["Work out the exponent first: 1101 is a 4-bit two's complement number.", '1101 = −8 + 4 + 1 = −3, so move the binary point 3 places to the left.', '<pre>0.1101000 → move the point 3 left → 0.0001101\n= 1/16 + 1/32 + 1/128 = ___</pre>'],
+ 11: ['Write +6.75 in binary first, with a binary point.', "6.75 = 110.11. To make it negative, take the two's complement of the whole pattern with a 0 in front: 0110.11 becomes 1001.01.", '<pre>−6.75 = 1001.01\nMove the point so the mantissa starts 1.0: 1.00101 × 2^___\nMantissa 1.0010100   Exponent ____</pre>'],
+}

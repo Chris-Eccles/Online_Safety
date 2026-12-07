@@ -30,7 +30,7 @@
 <main class="doc">
   <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.href = '/'">← Back</button>
   <h1>Privacy notice</h1>
-  <p class="lede">Last updated 4 December 2026</p>
+  <p class="lede">Last updated 7 December 2026</p>
 
   <div class="summary">
     <p><b>In short:</b> abity.co.uk keeps almost nothing about anyone. There are no accounts, adverts, tracking or analytics. On the main site your name stays on your own device. When you hand in a homework, your name goes only into an email to your teacher and is not kept by the website.</p>
@@ -51,13 +51,16 @@
       <tr><td>Ticks, XP, links and notes in the workbooks</td><td>Saved in your browser on this device only. Your real work is saved in MakeCode or your school OneDrive.</td></tr>
     </tbody>
   </table>
-  <p>Nothing else is collected: no class lists, email addresses, dates of birth, photos or marks, and nothing you write apart from short class board answers (below). "Sign out" on your group page removes your name, group and sign-in code from the device.</p>
+  <p>Nothing else is collected: no class lists, email addresses, dates of birth, photos or marks, and nothing you write apart from short class board answers and questions you send with "Ask the teacher" (below). "Sign out" on your group page removes your name, group and sign-in code from the device.</p>
 
   <h2>Prep pages (Years 9 to 13)</h2>
   <p>Before some lessons you do a prep page. Type your name at the start. When you reach 10% of the XP, again at 75% and again at 100%, your teacher gets an email with your name, class, the prep and how far you got. The website does not keep your name: it only notes that this device's 10%, 75% and 100% emails have been sent, so each one goes once. That note is deleted with your sign-in code, and always on 1 August. Your answers and XP stay on your device.</p>
 
   <h2>Finish later (worksheets, Years 9 to 13)</h2>
   <p>Worksheet answers are saved in your browser. If you press <b>Finish later</b>, you pick a code and your answers and their AI feedback are saved on the website under that code so you can carry on from another device in your group. Your name is not saved with them, and the code itself is not stored: only a scrambled form of it, joined with your group and the worksheet. The saved work is deleted after 14 days.</p>
+
+  <h2>Worksheets in class: the teacher's live window and "Ask the teacher" (Years 9 to 13)</h2>
+  <p>While a worksheet is open in class, your device sends your teacher a short progress note every so often: the name you typed, which question you are on, your points, which "This is too hard" help steps you opened and whether you have met each of the lesson's objectives. Your answers are not sent. The note appears only on your teacher's laptop, so they can see who is stuck and come and help. If you press <b>Ask the teacher</b>, your question goes privately to the same window and your teacher can reply on your screen. The help you used and any questions you asked are included when you hand the worksheet in. When your teacher closes the live window, every name, note and question for that worksheet is deleted, and always within 6 hours.</p>
 
   <h2>The class board</h2>
   <p>In some lessons your teacher runs a class board at abity.co.uk/board. You answer with shape or true/false buttons, by typing a short answer, or by drawing on a diagram. The name you typed on your device is sent with your answers so your teacher can see who needs help. It appears on your teacher's laptop only: the class screen and other students never see names. Your teacher may show the class's results, the whole class's drawings at once, or one answer or drawing without a name. You can also tap how sure you are of an answer. When your teacher ends the board, they are emailed a summary of the lesson's answers with names, so they can follow up next lesson; that email is kept under the school's email rules. Then every answer and name on the board is deleted, and always within a day.</p>
@@ -101,7 +104,7 @@
       <tr><td>Vercel</td><td>Hosts the pages</td><td>Internet addresses in its server logs</td></tr>
       <tr><td>Cloudflare Workers AI</td><td>Three AI models (Llama, Mistral and Qwen) mark written, code and "be the examiner" answers, set and mark follow-up tasks, and write a short summary for your teacher</td><td>The question, mark scheme and answer only (no name). Not used for training.</td></tr>
       <tr><td>Resend (sends from Ireland; a US company)</td><td>Sends homework results to the teacher's school mailbox</td><td>Your name, group and answers, kept briefly for delivery checks</td></tr>
-      <tr><td>Supabase (London)</td><td>The database described above</td><td>Groups, switches, sign-in codes, quiz answers (no names), class board answers and names while a board runs, internet addresses in its logs</td></tr>
+      <tr><td>Supabase (London)</td><td>The database described above</td><td>Groups, switches, sign-in codes, quiz answers (no names), class board answers and names while a board runs, worksheet progress notes, names and questions while the live window is open, internet addresses in its logs</td></tr>
       <tr><td>Microsoft (MakeCode, OneDrive)</td><td>Where students build and save their work, through links in the workbooks</td><td>Covered by the school's own Microsoft agreement and Microsoft's privacy terms</td></tr>
     </tbody>
   </table>
@@ -111,7 +114,7 @@
   <table>
     <thead><tr><th>What</th><th>How long</th></tr></thead>
     <tbody>
-      <tr><td>Names</td><td>On your device until you sign out or clear your browser. The website holds a name only while a class board is running (see below).</td></tr>
+      <tr><td>Names</td><td>On your device until you sign out or clear your browser. The website holds a name only while a class board or a worksheet live window is running (see below).</td></tr>
       <tr><td>Homework hand-ins (name, answers, marks)</td><td>Not kept by the website. The email to your teacher is kept under the school's email rules.</td></tr>
       <tr><td>Accessibility settings (text size, font, colours)</td><td>Only on your device, until you reset them or clear your browser</td></tr>
       <tr><td>Personal review list (questions you got wrong)</td><td>Only on your device, until you clear your browser. Each question drops off once you get it right four times in a row.</td></tr>
@@ -119,6 +122,7 @@
       <tr><td>Marked answers waiting for a follow-up task (no name)</td><td>Until you send the follow-up, and never more than 7 days</td></tr>
       <tr><td>Scrambled homework hand-in codes</td><td>Until 1 August each year, or sooner if your teacher allows a redo or deletes the homework</td></tr>
       <tr><td>Prep progress notes (which 10%, 75% and 100% emails this device has sent, no name)</td><td>Deleted with the sign-in code they belong to, and always on 1 August</td></tr>
+      <tr><td>Worksheet live window: names, progress notes and questions to the teacher</td><td>Deleted when the teacher closes the live window, and always within 6 hours</td></tr>
       <tr><td>Class board answers, drawings and names</td><td>Deleted when the teacher ends the board, and always within a day</td></tr>
       <tr><td>Badges and class question answers (GCSE and A Level)</td><td>Deleted with the sign-in code they belong to, and always on 1 August</td></tr>
       <tr><td>Quiz answers</td><td>Deleted with the sign-in code they belong to, and always on 1 August. Your teacher can also clear a lesson's results.</td></tr>

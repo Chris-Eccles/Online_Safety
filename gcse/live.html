@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Live window</title>
+<link rel="stylesheet" href="/gcse/ws.css">
+<style>
+/* Teacher live window for a worksheet: /gcse/live?g=<group id>&p=<worksheet id>. Opened from admin (Live button). */
+body{background:#F4F6F9}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+.hd{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;justify-content:space-between}
+.hd small{display:block;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475569}
+.hd h1{font-size:1.6rem;margin-top:2px}
+.hd .meta{font-size:14px;color:#475569;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hd select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid #cbd5e1}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.objs-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.objs-top h2{font-size:1rem;font-family:Nunito,sans-serif;font-weight:800}
+.ob-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#E8ECF2;margin:8px 0 6px}
+.ob-bar i{display:block;height:100%}
+.ob-n{font-size:13px;color:#475569}
+.cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.main{flex:999 1 620px;min-width:0}
+.side{flex:1 1 320px;min-width:0;display:grid;gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.tile{background:#fff;border:1px solid #DDE2EA;border-radius:12px;padding:10px 12px;display:grid;gap:5px}
+.tile .tt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.tile .nm{font-weight:800}
+.tile .pt{font-size:12px;color:#64748b;white-space:nowrap}
+.tile .wh{font-size:13px;color:#475569}
+.tile .fl{font-size:12px;color:#475569}
+.tile .ch{display:flex;gap:4px;flex-wrap:wrap}
+.tile .ch span{font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px}
+.c2{background:#1E7A46;color:#fff}.c1{background:#F6D9A8;color:#6B3F00}.c0{background:#E8ECF2;color:#4A5568}
+.tile.now{border:2px solid #C2410C;background:#FFF7ED}.tile.now .fl{color:#B23A0B;font-weight:800}
+.tile.ask{border:2px solid #2457C5;background:#F3F7FE}.tile.ask .fl{color:#1A3F91;font-weight:800}
+.tile.done{border:2px solid #1E7A46}.tile.done .fl{color:#1E7A46;font-weight:800}
+.tile.off{opacity:.6}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#475569;margin-top:10px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.side h2{font-size:1rem;font-family:Nunito,sans-serif;font-weight:800;margin-bottom:8px}
+.qa{border:1px solid #C7D5F2;background:#F3F7FE;border-radius:10px;padding:10px 12px;margin-top:8px;display:grid;gap:6px;font-size:14px}
+.qa.old{background:#fff;border-color:#E2E8F0;color:#475569}
+.qa .who{font-weight:800;font-size:13px}
+.qa textarea{min-height:44px;margin:0;font-size:14px;padding:8px 10px}
+.qa .b{display:flex;gap:6px;flex-wrap:wrap}
+.qa .btn{min-height:38px;padding:6px 12px;font-size:13px}
+.none{color:#64748b;font-size:14px;margin:0}
+.end{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.end .btn.red{background:#B91C1C}
+#gate{max-width:420px;margin:60px auto}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="card" id="gate" hidden></div>
+  <div id="live" hidden>
+    <div class="hd">
+      <div><small id="sub">Live window</small><h1 id="head">Loading…</h1></div>
+      <div class="meta"><span id="clock"></span>
+        <label>Flag idle after <select id="idle"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option></select></label></div>
+    </div>
+    <div class="objs-top" id="objs"></div>
+    <div class="cols">
+      <div class="main"><div class="tiles" id="tiles"></div>
+        <div class="key"><span><i style="background:#C2410C"></i>Needs you now</span><span><i style="background:#2457C5"></i>Question waiting</span>
+          <span><i style="background:#1E7A46"></i>Finished</span><span>Objective chips: green met, amber met with help, grey not yet</span></div>
+        <div class="end"><button class="btn red" id="close" type="button">Close live window</button>
+          <span class="note">Closing deletes every name, note and question for this class and worksheet. Each student's hand-in email still has their help and questions.</span></div>
+      </div>
+      <div class="side">
+        <div class="card"><h2 id="qh">Questions</h2><div id="asks"></div></div>
+        <div class="card"><h2>Most help opened</h2><div id="helps"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/api.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  var P = new URLSearchParams(location.search), GID = P.get("g") || "", PAGE = P.get("p") || "";
+  var PW = null; try { PW = localStorage.getItem("abity-staff") || sessionStorage.getItem("abity-admin"); } catch (e) {}
+  var WS = null, timer = null, IDLE = 180, typing = {}, started = Date.now();
+  try { IDLE = Number(localStorage.getItem("abity-live-idle")) || 180; } catch (e) {}
+  $("idle").value = String(IDLE);
+  $("idle").onchange = function () { IDLE = Number(this.value); try { localStorage.setItem("abity-live-idle", String(IDLE)); } catch (e) {} poll(); };
+
+  function gate(msg) { $("gate").hidden = false; $("live").hidden = true; $("gate").innerHTML = msg; }
+  if (!PW) return gate('<h2>Sign in to admin first</h2><p>Open <a href="/admin">admin</a> on this laptop, then use the Live button next to the worksheet.</p>');
+  if (!/^[0-9a-f-]{36}$/.test(GID) || !/^[a-z0-9-]{3,40}$/.test(PAGE)) return gate('<h2>Link not recognised</h2><p>Open the live window from the Live button in <a href="/admin">admin</a>.</p>');
+
+  // The worksheet's objectives, questions and core tags come from the worksheet page itself
+  fetch("/gcse/ws/" + PAGE).then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/window\.WS=(\{[\s\S]*?\});<\/script>/); if (!m) throw new Error();
+    WS = JSON.parse(m[1]); WS.qs = []; WS.sections.forEach(function (s) { s.qs.forEach(function (q) { WS.qs.push(q); }); });
+    document.title = "Live: " + WS.title; $("live").hidden = false; poll();
+  }).catch(function () { gate("<h2>Worksheet not found</h2><p>That worksheet hasn't been built yet.</p>"); });
+
+  function call(action, args) { return Abity.rpc("site_ws_watch", { p_pw: PW, p_group: GID, p_page: PAGE, p_action: action, p_args: args || {} }); }
+  function poll() {
+    clearTimeout(timer);
+    call("state").then(function (r) {
+      if (!r || !r.ok) {
+        if (r && r.reason === "pw") return gate('<h2>Admin sign-in has expired</h2><p>Sign in to <a href="/admin">admin</a> again, then reopen this window.</p>');
+        if (r && r.reason === "wait") return gate("<h2>Too many wrong tries</h2><p>Wait 15 minutes, then reopen this window.</p>");
+        return gate("<h2>Class not found</h2><p>Open the live window from admin.</p>");
+      }
+      draw(r); timer = setTimeout(poll, 4000);
+    }).catch(function () { $("clock").textContent = "Reconnecting…"; timer = setTimeout(poll, 6000); });
+  }
+  function mins(s) { return s < 60 ? s + " s" : Math.floor(s / 60) + " min"; }
+  function draw(r) {
+    var hasObj = WS.objectives && WS.objectives.length, nObj = hasObj ? WS.objectives.length : 0;
+    var waiting = r.asks.filter(function (a) { return a.status === "waiting"; });
+    var askBy = {}; waiting.forEach(function (a) { askBy[a.name] = a; });
+    var need = 0, tiles = r.students.map(function (s) {
+      var st = s.state || {}, cls = "", flag = "Working", fullHelp = 0, helpN = 0;
+      Object.keys(st.help || {}).forEach(function (k) { helpN++; if (st.help[k][0] >= st.help[k][1]) fullHelp++; });
+      var finished = st.handed || (st.n && st.done >= st.n);
+      if (askBy[s.name]) { cls = "ask"; flag = "Question on Q" + askBy[s.name].q; }
+      else if (s.away > 120 && !finished) { cls = "now"; flag = "Off the page " + mins(s.away); }
+      else if (s.idle >= IDLE && !finished) { cls = "now"; flag = "Idle " + mins(s.idle) + (st.done ? "" : ", no answer yet"); }
+      else if (fullHelp >= 2 && !finished) { cls = "now"; flag = "Full help on " + fullHelp + " questions"; }
+      else if (finished) { cls = "done"; flag = st.handed ? "Handed in" + (st.medal ? " · " + st.medal : "") : "All done" + (st.medal ? " · " + st.medal : ""); }
+      else if (helpN) flag = "Help opened on " + Object.keys(st.help).map(function (k) { return "Q" + k; }).join(", ");
+      if (cls === "now" || cls === "ask") need++;
+      var chips = hasObj ? '<div class="ch">' + WS.objectives.map(function (_, k) { var v = (st.obj || [])[k] || 0; return '<span class="c' + v + '">Obj ' + (k + 1) + '</span>'; }).join("") + '</div>' : "";
+      return '<div class="tile ' + cls + (s.away > 600 ? " off" : "") + '"><div class="tt"><span class="nm">' + esc(s.name) + '</span><span class="pt">' + (st.pts || 0) + ' pts</span></div>' +
+        chips + '<div class="wh">' + (finished ? "Q" + st.n + " of " + st.n : "On Q" + (st.q || 1) + " of " + (st.n || WS.qs.length)) + '</div><div class="fl">' + esc(flag) + '</div></div>';
+    });
+    $("sub").textContent = "Live window · " + r.group;
+    $("head").textContent = WS.title + " · " + r.students.length + " working · " + need + " need" + (need === 1 ? "s" : "") + " you now";
+    $("clock").textContent = "Open " + mins(Math.round((Date.now() - started) / 1000));
+    $("tiles").innerHTML = tiles.join("") || '<p class="none">Nobody has opened the worksheet yet. Students appear here as soon as they open it from the class link.</p>';
+    // Core objectives across the top: met, met with help, not yet
+    $("objs").innerHTML = !hasObj ? "" : WS.objectives.map(function (o, k) {
+      var c = [0, 0, 0]; r.students.forEach(function (s) { c[((s.state || {}).obj || [])[k] || 0]++; });
+      var t = r.students.length || 1, w = function (x) { return (100 * x / t) + "%"; };
+      return '<div class="card"><h2>Objective ' + (k + 1) + ': ' + esc(o.replace(/^Students can /, "")) + '</h2><div class="ob-bar"><i style="width:' + w(c[2]) + ';background:#1E7A46"></i><i style="width:' + w(c[1]) + ';background:#E0A458"></i></div>' +
+        '<div class="ob-n">' + c[2] + ' met · ' + c[1] + ' with help · ' + c[0] + ' not yet</div></div>';
+    }).join("");
+    // Questions: waiting first, newest last; replying keeps what you've typed while the page refreshes
+    var open = r.asks.filter(function (a) { return a.status !== "done"; });
+    $("qh").textContent = "Questions (" + waiting.length + " waiting)";
+    var keep = {}; document.querySelectorAll("#asks textarea").forEach(function (x) { keep[x.dataset.id] = x.value; });
+    var focus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id;
+    $("asks").innerHTML = open.length ? open.sort(function (a, b) { return (a.status === "waiting" ? 0 : 1) - (b.status === "waiting" ? 0 : 1) || a.id - b.id; }).map(function (a) {
+      return '<div class="qa' + (a.status === "waiting" ? "" : " old") + '"><div class="who">' + esc(a.name) + ' · Q' + a.q + ' · ' + mins(a.ago) + ' ago</div><div>' + esc(a.text) + '</div>' +
+        (a.status === "replied" ? '<div><b>You replied:</b> ' + esc(a.reply) + '</div>' : a.status === "coming" ? '<div><b>Coming over</b></div>' : "") +
+        '<textarea data-id="' + a.id + '" placeholder="Reply on their screen"></textarea><div class="b"><button class="btn" data-reply="' + a.id + '">Reply</button>' +
+        '<button class="btn ghost" data-coming="' + a.id + '">Coming over</button><button class="btn ghost" data-done="' + a.id + '">Done</button></div></div>';
+    }).join("") : '<p class="none">No questions yet. Students can send one from any question with “Ask the teacher”.</p>';
+    document.querySelectorAll("#asks textarea").forEach(function (x) { if (keep[x.dataset.id]) x.value = keep[x.dataset.id]; if (x.dataset.id === focus) x.focus(); });
+    // Which questions needed the most help
+    var by = {}; r.students.forEach(function (s) { var h = (s.state || {}).help || {}; Object.keys(h).forEach(function (k) { by[k] = by[k] || [0, 0]; by[k][0]++; if (h[k][0] >= h[k][1]) by[k][1]++; }); });
+    var ks = Object.keys(by).sort(function (a, b) { return by[b][0] - by[a][0]; });
+    $("helps").innerHTML = ks.length ? ks.map(function (k) { return '<p style="margin:0 0 4px;font-size:14px"><b>Q' + k + ':</b> ' + by[k][0] + ' student' + (by[k][0] === 1 ? "" : "s") + (by[k][1] ? ", " + by[k][1] + " needed the start" : "") + '</p>'; }).join("")
+      : '<p class="none">No help opened yet.</p>';
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var id = b.dataset.reply || b.dataset.coming || b.dataset.done;
+    if (id) {
+      var act = b.dataset.reply ? "reply" : b.dataset.coming ? "coming" : "done", args = { id: Number(id) };
+      if (act === "reply") { var ta = document.querySelector('#asks textarea[data-id="' + id + '"]'); args.text = ta ? ta.value.trim() : ""; if (!args.text) return ta && ta.focus(); ta.value = ""; }
+      b.disabled = true; call(act, args).then(poll, poll); return;
+    }
+    if (b.id === "close") {
+      if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to close and delete"; setTimeout(function () { b.dataset.arm = ""; b.textContent = "Close live window"; }, 4000); return; }
+      clearTimeout(timer); call("end").then(function () { gate("<h2>Live window closed</h2><p>Every name, note and question for this worksheet has been deleted. You can close this tab.</p>"); });
+    }
+  });
+})();
+</script>
+</body>
+</html>

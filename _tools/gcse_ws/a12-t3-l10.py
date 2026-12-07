@@ -120,3 +120,13 @@ WS = {
     "scheme": "Overflow example correct for this format (1). Underflow example correct for this format (1). A value with its correct closest normalised representation (1). Relative error correctly calculated as a percentage, dividing by the true value (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can calculate absolute and relative errors',
+ 'Students can explain overflow and underflow and store a large number as the closest possible value']
+CORE = {1: [1, 4, 5, 6, 7, 10], 2: [2, 3, 8, 9, 11]}
+HELP = {
+ 7: ['Absolute error is the difference between the true value and the stored value. Ignore the minus signs.', '0.2265625 − 0.22558594 = 0.00097656. Relative error = absolute error ÷ true value.', '<pre>relative error = 0.00097656 ÷ 0.22558594 × 100 = ___ %</pre>'],
+ 9: ['Use the binary from the question before: 10 1001 0001 0000 0000 0000 0000.', 'The mantissa holds 7 bits after the point, so keep the first 7 significant bits: 1010010. The point moves 26 places.', "<pre>Mantissa 0.1010010\nExponent 26 in 6-bit two's complement = ______</pre>"],
+}

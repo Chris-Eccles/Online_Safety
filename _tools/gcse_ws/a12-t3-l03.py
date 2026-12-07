@@ -105,3 +105,14 @@ WS = {
     "scheme": "Accurate self-assessment against the five mark points (1). Improved Customer, Booking and AssignedSeat with correct identifiers (1). Each change justified with the right reason (1). A specific self-check for next time, e.g. 'check every attribute can't be found through a key' (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can answer short data modelling questions on keys, assumptions and E-R diagrams in exam style',
+ 'Students can complete a fully normalised design for an exam scenario, showing the keys',
+ 'Students can explain design decisions and the problems that normalisation prevents']
+CORE = {1: [1, 2, 3, 4, 5, 7], 2: [9, 11], 3: [6, 8]}
+HELP = {
+ 9: ["Ask what isn't stored yet: who the customer is, which booking they made, and which seats are in it.", 'You need Customer, Booking and a relation that links a booking to each seat, because one booking can have many seats.', '<pre>Customer(CustomerID (key), FirstName, LastName, TelephoneNumber)\nBooking(BookingID (key), ___, ___)\nAssignedSeat(___, ___ (composite key))</pre>'],
+ 11: ['Team names and venue towns are repeated in every match. What do they really depend on?', 'HomeTeamName depends on HomeTeamID, AwayTeamName on AwayTeamID and VenueTown on VenueID. Home and away teams are both teams, so one Team relation is enough.', '<pre>Match(MatchID (key), MatchDate, HomeTeamID, AwayTeamID, VenueID)\nTeam(___ (key), ___)\nVenue(___ (key), ___)\nTeam to Match: one-to-___</pre>'],
+}

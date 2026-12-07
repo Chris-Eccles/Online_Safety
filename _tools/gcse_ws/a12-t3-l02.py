@@ -122,3 +122,14 @@ WS = {
     "scheme": "Starting table contains all three problems (1). Each step labelled with the dependency removed (1). Final relations have keys and foreign keys (1). Final design is in 3NF with no redundancy (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can state the rules for 1NF, 2NF and 3NF and spot which rule a relation breaks',
+ 'Students can normalise a relation to third normal form, keeping the foreign keys',
+ 'Students can describe the problems that normalisation prevents']
+CORE = {1: [1, 2, 3, 4, 5, 6], 2: [7, 9, 10], 3: [8, 13]}
+HELP = {
+ 7: ['The key is HireID. For each other attribute, ask: does it depend on HireID itself, or on something else in the table?', 'BikeModel depends on BikeID, and CustomerPhone depends on CustomerID. Those are transitive dependencies, so each moves to a new relation.', '<pre>Hire(HireID (key), HireDate, ___, ___)\nBike(BikeID (key), ___)\nCustomer(___ (key), CustomerPhone)</pre>'],
+ 10: ['The key is MemberID + ClassID. For each attribute, ask: does it need the whole key, part of it, or a non-key attribute?', 'MemberName needs only MemberID and ClassName needs only ClassID (partial dependencies). InstructorName depends on InstructorID (transitive).', '<pre>Booking(MemberID, ClassID (composite key))\nMember(MemberID (key), ___)\nClass(ClassID (key), ___, ___, Room)\nInstructor(___ (key), ___)</pre>'],
+}

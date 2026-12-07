@@ -121,3 +121,14 @@ WS = {
               "Explains leading zeros / why 8 bits must be shown (1). Shows a check by converting back to denary (1)."}]},
  ],
 }
+
+# Differentiation: lesson objectives, the core questions that show each one (every other question is stretch),
+# and "This is too hard" help ladders (nudge, hint, start). Each help step takes 1 point off that question.
+OBJECTIVES = ['Students can convert binary numbers of up to 8 bits into denary',
+ 'Students can convert denary numbers from 0 to 255 into 8-bit binary, showing their working',
+ 'Students can work out how many different values a number of bits can store']
+CORE = {1: [1, 2, 3, 5, 7, 11], 2: [4, 6, 8, 9], 3: [10, 15]}
+HELP = {
+ 8: ['Write the place values across the top: 128 64 32 16 8 4 2 1.', 'Start at 128. Does 128 fit into 200? Yes, so write 1 and take it away: 200 − 128 = 72. Carry on with 64.', '<pre>128  64  32  16   8   4   2   1\n  1   1   0   0   _   _   _   _\n200 − 128 = 72, 72 − 64 = 8, 8 − 8 = ___</pre>'],
+ 14: ['Try it by hand for 6: 6 MOD 2 = 0, 6 DIV 2 = 3, 3 MOD 2 = 1, and so on. The remainders give the bits from right to left.', 'Inside the loop: find number % 2, put it on the front of bits, then do number = number // 2.', '<pre>for i in range(8):\n    bits = str(number % 2) + bits\n    number = ___</pre>'],
+}
