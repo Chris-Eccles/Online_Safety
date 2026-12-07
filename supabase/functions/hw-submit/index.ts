@@ -459,7 +459,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
   if (fu) rowsCsv.push([hw.title, `${hw.year}${group}`, name, now.toISOString(), "", fu.kind === "stretch" ? "Stretch" : `${fu.num} follow-up`, "Follow-up",
     fu.kind === "stretch" ? "stretch" : "follow-up", fu.marks, fuDone.awarded, fuDone.by, fuDone.answer, fu.scheme, `${fuDone.feedback} (Gap closed: ${fuDone.closed})`, fuDone.pastes, fuDone.seconds]);
   if (rv) rv.results.forEach(r => rowsCsv.push([hw.title, `${hw.year}${group}`, name, p.firstAt, "", "Review", "Personal review", r.type, r.marks, r.awarded, r.by, r.answer, r.expected, r.feedback, r.pastes, r.seconds]));
-  const csv = "\ufeff" + [cols.map(csvCell).join(","), ...rowsCsv.map(r => r.map(csvCell).join(","))].join("\r\n");
+  const csv = String.fromCharCode(0xfeff) + [cols.map(csvCell).join(","), ...rowsCsv.map(r => r.map(csvCell).join(","))].join("\r\n");
 
   // The email is a student card: the headlines, a short read of the work, and anything that needs you. Full detail is in the files.
   const tile = (label: string, value: string, sub = "") => `<td style="padding:10px 12px;background:#EDF2F8;border-radius:8px;vertical-align:top;width:25%">
