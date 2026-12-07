@@ -43,6 +43,9 @@
     fix: "🔧 Diagnose and fix", teach: "🧑‍🏫 Teach it", analogy: "💡 Make an analogy", dump: "🧠 Brain dump", choose: "⚖️ Choose the best", debate: "🗣️ Both sides",
     odd: "🧩 Odd one out", sort: "🗂️ Sort it", order: "🔢 Put in order", cloze: "🔤 Fill the gaps", multi: "☑️ Select all that apply", graph: "📈 Read the graph", essay: "🖋️ 25-mark essay", code: "💻 Code it", binary: "🔢 Convert" };
   var AI = { code: 1, written: 1, spot: 1, fix: 1, rank: 1, examiner: 1, create: 1, odd: 1, choose: 1, debate: 1, essay: 1 };
+  // A written or code answer can be changed and checked again, up to CHECKS times; the server keeps the same count
+  var CHECKS = 3;
+  function locked(q, r) { return !!(r && r.final && !(q.type in AI && (r.tries || 0) < CHECKS)); }
   var OBJ = { rank: 1, examiner: 1, odd: 1, choose: 1, debate: 1, essay: 1 };   // answers kept as an object of fields
 
   // ---------- build ----------
@@ -224,7 +227,7 @@
     }
     if (t.dataset.timer) { startTimer(q, t); return; }
     if (t.dataset.mode) {
-      if (S.r[id] && S.r[id].final) return;
+      if (locked(q, S.r[id])) return;
       var ma = S.a[id] = S.a[id] || {}, was = essayMode(q), to = t.dataset.mode;
       if (was === to) return;
       if (to === "free" && !String(ma.text || "").trim()) ma.text = essayText(q);   // carry the frame's writing across
@@ -241,7 +244,7 @@
       S.a[id] = { history: ea.history, mode: ea.mode }; delete S.r[id]; save(); location.reload(); return;
     }
     if (t.dataset.up !== undefined || t.dataset.down !== undefined) {
-      if (S.r[id] && (S.r[id].tries >= 2 || S.r[id].final)) return;
+      if (locked(q, S.r[id])) return;
       var li = t.closest("li"), ol = li.parentNode;
       if (t.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
       if (t.dataset.down !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
@@ -332,7 +335,9 @@
     if ((q.type === "odd" || q.type === "choose" || q.type === "essay") && (S.a[id] || {}).pick == null) return setNote(id, q.type === "essay" ? "Choose an essay title first." : "Choose an option first.");
     if (q.type === "essay" && words < 120) return setNote(id, "Write your full essay first. Most 25-mark answers are 700 to 1,000 words.");
     if (words < 4) return setNote(id, "Write a full answer first.");
-    if (r.tries >= 1) return;
+    if (r.tries >= CHECKS) return;
+    var sent = JSON.stringify(q.type === "essay" ? { text: text, pick: (S.a[id] || {}).pick } : S.a[id]);
+    if (r.tries && r.sent === sent) return setNote(id, "Change your answer before checking it again.");
     // Only the answer is sent: the question, marks and mark scheme are looked up on the server
     var raw = q.type === "essay" ? { text: text, pick: (S.a[id] || {}).pick } : S.a[id];
     var me = (window.Abity && Abity.me()) || {};
@@ -343,9 +348,8 @@
       .then(function (x) {
         stop();
         var m = Math.max(0, Math.min(q.marks, Number(x.marks) || 0));   // the server's total, including the choice or examiner's-mark point
-        r.tries = (r.tries || 0) + 1; if (r.tries === 1) r.first = m; r.marks = m; r.feedback = x.feedback; r.improve = x.improve || [];
-        r.final = true; S.r[id] = r; save(); showFb(q); progress();
-        b.textContent = "Marked"; b.disabled = true;
+        r.tries = x.tries || (r.tries || 0) + 1; if (r.first == null) r.first = m; r.marks = m; r.feedback = x.feedback; r.improve = x.improve || [];
+        r.sent = sent; r.final = true; S.r[id] = r; save(); showFb(q); progress();
       })
       .catch(function (err) { stop(); setNote(id, err && err.message && !/fetch/i.test(err.message) ? err.message : "The marker couldn't be reached. Check your connection and try again."); b.textContent = old; b.disabled = false; });
   }
@@ -433,7 +437,11 @@
         (r.final ? "Try a different title." : "Or keep this mark and try a different title.") + '</span></div>';
     }
     el.innerHTML = h + "</div>";
-    if (r.final) {
+    if (r.final && !locked(q, r)) {   // marked, with checks left: the answer stays open to improve
+      var left = CHECKS - (r.tries || 0), gb = document.querySelector('[data-go="' + id + '"]');
+      if (gb) { gb.disabled = false; gb.textContent = "Check again (" + left + " left)"; }
+    }
+    if (locked(q, r)) {
       var b = document.querySelector('[data-go="' + id + '"]'); if (b) { b.disabled = true; b.textContent = q.type in AI ? "Marked" : "Checked"; }
       if (!(q.type in AI)) document.querySelectorAll("#box-" + id + " input[type=text], #box-" + id + " textarea").forEach(function (x) { x.readOnly = true; });
       document.querySelectorAll("#box-" + id + " select, #box-" + id + " .rank button, #box-" + id + " input[type=radio], #box-" + id + " input[type=checkbox]").forEach(function (x) { x.disabled = true; });
@@ -457,7 +465,7 @@
     all.forEach(function (q) { var r = S.r[q.id]; tot += q.marks; by[q.stage] = by[q.stage] || [0, 0]; by[q.stage][1] += q.marks;
       if (r && r.final) { got += r.marks; first += r.first != null ? r.first : r.marks; by[q.stage][0] += r.marks; } });
     var done = all.every(function (q) { return S.r[q.id] && S.r[q.id].final; });
-    if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. Each written and code answer gets one check.</p>'; return; }
+    if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. You can improve a written or code answer and check it again, up to ' + CHECKS + ' times.</p>'; return; }
     try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +

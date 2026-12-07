@@ -5,7 +5,7 @@
 //                    {page, id, token, answer, checks?} -> {results:[{id, max, marks, feedback, improve:[...]}]}
 //                    The question, marks, mark scheme and topic notes come from the server's mark bank (abity.mark_bank),
 //                    never from the browser. Only a signed-in device can ask, a worksheet only once its teacher has opened it,
-//                    and each device gets one check per worksheet question (three per prep question), recorded in
+//                    and each device gets three checks per question (worksheet or prep), recorded in
 //                    abity.ws_checks under a one-way hash. Answers that try to instruct the marker are not sent to the AI.
 // Env Sci has only a handful of users, so it gets a stronger model (Gemma 4 26B) that also suggests improvements.
 // Its use is added to the same daily total as abity.co.uk marking (abity.ai_usage), and it has its own small daily
@@ -173,14 +173,21 @@ async function gcseMark(req: Request, box: { neurons: number }) {
   if (!it) return json({ error: "Bad request." }, 400, cors);
   if (AUTO.includes(it.type)) return json({ error: "This question is checked on the page." }, 400, cors);
 
-  // One check per worksheet question, three per prep question, for each device
+  // Three checks per question for each device (Dec 2026: students improve an answer and check it again). The same
+  // answer sent again gets its last result back without using a check.
   const key = await sha("chk|" + token + "|" + page + "|" + id);
   const { data: prev } = await db.rpc("site_ws_check", { p_action: "get", p_key: key });
-  const maxTries = prep ? 3 : 1;
-  if (prev && prev.tries >= maxTries) return json({ results: [{ ...prev.result, already: true }] }, 200, cors);
+  const maxTries = 3;
   const A = aiAnswer(it, b.answer);
+  const ah = (await sha("ans|" + JSON.stringify(b.answer ?? null))).slice(0, 16);
+  const shown = (r: any, tries: number, extra: any = {}) => { const { ah: _a, ...rest } = r || {}; return { ...rest, tries, ...extra }; };
+  if (prev && (prev.tries >= maxTries || prev.result?.ah === ah))
+    return json({ results: [shown(prev.result, prev.tries, { already: true })] }, 200, cors);
   const total = A.aiMax + (it.type === "examiner" || it.type === "odd" ? 1 : 0);
-  const done = async (r: any) => { await db.rpc("site_ws_check", { p_action: "put", p_key: key, p_page: page, p_qid: id, p_result: r }); return json({ results: [r] }, 200, cors); };
+  const done = async (r: any) => {
+    await db.rpc("site_ws_check", { p_action: "put", p_key: key, p_page: page, p_qid: id, p_result: { ...r, ah } });
+    return json({ results: [shown(r, (prev?.tries || 0) + 1)] }, 200, cors);
+  };
   if (A.why.trim().split(/\s+/).filter(Boolean).length < 3) return json({ error: "Write a full answer first." }, 400, cors);
   // At most 80 AI checks per device per day
   const { data: devOk } = await db.rpc("site_hw_rate", { p_key: "gdev:" + await sha("dev|" + token), p_max: 80, p_mins: 1440 });
