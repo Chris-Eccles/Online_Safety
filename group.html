@@ -33,6 +33,40 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+
+  // Resume: load a worksheet saved with Finish later (on any device in this group) into this browser, then open it
+  function resumeButtons() {
+    [].forEach.call(document.querySelectorAll("[data-resume]"), function (b) {
+      b.onclick = function () {
+        var id = b.dataset.resume, f = b.nextElementSibling;
+        if (!f.hidden) { f.hidden = true; return; }
+        var had = false; try { var old = JSON.parse(localStorage.getItem("abity-gcse-ws-" + id) || "null"); had = !!(old && old.a && Object.keys(old.a).length); } catch (e) {}
+        f.innerHTML = '<label for="rc-' + esc(id) + '"><b>Type the code you picked</b></label>' +
+          '<div class="ws-rrow"><input id="rc-' + esc(id) + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"><button type="button" class="ws-rgo">Resume</button></div>' +
+          (had ? '<small>This replaces the answers already saved on this device for this worksheet.</small>' : "") + '<p class="ws-rmsg" role="status"></p>';
+        f.hidden = false;
+        var inp = f.querySelector("input"), go = f.querySelector(".ws-rgo"), msg = f.querySelector(".ws-rmsg");
+        inp.focus();
+        inp.onkeydown = function (e) { if (e.key === "Enter") go.click(); };
+        go.onclick = function () {
+          var code = inp.value.replace(/\s+/g, "").toLowerCase();
+          if (!/^[a-z0-9]{6,20}$/.test(code)) { msg.textContent = "Codes are at least 6 letters or numbers."; return; }
+          go.disabled = true; msg.textContent = "Looking…";
+          Abity.rpc("site_ws_load", { p_token: Abity.token(), p_page: id, p_code: code }).then(function (r) {
+            go.disabled = false;
+            if (r && r.ok && r.data) {
+              var S = {}; try { S = JSON.parse(localStorage.getItem("abity-gcse-ws-" + id) || "{}") || {}; } catch (e) {}
+              S.a = r.data.a || {}; S.r = r.data.r || {};
+              try { localStorage.setItem("abity-gcse-ws-" + id, JSON.stringify(S)); } catch (e) { msg.textContent = "This browser can't save work. Try another browser."; return; }
+              location.href = "/gcse/ws/" + id; return;
+            }
+            msg.textContent = { notfound: "No work saved with that code for this worksheet in your group. Check the code (it lasts 14 days).",
+              slow: "Too many tries. Wait ten minutes and try again.", signin: "Sign in with your class link first." }[r && r.reason] || "That didn't work. Try again.";
+          }).catch(function () { go.disabled = false; msg.textContent = "Can't connect. Check your internet and try again."; });
+        };
+      };
+    });
+  }
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-term]"); if (!t) return;
     var el = document.getElementById("term-" + t.dataset.term); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -92,13 +126,16 @@
                 var isNew = x.first && !done, when = x.o.at ? new Date(x.o.at) : null;
                 var href = x.o.prep ? "/gcse/" + x.l.id : "/gcse/ws/" + x.l.id;
                 var go = done ? "✓ Worksheet done · " + esc(done) : x.o.ws ? "Worksheet open · start →" : "Do the prep →";
-                return '<a class="ws-item' + (isNew ? " new" : "") + (done ? " done" : "") + '" href="' + esc(href) + '">' +
+                var card = '<a class="ws-item' + (isNew ? " new" : "") + (done ? " done" : "") + '" href="' + esc(href) + '">' +
                   (isNew ? '<span class="badge-new">' + (when && when.toDateString() === today ? "NEW · TODAY" : "NEW") + '</span>' : "") +
                   '<b>' + esc(x.l.focus) + '</b><small>Lesson ' + x.l.lesson + ' · ' + esc(x.l.topic) + '</small>' +
                   '<span class="ws-go">' + go + '</span></a>';
+                // An open worksheet can be resumed here with the code the student picked when they pressed Finish later
+                return x.o.ws && !done ? '<div class="ws-wrap">' + card + '<button type="button" class="ws-resume" data-resume="' + esc(x.l.id) + '">↩ Resume with my code</button><div class="ws-rform" hidden></div></div>' : card;
               }).join("") + '</div></section>';
           });
           $("feed").innerHTML = html;
+          resumeButtons();
         });
       }).catch(function () { $("feed").innerHTML = '<p class="err">Can\'t load your work. Check your connection and refresh.</p>'; });
       return;
