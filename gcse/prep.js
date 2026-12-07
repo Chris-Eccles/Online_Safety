@@ -714,10 +714,12 @@ function buildFpLab(L,k){const el=document.getElementById('lab'+k),M=L.m||8,E=L.
   draw()}
 
 /* Worksheet button: grey until the teacher opens the worksheet for this student's group */
+function isTeacher(){try{return !!(sessionStorage.getItem('abity-admin')||localStorage.getItem('abity-staff'))}catch(e){return false}}
 function wsButton(){const b=document.getElementById('wsbtn');if(!b||!D.ws)return;
   const shut=t=>{b.className='wsbtn shut';b.removeAttribute('href');b.title=t;b.setAttribute('aria-disabled','true')};
   const open=()=>{b.className='wsbtn open';b.href='/gcse/ws/'+D.slug;b.title='Open the worksheet';b.removeAttribute('aria-disabled')};
   shut('Your teacher opens the worksheet in the lesson');b.hidden=false;
+  if(isTeacher()){open();b.title='Teacher preview: open the worksheet';return}
   try{const tok=window.Abity&&Abity.token();if(!tok){shut('Sign in to abity.co.uk first');return}
     const chk=()=>Abity.rpc('site_course',{p_token:tok}).then(c=>{if(c&&c.ok&&(c.demo||(c.opened||[]).some(o=>o.kind==='ws'&&o.ref===D.slug)))open()}).catch(()=>{});
     chk();setInterval(()=>{if(!document.hidden&&b.classList.contains('shut'))chk()},20000);}catch(e){}}
@@ -734,6 +736,7 @@ S.sent=S.sent||{};
 var nameBar=document.createElement('div');nameBar.className='card namebar';nameBar.id='namebar';
 document.getElementById('main').before(nameBar);
 function drawNameBar(msg){
+  if(isTeacher()){document.getElementById('main').hidden=false;nameBar.innerHTML='<b>Teacher preview.</b> You are signed in to admin, so the whole prep and its worksheet are open and no progress emails are sent.';return}
   const m=me();
   if(!m||!m.token){document.getElementById('main').hidden=false;nameBar.innerHTML='<b>Open this prep from your class link</b> so your teacher can see when you have done it.';return}
   const n=m.name||'';
@@ -749,7 +752,7 @@ function drawNameBar(msg){
 }
 var sending=false;
 function milestone(){
-  if(!nameBar||!PREP_API)return;
+  if(!nameBar||!PREP_API||isTeacher())return;
   const m=me(),x=xp();if(!m||!m.token||sending)return;
   const level=x>=MAXXP?100:x>=MAXXP*0.75?75:x>=MAXXP*0.1?10:0;
   const todo=[10,75,100].filter(l=>l<=level&&!S.sent[l]);
