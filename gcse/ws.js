@@ -52,18 +52,9 @@
   var DIFF = !!(D.objectives && D.objectives.length);
   S.help = S.help || {};
   function steps(q) { return S.help[q.id] || 0; }
-  function worth(q) { return q.marks; }   // help steps are recorded for the teacher but no longer cost points
   function mkText(q) {
-    if (!DIFF) return q.marks + (q.marks === 1 ? " mark" : " marks");
-    return q.marks + (q.marks === 1 ? " pt" : " pts");
+    return q.marks + (q.marks === 1 ? " mark" : " marks");
   }
-  function ptsOf(q) { var r = S.r[q.id]; return r && r.final ? Math.round((r.marks / q.marks) * worth(q)) : 0; }
-  function totalPts() { return all.reduce(function (t, q) { return t + ptsOf(q); }, 0); }
-  // Target: students choose their own route through the questions, but the target only counts once every objective is met.
-  // A worksheet can set "target"; otherwise the old middle medal threshold is used, then the total.
-  function tgt() { return D.target || (D.medals && D.medals[1]) || all.reduce(function (t, q) { return t + q.marks; }, 0) || 1; }
-  function objsMet() { return objStatus().every(function (st) { return st > 0; }); }
-  function medalOf(p) { return p >= tgt() && objsMet() ? "Target met" : "Not met"; }
   // Each objective: 2 met, 1 met with support (the last help step was needed on one of its core questions), 0 not yet
   function objStatus() {
     return D.objectives.map(function (_, k) {
@@ -498,12 +489,8 @@
       document.querySelectorAll("#box-" + q.id + ' [data-l="' + i + '"], #box-' + q.id + ' [data-r="' + i + '"]').forEach(function (x) { x.classList.add("done"); }); });
   });
 
-  // ---------- points bar, help ladders, ask the teacher and the teacher's live window ----------
+  // ---------- help ladders, ask the teacher and the teacher's live window (no points: help steps are recorded only) ----------
   if (DIFF) {
-    $("prog").className = "prog pts-wrap";
-    $("prog").innerHTML = '<div class="pts-top"><b id="pts">0 pts</b><span id="medal" class="medal"></span><small id="pg-t"></small></div>' +
-      '<div class="pbar"><i id="pg"></i></div>' +
-      '<div class="plab"><span>Target: ' + tgt() + ' points with every objective met. Choose any questions to get there.</span></div>';
     all.forEach(function (q) { if (steps(q)) $("hl-" + q.id).innerHTML = helpHTML(q); });
   }
   function helpStep(q) {
@@ -520,9 +507,8 @@
   function liveState() {
     var first = all.filter(function (q) { return !(S.r[q.id] && S.r[q.id].final); })[0], help = {};
     all.forEach(function (q) { if (steps(q)) help[q.num] = [steps(q), q.help.length]; });
-    var p = totalPts();
     return { q: cur || (first ? first.num : all.length), n: all.length, done: all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length,
-      pts: p, gold: tgt(), medal: medalOf(p), help: help, obj: objStatus(), handed: !!(S.h && S.h.stage === "done") };
+      help: help, obj: objStatus(), handed: !!(S.h && S.h.stage === "done") };
   }
   function live(active, ask) {
     if (!LIVE) return;
@@ -595,14 +581,10 @@
     var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
     $("pg-t").textContent = done + " of " + all.length + " done";
     if (DIFF) {
-      var p = totalPts(), met = medalOf(p) === "Target met", g = tgt();
-      $("pts").textContent = p + " / " + g + " pts";
-      $("medal").textContent = met ? "🎯 Target met" : p >= g ? "Meet every objective to hit the target" : "";
-      $("medal").className = "medal" + (met ? " gold" : "");
-      $("pg").style.width = Math.min(100, 100 * p / g) + "%";
       objStatus().forEach(function (st, k) { var el = $("obs-" + (k + 1)); if (el) { el.textContent = st === 2 ? "✓ Done" : st === 1 ? "✓ With help" : ""; el.className = "ob-s s" + st; } });
       live(true);
-    } else $("pg").style.width = (100 * done / all.length) + "%";
+    }
+    $("pg").style.width = (100 * done / all.length) + "%";
     summary();
   }
   function summary() {
@@ -613,7 +595,6 @@
     if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. You can improve a written or code answer and check it again, up to ' + CHECKS + ' times.</p>'; return; }
     try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
-      (DIFF ? '<p style="margin:4px 0 10px"><b>' + totalPts() + ' of ' + tgt() + ' points</b>: ' + (medalOf(totalPts()) === "Target met" ? "target met" : "target not met yet") + '</p>' : '') +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
     handin();
@@ -652,7 +633,7 @@
       all.forEach(function (q) { if (S.a[q.id] != null) answers[q.id] = S.a[q.id];
         if (q.type === "code" && window.CodeBox) code[q.id] = CodeBox.status(q.id) || "";
         if (q.type === "match" && S.r[q.id]) matches[q.id] = S.r[q.id].marks; });
-      var diff = DIFF ? { pts: totalPts(), medal: medalOf(totalPts()), help: liveState().help,
+      var diff = DIFF ? { help: liveState().help,
         obj: D.objectives.map(function (o, k) { return { t: o, qs: all.filter(function (q) { return q.core === k + 1; }).map(function (q) { return q.num; }) }; }),
         asks: ASKS.map(function (a) { return { q: a.q, text: a.text, reply: a.reply || (a.status === "coming" ? "(came over)" : "") }; }) } : null;
       send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, assist: document.documentElement.classList.contains("a11y-assist"), code: code, diff: diff } });

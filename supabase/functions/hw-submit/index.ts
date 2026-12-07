@@ -448,7 +448,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
     follow_up: fu ? { kind: fu.kind, question_number: fu.num, set_by: fu.source, task: fu.prompt, max_marks: fu.marks, mark_scheme: fu.scheme,
       student_answer: fuDone.answer, awarded: fuDone.awarded, marked_by: fuDone.by, markers: fuDone.markers || [], feedback: fuDone.feedback, gap_closed: fuDone.closed,
       pastes: fuDone.pastes, seconds: fuDone.seconds } : null,
-    lesson: p.diff ? { objectives: objs, points: p.diff.pts, medal: p.diff.medal,
+    lesson: p.diff ? { objectives: objs,
       help_opened: Object.entries(p.diff.help).map(([q, v]) => ({ question: Number(q), steps: v[0], of: v[1] })), asked_teacher: p.diff.asks } : null,
     personal_review: rv ? { remembered: rvGot, of: rv.results.length, questions: rv.results.map(r => ({ from: r.id.split(":")[1], question: r.question, max_marks: r.marks, awarded: r.awarded, student_answer: r.answer, marked_by: r.by })) } : null,
   };
@@ -495,7 +495,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
     <p style="margin:0 0 12px;font-size:13px;color:#475569">Paste tries (blocked unless assistive tools on): ${pastes} · Assistive tools: ${p.assist ? "used" : "not used"} · Marked by one AI marker (Gemma 4)</p>
     ${objs ? `<div style="margin:0 0 12px"><b>Lesson objectives</b><ul style="margin:4px 0 0;padding-left:18px">${objs.map(o =>
       `<li>${esc(o.objective.replace(/^Students can /, ""))}: <b style="color:${o.status === "met" ? "#15803d" : o.status === "met with help" ? "#b45309" : "#b91c1c"}">${o.status}</b> (${o.marks}/${o.of})</li>`).join("")}</ul>
-      <p style="margin:6px 0 0;font-size:13px;color:#475569">Points ${p.diff!.pts}${p.diff!.medal ? ` · ${esc(p.diff!.medal)}` : ""} · Help opened: ${Object.keys(p.diff!.help).length ? Object.entries(p.diff!.help).map(([q, v]) => `Q${q} (${v[0]} of ${v[1]} steps)`).join(", ") : "none"}</p>
+      <p style="margin:6px 0 0;font-size:13px;color:#475569">Help opened: ${Object.keys(p.diff!.help).length ? Object.entries(p.diff!.help).map(([q, v]) => `Q${q} (${v[0]} of ${v[1]} steps)`).join(", ") : "none"}</p>
       ${p.diff!.asks.length ? `<p style="margin:6px 0 0;font-size:13px"><b>Asked you:</b> ${p.diff!.asks.map(a => `Q${a.q}: “${esc(a.text)}”${a.reply ? ` → ${esc(a.reply)}` : ""}`).join("; ")}</p>` : ""}</div>` : ""}
     ${attention.length ? `<div style="border:2px solid #d97706;border-radius:8px;padding:10px 14px;background:#fffbeb"><b>Needs you</b><ul style="margin:6px 0 0;padding-left:18px">${attention.join("")}</ul></div>` : ""}
     <p style="color:#64748b;font-size:12px;margin-top:14px">Full breakdown in the attached JSON (drop it into the offline dashboard) and CSV (Excel). Scores are the first hand-in; the follow-up is separate.</p></div>`;
