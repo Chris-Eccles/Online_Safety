@@ -52,14 +52,9 @@
   var DIFF = !!(D.objectives && D.objectives.length);
   S.help = S.help || {};
   function steps(q) { return S.help[q.id] || 0; }
-  function worth(q) { return steps(q) ? Math.max(1, q.marks - steps(q)) : q.marks; }
   function mkText(q) {
-    if (!DIFF) return q.marks + (q.marks === 1 ? " mark" : " marks");
-    return steps(q) ? "Worth " + worth(q) + " of " + q.marks + " pts" : q.marks + (q.marks === 1 ? " pt" : " pts");
+    return q.marks + (q.marks === 1 ? " mark" : " marks");
   }
-  function ptsOf(q) { var r = S.r[q.id]; return r && r.final ? Math.round((r.marks / q.marks) * worth(q)) : 0; }
-  function totalPts() { return all.reduce(function (t, q) { return t + ptsOf(q); }, 0); }
-  function medalOf(p) { var m = D.medals || []; return p >= m[2] ? "Gold" : p >= m[1] ? "Silver" : p >= m[0] ? "Bronze" : ""; }
   // Each objective: 2 met, 1 met with support (the last help step was needed on one of its core questions), 0 not yet
   function objStatus() {
     return D.objectives.map(function (_, k) {
@@ -71,16 +66,14 @@
   }
   function extraBtns(q) {
     if (!DIFF) return "";
-    return (q.help ? '<button type="button" class="btn ghost hbtn" data-help="' + q.id + '"' + (steps(q) >= q.help.length ? " hidden" : "") + '>' + helpLabel(q) + '</button>' : "") +
-      '<button type="button" class="btn ghost abtn" data-ask="' + q.id + '">✋ Ask the teacher</button>';
+    return (q.help ? '<button type="button" class="btn ghost hbtn" data-help="' + q.id + '"' + (steps(q) >= q.help.length ? " hidden" : "") + '>' + helpLabel(q) + '</button>' : "");
   }
   function helpLabel(q) { var k = steps(q), L = q.help.length === 3 ? ["This is too hard", "I need a hint", "Show me the start"] : ["This is too hard", "Show me the start"]; return L[Math.min(k, L.length - 1)]; }
   var HELP_NAMES = ["Think about it", "Hint", "Start like this"];
   function helpHTML(q) {
     var k = steps(q); if (!k) return "";
     var names = q.help.length === 3 ? HELP_NAMES : [HELP_NAMES[0], HELP_NAMES[2]];
-    return q.help.slice(0, k).map(function (h, i) { return '<div class="hstep"><b>' + names[i] + ':</b> ' + h + '</div>'; }).join("") +
-      '<p class="note" style="margin:4px 0 0">Each help step takes 1 point off this question. It is still worth ' + worth(q) + '.</p>';
+    return q.help.slice(0, k).map(function (h, i) { return '<div class="hstep"><b>' + names[i] + ':</b> ' + h + '</div>'; }).join("");
   }
 
   // ---------- build ----------
@@ -99,11 +92,7 @@
           : (q.tag ? '<span class="qtag">' + esc(q.tagText || TAGS[q.tag]) + '</span>' : "")) +
         '<div class="qh"><span>' + n + '. ' + q.q + '</span><span class="mk" id="mk-' + q.id + '">' + mkText(q) + '</span></div>' +
         (q.stem ? '<div class="stem">' + q.stem + '</div>' : "") + (q.timer ? timerHTML(q) : "") + body(q) +
-        (DIFF ? '<div class="helps" id="hl-' + q.id + '"></div>' + (q.type === "match" ? '<div class="row-btns">' + extraBtns(q) + '</div>' : "") +
-          '<div class="askbox" id="ak-' + q.id + '" hidden><label for="akt-' + q.id + '">Private question to your teacher about question ' + n + '</label>' +
-          '<textarea id="akt-' + q.id + '" maxlength="400" rows="2" placeholder="What are you stuck on?"></textarea>' +
-          '<div class="row-btns"><button type="button" class="btn" data-asksend="' + q.id + '">Send</button><span class="note" id="akn-' + q.id + '"></span></div></div>' +
-          '<div class="asks" id="ar-' + q.id + '"></div>' : "") +
+        (DIFF ? '<div class="helps" id="hl-' + q.id + '"></div>' + (q.type === "match" ? '<div class="row-btns">' + extraBtns(q) + '</div>' : "") : "") +
         '<div id="fb-' + q.id + '"></div></div>';
     });
   });
@@ -257,8 +246,6 @@
     var box = t.closest(".q"); if (!box) return;
     var id = box.id.slice(4), q = byId(id);
     if (t.dataset.help) { helpStep(q); return; }
-    if (t.dataset.ask) { var ab = $("ak-" + id); ab.hidden = !ab.hidden; if (!ab.hidden) $("akt-" + id).focus(); return; }
-    if (t.dataset.asksend) { askSend(q, t); return; }
     if (t.closest(".tfn") && t.dataset.v !== undefined) {
       if (S.r[id]) return;
       var row = t.closest(".row"), i = Number(row.dataset.i);
@@ -502,13 +489,8 @@
       document.querySelectorAll("#box-" + q.id + ' [data-l="' + i + '"], #box-' + q.id + ' [data-r="' + i + '"]').forEach(function (x) { x.classList.add("done"); }); });
   });
 
-  // ---------- points bar, help ladders, ask the teacher and the teacher's live window ----------
+  // ---------- help ladders, ask the teacher and the teacher's live window (no points: help steps are recorded only) ----------
   if (DIFF) {
-    var M = D.medals, G = M[2] || 1, at = function (v) { return Math.min(100, 100 * v / G) + "%"; };
-    $("prog").className = "prog pts-wrap";
-    $("prog").innerHTML = '<div class="pts-top"><b id="pts">0 pts</b><span id="medal" class="medal"></span><small id="pg-t"></small></div>' +
-      '<div class="pbar"><i id="pg"></i><s style="left:' + at(M[0]) + '"></s><s style="left:' + at(M[1]) + '"></s></div>' +
-      '<div class="plab"><span class="b">Bronze ' + M[0] + '</span><span class="s">Silver ' + M[1] + '</span><span class="g">Gold ' + M[2] + '</span></div>';
     all.forEach(function (q) { if (steps(q)) $("hl-" + q.id).innerHTML = helpHTML(q); });
   }
   function helpStep(q) {
@@ -525,9 +507,8 @@
   function liveState() {
     var first = all.filter(function (q) { return !(S.r[q.id] && S.r[q.id].final); })[0], help = {};
     all.forEach(function (q) { if (steps(q)) help[q.num] = [steps(q), q.help.length]; });
-    var p = totalPts();
     return { q: cur || (first ? first.num : all.length), n: all.length, done: all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length,
-      pts: p, gold: D.medals[2], medal: medalOf(p), help: help, obj: objStatus(), handed: !!(S.h && S.h.stage === "done") };
+      help: help, obj: objStatus(), handed: !!(S.h && S.h.stage === "done") };
   }
   function live(active, ask) {
     if (!LIVE) return;
@@ -545,25 +526,54 @@
     }, 5000);
     setTimeout(function () { live(true); }, 500);
   }
-  function askSend(q, b) {
-    var ta = $("akt-" + q.id), t = ta.value.trim();
-    if (!LIVE) return ($("akn-" + q.id).textContent = "Open this worksheet from your class link to ask your teacher.");
-    if (t.length < 3) return ($("akn-" + q.id).textContent = "Type your question first.");
-    b.disabled = true; lastSent = 0;
-    Abity.rpc("site_ws_live", { p_token: me0.token, p_page: D.slug, p_name: me0.name, p_state: liveState(), p_active: true, p_ask: { q: q.num, text: t } })
-      .then(function (r) { b.disabled = false; if (!r || !r.ok) throw new Error(); lastSent = Date.now(); ASKS = r.asks || []; ta.value = ""; $("ak-" + q.id).hidden = true; showAsks(); })
-      .catch(function () { b.disabled = false; $("akn-" + q.id).textContent = "That didn't send. Check your connection and try again."; });
+  function askSend(b) {
+    var ta = $("ask-t"), note = $("ask-n"), t = ta.value.trim();
+    if (!LIVE) return (note.textContent = "Open this worksheet from your class link to ask your teacher.");
+    if (t.length < 3) return (note.textContent = "Type your question first.");
+    b.disabled = true; lastSent = 0; note.textContent = "";
+    Abity.rpc("site_ws_live", { p_token: me0.token, p_page: D.slug, p_name: me0.name, p_state: liveState(), p_active: true, p_ask: { q: Number($("ask-q").value) || 1, text: t } })
+      .then(function (r) { b.disabled = false; if (!r || !r.ok) throw new Error(); lastSent = Date.now(); ASKS = r.asks || []; ta.value = ""; note.textContent = "Sent. Only your teacher can see this."; showAsks(); })
+      .catch(function () { b.disabled = false; note.textContent = "That didn't send. Check your connection and try again."; });
   }
   function showAsks() {
-    all.forEach(function (q) {
-      var el = $("ar-" + q.id); if (!el) return;
-      var mine = ASKS.filter(function (a) { return a.q === q.num; });
-      el.innerHTML = mine.map(function (a) {
-        return '<div class="ask s-' + a.status + '"><div><b>You asked:</b> ' + esc(a.text) + '</div><div class="ans">' +
-          (a.status === "waiting" ? "Sent. Only your teacher can see this." : a.status === "coming" ? "🙋 Your teacher is coming over." :
-           a.reply ? "<b>Your teacher:</b> " + esc(a.reply) : "Your teacher has seen this.") + '</div></div>';
-      }).join("");
-    });
+    var el = $("ask-list"), btn = $("ask-btn"); if (!btn) return;
+    btn.classList.toggle("has", ASKS.some(function (a) { return a.status === "coming" || a.reply; }));
+    if (el) el.innerHTML = ASKS.map(function (a) {
+      return '<div class="ask s-' + a.status + '"><div><b>Q' + a.q + ':</b> ' + esc(a.text) + '</div><div class="ans">' +
+        (a.status === "waiting" ? "Sent. Only your teacher can see this." : a.status === "coming" ? "🙋 Your teacher is coming over." :
+         a.reply ? "<b>Your teacher:</b> " + esc(a.reply) : "Your teacher has seen this.") + '</div></div>';
+    }).join("");
+  }
+  // One "Ask the teacher" button, next to Finish later. The question it is about defaults to the one the student is on.
+  function askButton() {
+    var css = document.createElement("style");
+    css.textContent = "#ask-btn{position:fixed;bottom:22px;z-index:9997;border:2px solid var(--navy,#1E3A5F);border-radius:999px;padding:10px 18px;background:#fff;color:var(--navy,#1E3A5F);font:700 .95rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}" +
+      "#ask-btn.has::after{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#DC2626;margin-left:8px;vertical-align:middle}" +
+      "#ask-btn:focus-visible,#ask-box button:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}" +
+      "#ask-box{position:fixed;right:18px;bottom:84px;z-index:9999;width:380px;max-width:calc(100vw - 32px);max-height:70vh;overflow:auto;background:#fff;color:#1F2937;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:1rem system-ui,sans-serif}" +
+      "#ask-box h2{font-size:1.15rem;margin:0 0 8px}#ask-box label{font-weight:700;font-size:.95rem}#ask-box select{margin:0 0 10px 6px;font:inherit;padding:4px 6px;border-radius:8px}" +
+      "#ask-box textarea{width:100%;box-sizing:border-box;min-height:70px}#ask-box .row{display:flex;gap:8px;margin-top:10px}" +
+      "#ask-box .row button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--navy,#1E3A5F);font-weight:700;cursor:pointer;background:#fff;color:var(--navy,#1E3A5F)}" +
+      "#ask-box .row button.go{background:var(--navy,#1E3A5F);color:#fff}#ask-n{min-height:1.2em;font-size:.9rem;margin-top:8px;color:#475569}#ask-list{display:grid;gap:6px;margin-top:10px}";
+    document.head.appendChild(css);
+    var btn = document.createElement("button"); btn.id = "ask-btn"; btn.type = "button"; btn.textContent = "✋ Ask the teacher";
+    document.body.appendChild(btn);
+    function place() { var fl = $("fl-btn"); btn.style.right = (fl ? 84 + fl.offsetWidth + 10 : 84) + "px"; }
+    place(); window.addEventListener("resize", place);
+    function close() { var b = $("ask-box"); if (b) b.remove(); btn.focus(); }
+    btn.onclick = function () {
+      if ($("ask-box")) return close();
+      var on = cur || (all.filter(function (q) { return !(S.r[q.id] && S.r[q.id].final); })[0] || all[all.length - 1]).num;
+      var box = document.createElement("div"); box.id = "ask-box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-labelledby", "ask-h");
+      box.innerHTML = '<h2 id="ask-h">Ask the teacher</h2><label for="ask-q">About question</label><select id="ask-q">' +
+        all.map(function (q) { return '<option value="' + q.num + '"' + (q.num === on ? " selected" : "") + '>' + q.num + '</option>'; }).join("") + '</select>' +
+        '<textarea id="ask-t" maxlength="400" placeholder="What are you stuck on? Only your teacher sees this."></textarea>' +
+        '<div class="row"><button type="button" id="ask-x">Close</button><button type="button" class="go" id="ask-go">Send</button></div><div id="ask-n" role="status"></div><div id="ask-list"></div>';
+      document.body.appendChild(box);
+      $("ask-x").onclick = close; $("ask-go").onclick = function () { askSend(this); };
+      box.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+      showAsks(); $("ask-t").focus();
+    };
   }
 
   // ---------- progress and summary ----------
@@ -571,12 +581,10 @@
     var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
     $("pg-t").textContent = done + " of " + all.length + " done";
     if (DIFF) {
-      var p = totalPts(), m = medalOf(p), g = D.medals[2] || 1;
-      $("pts").textContent = p + " pts"; $("medal").textContent = m; $("medal").className = "medal " + m.toLowerCase();
-      $("pg").style.width = Math.min(100, 100 * p / g) + "%";
       objStatus().forEach(function (st, k) { var el = $("obs-" + (k + 1)); if (el) { el.textContent = st === 2 ? "✓ Done" : st === 1 ? "✓ With help" : ""; el.className = "ob-s s" + st; } });
       live(true);
-    } else $("pg").style.width = (100 * done / all.length) + "%";
+    }
+    $("pg").style.width = (100 * done / all.length) + "%";
     summary();
   }
   function summary() {
@@ -587,7 +595,6 @@
     if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. You can improve a written or code answer and check it again, up to ' + CHECKS + ' times.</p>'; return; }
     try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
-      (DIFF ? '<p style="margin:4px 0 10px"><b>' + totalPts() + ' points</b>' + (medalOf(totalPts()) ? ': ' + medalOf(totalPts()) : '') + '</p>' : '') +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
     handin();
@@ -626,7 +633,7 @@
       all.forEach(function (q) { if (S.a[q.id] != null) answers[q.id] = S.a[q.id];
         if (q.type === "code" && window.CodeBox) code[q.id] = CodeBox.status(q.id) || "";
         if (q.type === "match" && S.r[q.id]) matches[q.id] = S.r[q.id].marks; });
-      var diff = DIFF ? { pts: totalPts(), medal: medalOf(totalPts()), help: liveState().help,
+      var diff = DIFF ? { help: liveState().help,
         obj: D.objectives.map(function (o, k) { return { t: o, qs: all.filter(function (q) { return q.core === k + 1; }).map(function (q) { return q.num; }) }; }),
         asks: ASKS.map(function (a) { return { q: a.q, text: a.text, reply: a.reply || (a.status === "coming" ? "(came over)" : "") }; }) } : null;
       send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, assist: document.documentElement.classList.contains("a11y-assist"), code: code, diff: diff } });
@@ -679,6 +686,7 @@
     try { localStorage.removeItem(KEY); localStorage.removeItem("abity-gcse-done-" + D.slug); } catch (err) {} location.reload();
   };
   finishLater();
+  if (DIFF) askButton();
 
   // Finish later: the student picks a code and this worksheet's answers and checks are saved under it (no name) for
   // 14 days. On another device signed in to the same group, Resume on the class page loads them back.

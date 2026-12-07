@@ -126,11 +126,11 @@ body{background:#F4F6F9}
       else if (s.away > 120 && !finished) { cls = "now"; flag = "Off the page " + mins(s.away); }
       else if (s.idle >= IDLE && !finished) { cls = "now"; flag = "Idle " + mins(s.idle) + (st.done ? "" : ", no answer yet"); }
       else if (fullHelp >= 2 && !finished) { cls = "now"; flag = "Full help on " + fullHelp + " questions"; }
-      else if (finished) { cls = "done"; flag = st.handed ? "Handed in" + (st.medal ? " · " + st.medal : "") : "All done" + (st.medal ? " · " + st.medal : ""); }
+      else if (finished) { cls = "done"; flag = st.handed ? "Handed in" : "All done"; }
       else if (helpN) flag = "Help opened on " + Object.keys(st.help).map(function (k) { return "Q" + k; }).join(", ");
       if (cls === "now" || cls === "ask") need++;
       var chips = hasObj ? '<div class="ch">' + WS.objectives.map(function (_, k) { var v = (st.obj || [])[k] || 0; return '<span class="c' + v + '">Obj ' + (k + 1) + '</span>'; }).join("") + '</div>' : "";
-      return '<div class="tile ' + cls + (s.away > 600 ? " off" : "") + '"><div class="tt"><span class="nm">' + esc(s.name) + '</span><span class="pt">' + (st.pts || 0) + ' pts</span></div>' +
+      return '<div class="tile ' + cls + (s.away > 600 ? " off" : "") + '"><div class="tt"><span class="nm">' + esc(s.name) + '</span></div>' +
         chips + '<div class="wh">' + (finished ? "Q" + st.n + " of " + st.n : "On Q" + (st.q || 1) + " of " + (st.n || WS.qs.length)) + '</div><div class="fl">' + esc(flag) + '</div></div>';
     });
     $("sub").textContent = "Live window · " + r.group;
