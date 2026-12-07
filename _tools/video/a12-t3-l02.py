@@ -9,7 +9,7 @@ def s1(t, c):
     v.text((W // 2, 150), "Normalisation", 54, ORANGE, write=(t - 0.2) / 1.6)
     v.line((300, 192), (660, 192), ORANGE, 2, 1, (t - 1.2) / 1.0)
     v.text((W // 2, 232), "First, second and third normal form", 26, GREY, fade(t, 1.4))
-    for i, it in enumerate(["1.  The problems normalisation fixes", "2.  1NF: no repeating groups", "3.  2NF: no partial dependencies", "4.  3NF: no non-key dependencies"]):
+    for i, it in enumerate(["1.  Redundancy and the three anomalies", "2.  1NF: no repeating groups", "3.  2NF: no partial dependencies", "4.  3NF: no non-key dependencies"]):
         v.text((290, 296 + i * 38), it, 24, WHITE, fade(t, c[1] + i * 0.8), anchor="lm")
     v.text((W // 2, 500), "AQA A Level Computer Science · 4.10.3", 18, GREY, fade(t, 1.4) * 0.8)
     return v
@@ -17,17 +17,20 @@ def s1(t, c):
 LINES = [["7", "Pen", "0.50", "3"], ["7", "Ruler", "1.20", "1"], ["8", "Pen", "0.50", "10"], ["9", "Pen", "0.50", "2"]]
 def s2(t, c):
     v = Canvas(); v.title("Why normalise?", fade(t, 0))
-    up = t >= c[1] + 2.5
+    up = t >= c[2] + 2.8; gone = t >= c[4] + 2.0
     rows = [r[:] for r in LINES]
     if up: rows[0][2] = "0.60"
-    v.table(250, 90, ["OrderID", "Product", "Price", "Qty"], rows, [110, 130, 110, 110], a=fade(t, c[0]),
-            cellcol=lambda r, i: (GREEN if up and r == 0 and i == 2 else RED if up and r in (2, 3) and i == 2 else YELLOW if t >= c[0] + 3 and i == 2 and rows[r][1] == "Pen" else None))
-    pts = [("Data stored more than once wastes space.", c[1] - 0.01, WHITE),
-           ("Change one copy and miss another: two prices for one pen.", c[1] + 2.5, RED),
-           ("A new product can't be stored until someone orders it.", c[2], WHITE),
-           ("Delete order 7 and you may lose the only record of a product.", c[3], WHITE)]
-    for i, (s_, st, col) in enumerate(pts): v.text((W // 2, 280 + i * 38), s_, 21, col, fade(t, st))
-    v.text((W // 2, 470), "Normalisation: split relations so each fact is stored in exactly one place.", 21, GREEN, fade(t, c[4]))
+    v.table(250, 82, ["OrderID", "Product", "Price", "Qty"], rows, [110, 130, 110, 110], a=fade(t, c[0]),
+            rowa=[1 - 0.75 * ease((t - c[4] - 2.0) / .6) if r < 2 else 1 for r in range(4)],
+            cellcol=lambda r, i: (RED if gone and r == 1 else GREEN if up and r == 0 and i == 2 else RED if up and r in (2, 3) and i == 2 else
+                                  YELLOW if t >= c[1] and i == 2 and LINES[r][1] == "Pen" else None))
+    pts = [("Redundancy", "the same fact stored more than once wastes space", c[1], YELLOW),
+           ("Update anomaly", "change one copy, miss another: two prices for one pen", c[2], RED),
+           ("Insertion anomaly", "a new product can't be added until someone orders it", c[3], ORANGE),
+           ("Deletion anomaly", "delete order 7 and the only record of the ruler goes too", c[4], RED)]
+    for i, (h, d, st, col) in enumerate(pts):
+        y = 270 + i * 40; v.text((290, y), h, 22, col, fade(t, st), anchor="rm"); v.text((310, y), d, 20, WHITE, fade(t, st + .3), anchor="lm")
+    v.text((W // 2, 470), "Normalisation removes all of these: each fact stored in exactly one place.", 21, GREEN, fade(t, c[5]))
     return v
 
 def s3(t, c):
@@ -100,12 +103,13 @@ def s8(t, c):
     return v
 
 SCENES = {
- 1: (s1, ["Normalisation.", "First, the problems it fixes.", "Then first normal form,", "second normal form,", "and third normal form."]),
+ 1: (s1, ["Normalisation.", "First, redundancy and the three anomalies it causes.", "Then first normal form,", "second normal form,", "and third normal form."]),
  2: (s2, ["This shop stores every order line in one table, price included. The pen's price appears three times.",
-          "That wastes space. And when pens go up, every copy has to change. Miss one, and the table holds two prices for one pen.",
-          "A new product can't be added until someone orders it.",
-          "Delete an order, and you might lose the only record of a product.",
-          "Normalisation fixes this by storing each fact in exactly one place."]),
+          "That's data redundancy: the same fact stored more than once, which wastes space.",
+          "It also causes an update anomaly. When pens go up, every copy has to change. Miss one, and the table holds two prices for one pen.",
+          "Then there's the insertion anomaly. A new product can't be added until someone orders it, because every row needs an order.",
+          "And the deletion anomaly. Delete order seven, and the only record of the ruler goes with it.",
+          "Normalisation removes all of these by storing each fact in exactly one place."]),
  3: (s3, ["First normal form: no repeating groups.", "Order seven lists three products in a single cell.",
           "A list in one cell is hard to search, count or change.",
           "So give each product its own row. Every cell now holds a single value.",
@@ -129,7 +133,7 @@ SCENES = {
           "AQA tested this in twenty twenty two. A single-attribute identifier is not one of the rules.",
           "Every attribute depends on the key, the whole key, and nothing but the key."]),
  8: (s8, ["One exam warning. You'll often be asked to describe a problem with a database that isn't normalised.",
-          "Just naming the problem scores nothing. Data inconsistency, or update anomalies, on their own: no marks.",
+          "So in the exam, you need more than the name. Writing update anomaly, or data inconsistency, on its own scores nothing.",
           "Say what goes wrong. The price is stored in many rows, so every copy must change. Miss one, and two rows disagree.",
           "In twenty twenty four, fewer than half of students got this mark.",
           "Now try the dependency lab on the prep page."]),
