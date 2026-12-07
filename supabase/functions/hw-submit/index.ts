@@ -9,18 +9,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { norm, quickMatch } from "./hw-core.js";
 import { AUTO, aiAnswer, autoMark, codeChecks, steers } from "./ws-core.ts";
 
-// Three independent markers from different model families (Science department rule): if the first two agree the mark
-// stands; if not, the third marks it and the mark two of them agree on stands; if all three differ, the teacher moderates.
-// Chosen to fit Cloudflare's free 10,000 neurons a day: marker 1 also writes the feedback; markers 2 and 3 return marks only,
-// and marker 3 only sees the answers the first two disagree on.
-const MARKERS = ["@cf/meta/llama-3.1-8b-instruct-fp8-fast", "@cf/ibm-granite/granite-4.0-h-micro", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
-const AI_MODEL = MARKERS[0];
+// One strong marker (Dec 2026), replacing the three small ones (Llama 8B, Granite micro, Mistral Small) whose votes
+// let correct answers be marked down. Gemma 4 26B marks and writes the feedback; if it can't, the answer is flagged
+// for the teacher to check. It is a thinking model, so thinking is switched off (it used up the reply allowance).
+const AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const MARKERS = [AI_MODEL];
 // Neurons per million tokens [input, output] (Cloudflare price list, Nov 2026)
-const RATES: Record<string, [number, number]> = {
-  "@cf/meta/llama-3.1-8b-instruct-fp8-fast": [4119, 34868],
-  "@cf/ibm-granite/granite-4.0-h-micro": [1542, 10158],
-  "@cf/mistralai/mistral-small-3.1-24b-instruct": [31876, 50488],
-};
+const RATES: Record<string, [number, number]> = { [AI_MODEL]: [9091, 27273] };
 // Daily cap for this site's own marking (the free allowance is 10,000 for the whole Cloudflare account, which other
 // Workers share). Past it, written answers are flagged for the teacher instead of failing.
 const DAILY_BUDGET = 8000;
@@ -92,7 +87,8 @@ async function aiJSON(hw: any, system: string, user: string, schema: any, exampl
   if (hw._aiOff) throw new Error("daily AI budget reached");
   const body: any = {
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
-    response_format: { type: "json_schema", json_schema: schema }, temperature: 0, max_tokens: maxTokens,
+    response_format: { type: "json_schema", json_schema: schema }, temperature: 0, max_tokens: Math.max(maxTokens, 700),
+    chat_template_kwargs: { enable_thinking: false },
   };
   const url = `https://api.cloudflare.com/client/v4/accounts/${Deno.env.get("CF_ACCOUNT_ID")}/ai/run/${model}`;
   const run = async (retry: boolean) => {
@@ -111,7 +107,7 @@ async function aiJSON(hw: any, system: string, user: string, schema: any, exampl
   try { return await run(false); }
   catch (e: any) {
     if (!e.schema) throw e;
-    delete body.response_format;
+    delete body.response_format; delete body.chat_template_kwargs;
     body.messages[0].content += " Reply with JSON only, no other text. Format: " + example;
     return await run(true);
   }
@@ -156,41 +152,20 @@ async function markerRun(model: string, hw: any, items: Item[], withFeedback: bo
   return byId;
 }
 
-// Moderated marking: markers 1 and 2 mark independently; where they differ the third marks; two matching marks stand;
-// three different marks go to the teacher (the middle mark is shown meanwhile). If a marker is down, the next one stands in.
+// One marker, with a second try if its reply is unusable. Anything still unmarked is flagged for the teacher to check.
 async function moderate(hw: any, items: Item[]): Promise<Record<string, Verdict>> {
   const out: Record<string, Verdict> = {};
   if (!items.length) return out;
-  const runs: { model: string; res: Record<string, { marks: number; feedback: string }> }[] = [];
-  const first = await Promise.allSettled([markerRun(MARKERS[0], hw, items, true), markerRun(MARKERS[1], hw, items, false)]);
-  first.forEach((r, i) => { if (r.status === "fulfilled") runs.push({ model: MARKERS[i], res: r.value }); else console.error("marker failed", MARKERS[i], String(r.reason).slice(0, 200)); });
-  // a marker is down: the third stands in for it (writing the feedback if marker 1 was the one that failed)
-  let thirdUsed = false;
-  if (runs.length < 2 && !hw._aiOff) {
-    thirdUsed = true;
-    try { const res = await markerRun(MARKERS[2], hw, items, !runs.some(r => r.model === MARKERS[0])); runs.push({ model: MARKERS[2], res }); }
-    catch (e) { console.error("marker failed", MARKERS[2], String(e).slice(0, 200)); }
+  let res: Record<string, { marks: number; feedback: string }> = {};
+  for (let i = 0; i < 2 && !hw._aiOff; i++) {
+    const todo = items.filter(it => !res[it.id]);
+    if (!todo.length) break;
+    try { res = { ...res, ...await markerRun(AI_MODEL, hw, todo, true) }; } catch (e) { console.error("marker failed", AI_MODEL, String(e).slice(0, 200)); }
   }
-  // the third marker only looks at the answers the first two disagree on
-  const disputed = items.filter(it => runs.length >= 2 && runs[0].res[it.id] && runs[1].res[it.id] && runs[0].res[it.id].marks !== runs[1].res[it.id].marks);
-  let third: Record<string, { marks: number; feedback: string }> = {};
-  if (disputed.length && !thirdUsed) { try { third = await markerRun(MARKERS[2], hw, disputed, false); } catch (e) { console.error("third marker failed", String(e).slice(0, 200)); } }
-  const feedbackFor = (id: string) => (runs.find(r => r.res[id]?.feedback) || { res: {} as any }).res[id]?.feedback || "";
   for (const it of items) {
-    const got = runs.map(r => ({ model: r.model, v: r.res[it.id] })).filter(x => x.v);
-    if (third[it.id]) got.push({ model: MARKERS[2], v: third[it.id] });
-    const markers = got.map(g => ({ model: short(g.model), marks: g.v.marks }));
-    const fb = feedbackFor(it.id);
-    if (!got.length) { out[it.id] = { marks: 0, feedback: "This one wasn't marked automatically. Your teacher will check it.", by: "needs checking", markers, decision: hw._aiOff ? "daily AI limit reached" : "no marker available" }; continue; }
-    if (got.length === 1) { out[it.id] = { marks: got[0].v.marks, feedback: fb || "Your teacher will check this mark.", by: "needs checking", markers, decision: "only one marker available" }; continue; }
-    const [a, b] = got;
-    if (a.v.marks === b.v.marks) { out[it.id] = { marks: a.v.marks, feedback: fb, by: "AI (2 agreed)", markers, decision: "first two markers agreed" }; continue; }
-    const c = got[2];
-    if (c && (c.v.marks === a.v.marks || c.v.marks === b.v.marks)) {
-      out[it.id] = { marks: c.v.marks, feedback: fb, by: "AI (2 of 3)", markers, decision: "third marker settled it" }; continue;
-    }
-    const sorted = got.map(g => g.v.marks).sort((x, y) => x - y), mid = sorted[Math.floor((sorted.length - 1) / 2)];
-    out[it.id] = { marks: mid, feedback: fb, by: "needs moderation", markers, decision: c ? "all three markers differ" : "markers differ and no third marker" };
+    const v = res[it.id];
+    if (!v) { out[it.id] = { marks: 0, feedback: "This one wasn't marked automatically. Your teacher will check it.", by: "needs checking", markers: [], decision: hw._aiOff ? "daily AI limit reached" : "the marker couldn't mark it" }; continue; }
+    out[it.id] = { marks: v.marks, feedback: v.feedback, by: "AI", markers: [{ model: short(AI_MODEL), marks: v.marks }], decision: "marked by Gemma 4" };
   }
   return out;
 }
@@ -440,7 +415,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
     left_page_count: p.away, accessibility_tools_used: p.assist, pastes_total: pastes,
     score, percent: pct, needs_checking: needs, needs_moderation: toModerate.length > 0, sections: bySection,
     summary: card,
-    marking: { method: "Three AI markers: two independent marks, a third where they differ, teacher moderation if all three differ", models: MARKERS.map(short),
+    marking: { method: "One AI marker (Gemma 4 26B); anything it couldn't mark is flagged for the teacher", models: MARKERS.map(short),
       neurons_this_request: Math.round(hw._usage?.neurons || 0), ai_limit_reached: !!hw._aiOff },
     questions: results.map(r => ({ number: r.num, id: r.id, section: r.section, type: r.type, question: r.question, max_marks: r.marks,
       awarded: r.awarded, marked_by: r.by, markers: r.markers || [], decision: r.decision || "", student_answer: r.answer, expected: r.expected,
@@ -490,7 +465,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
       <td style="vertical-align:top;width:50%"><b style="color:#b45309">To work on</b>${li(card.weaknesses)}</td></tr></table>
     <p style="margin:10px 0"><b>Next step:</b> ${esc(card.next_step)}</p>
     <table style="width:100%;font-size:13px;margin:6px 0 12px">${secRows}</table>
-    <p style="margin:0 0 12px;font-size:13px;color:#475569">Paste tries (blocked unless assistive tools on): ${pastes} · Assistive tools: ${p.assist ? "used" : "not used"} · Marked by three AI markers${toModerate.length ? "" : " with no disagreements left"}</p>
+    <p style="margin:0 0 12px;font-size:13px;color:#475569">Paste tries (blocked unless assistive tools on): ${pastes} · Assistive tools: ${p.assist ? "used" : "not used"} · Marked by one AI marker (Gemma 4)</p>
     ${attention.length ? `<div style="border:2px solid #d97706;border-radius:8px;padding:10px 14px;background:#fffbeb"><b>Needs you</b><ul style="margin:6px 0 0;padding-left:18px">${attention.join("")}</ul></div>` : ""}
     <p style="color:#64748b;font-size:12px;margin-top:14px">Full breakdown in the attached JSON (drop it into the offline dashboard) and CSV (Excel). Scores are the first hand-in; the follow-up is separate.</p></div>`;
 

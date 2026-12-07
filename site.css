@@ -125,3 +125,12 @@ footer a{color:var(--muted);font-weight:600}
 .ws-item.new{border:2px solid var(--navy);box-shadow:inset 6px 0 0 var(--navy)}
 .ws-item.done .ws-go{color:var(--ok)}
 .badge-new{grid-column:1 / -1;justify-self:start;background:#fbbf24;color:#0f172a;font-size:12px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:2px 10px;margin-bottom:4px}
+/* Resume a worksheet saved with Finish later (class page) */
+.ws-wrap{display:grid;gap:6px}
+.ws-resume{justify-self:end;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.ws-resume:focus-visible,.ws-rgo:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.ws-rform{background:var(--navy-soft,#EDF2F8);border-radius:12px;padding:12px 14px}
+.ws-rrow{display:flex;gap:8px;margin:6px 0}
+.ws-rrow input{flex:1;padding:9px;border:2px solid #CBD5E1;border-radius:10px;font:1.05rem ui-monospace,monospace;letter-spacing:.08em}
+.ws-rgo{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+.ws-rmsg{margin:6px 0 0;color:#B91C1C;font-size:.92rem;min-height:1em}

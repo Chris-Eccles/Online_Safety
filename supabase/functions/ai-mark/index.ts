@@ -5,7 +5,7 @@
 //                    {page, id, token, answer, checks?} -> {results:[{id, max, marks, feedback, improve:[...]}]}
 //                    The question, marks, mark scheme and topic notes come from the server's mark bank (abity.mark_bank),
 //                    never from the browser. Only a signed-in device can ask, a worksheet only once its teacher has opened it,
-//                    and each device gets one check per worksheet question (three per prep question), recorded in
+//                    and each device gets three checks per question (worksheet or prep), recorded in
 //                    abity.ws_checks under a one-way hash. Answers that try to instruct the marker are not sent to the AI.
 // Env Sci has only a handful of users, so it gets a stronger model (Gemma 4 26B) that also suggests improvements.
 // Its use is added to the same daily total as abity.co.uk marking (abity.ai_usage), and it has its own small daily
@@ -15,9 +15,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { AUTO, aiAnswer, codeChecks, steers } from "./ws-core.ts";
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
-const FALLBACK = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";   // used if Gemma errors or gives an unreadable reply
+// One strong marker only (Dec 2026): the old Llama 8B backup misread correct answers, and it was marking most checks
+// because Gemma kept failing. If Gemma can't answer, the student is asked to try again rather than get a weaker mark.
 // Neurons per million tokens, input and output (Cloudflare price list, Nov 2026)
-const RATES: Record<string, [number, number]> = { [MODEL]: [9091, 27273], [FALLBACK]: [4119, 34868] };
+const RATES: Record<string, [number, number]> = { [MODEL]: [9091, 27273] };
 const DAILY_BUDGET = 8000;                         // shared with hw-submit: nothing runs past this
 const ENV_DAILY_CAP = 3000;                        // Env Sci's own share (about 130 marked answers a day: prep and worksheets)
 const ENV_ORIGINS = ["https://env.abity.co.uk"];
@@ -47,7 +48,11 @@ async function overBudget() { const { data } = await db.rpc("site_ai_usage", { p
 // One Workers AI call. Returns the model's raw reply and records the neurons used.
 async function runAI(box: { neurons: number }, messages: { role: string; content: string }[], schema: unknown, maxTokens: number, temperature = 0, model = MODEL) {
   const url = `https://api.cloudflare.com/client/v4/accounts/${Deno.env.get("CF_ACCOUNT_ID")}/ai/run/${model}`;
-  const body: any = { messages, temperature, max_tokens: maxTokens };
+  // Gemma 4 is a thinking model: left on, it spent the whole token allowance thinking and replied with nothing
+  // ("Unexpected end of JSON input" on most checks, Dec 2026). Thinking off, with room to spare.
+  const gemma = model === MODEL;
+  const body: any = { messages, temperature, max_tokens: gemma ? Math.max(maxTokens, 700) : maxTokens };
+  if (gemma) body.chat_template_kwargs = { enable_thinking: false };
   if (schema) body.response_format = { type: "json_schema", json_schema: schema };
   const call = async () => {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
@@ -59,11 +64,16 @@ async function runAI(box: { neurons: number }, messages: { role: string; content
       const inTok = Number(j?.usage?.prompt_tokens) || Math.ceil(JSON.stringify(messages).length / 4);
       const outTok = Number(j?.usage?.completion_tokens) || Math.ceil(JSON.stringify(out ?? "").length / 4);
       const rate = RATES[model]; box.neurons += (inTok * rate[0] + outTok * rate[1]) / 1e6;
+      if (out == null || (typeof out === "string" && !out.trim()))
+        throw new Error("empty reply, finish " + (j?.choices?.[0]?.finish_reason ?? "?") + ", " + outTok + " tokens");
       return out;
     } finally { clearTimeout(t); }
   };
   try { return await call(); }
-  catch (e: any) { if (!schema || !e.retry) throw e; delete body.response_format; return await call(); }   // JSON mode can fail: once more without it
+  catch (e: any) {   // JSON mode (or the thinking switch) can be refused: once more without them
+    if (!e.retry || (!schema && !body.chat_template_kwargs)) throw e;
+    delete body.response_format; delete body.chat_template_kwargs; return await call();
+  }
 }
 
 async function envMark(req: Request, box: { neurons: number }, gcse = false) {
@@ -118,7 +128,7 @@ async function envMark(req: Request, box: { neurons: number }, gcse = false) {
     return JSON.parse(m ? m[0] : x);
   };
   let data: any = null;
-  for (const model of [MODEL, FALLBACK]) {
+  for (const model of [MODEL, MODEL]) {   // a second try if the first reply is empty or unreadable
     try { data = parse(await runAI(box, msgs, schema, Math.min(1500, (essay ? 400 : 150) + 220 * items.length), 0, model)); if (data) break; }
     catch (e) { console.error("marker failed", model, String(e).slice(0, 200)); data = null; }
   }
@@ -163,14 +173,21 @@ async function gcseMark(req: Request, box: { neurons: number }) {
   if (!it) return json({ error: "Bad request." }, 400, cors);
   if (AUTO.includes(it.type)) return json({ error: "This question is checked on the page." }, 400, cors);
 
-  // One check per worksheet question, three per prep question, for each device
+  // Three checks per question for each device (Dec 2026: students improve an answer and check it again). The same
+  // answer sent again gets its last result back without using a check.
   const key = await sha("chk|" + token + "|" + page + "|" + id);
   const { data: prev } = await db.rpc("site_ws_check", { p_action: "get", p_key: key });
-  const maxTries = prep ? 3 : 1;
-  if (prev && prev.tries >= maxTries) return json({ results: [{ ...prev.result, already: true }] }, 200, cors);
+  const maxTries = 3;
   const A = aiAnswer(it, b.answer);
+  const ah = (await sha("ans|" + JSON.stringify(b.answer ?? null))).slice(0, 16);
+  const shown = (r: any, tries: number, extra: any = {}) => { const { ah: _a, ...rest } = r || {}; return { ...rest, tries, ...extra }; };
+  if (prev && (prev.tries >= maxTries || prev.result?.ah === ah))
+    return json({ results: [shown(prev.result, prev.tries, { already: true })] }, 200, cors);
   const total = A.aiMax + (it.type === "examiner" || it.type === "odd" ? 1 : 0);
-  const done = async (r: any) => { await db.rpc("site_ws_check", { p_action: "put", p_key: key, p_page: page, p_qid: id, p_result: r }); return json({ results: [r] }, 200, cors); };
+  const done = async (r: any) => {
+    await db.rpc("site_ws_check", { p_action: "put", p_key: key, p_page: page, p_qid: id, p_result: { ...r, ah } });
+    return json({ results: [shown(r, (prev?.tries || 0) + 1)] }, 200, cors);
+  };
   if (A.why.trim().split(/\s+/).filter(Boolean).length < 3) return json({ error: "Write a full answer first." }, 400, cors);
   // At most 80 AI checks per device per day
   const { data: devOk } = await db.rpc("site_hw_rate", { p_key: "gdev:" + await sha("dev|" + token), p_max: 80, p_mins: 1440 });
@@ -217,7 +234,7 @@ async function gcseMark(req: Request, box: { neurons: number }) {
     return JSON.parse(m ? m[0] : x);
   };
   let data: any = null;
-  for (const model of [MODEL, FALLBACK]) {
+  for (const model of [MODEL, MODEL]) {   // a second try if the first reply is empty or unreadable
     try { data = parse(await runAI(box, msgs, schema, Math.min(1500, (essay ? 400 : 150) + 220), 0, model)); if (data) break; }
     catch (e) { console.error("marker failed", model, String(e).slice(0, 200)); data = null; }
   }

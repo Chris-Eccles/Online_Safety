@@ -87,7 +87,7 @@ def build(lid):
 <main>
   <div class="intro">
     <p>{ws.get("intro", "")}</p>
-    <p class="note">{marks} marks · about {getattr(M, "MINUTES", 45)} minutes. Quick questions are checked straight away. Written and code answers get one check from an AI examiner, which tells you what to improve. Your answers save in this browser.</p>
+    <p class="note">{marks} marks · about {getattr(M, "MINUTES", 45)} minutes. Quick questions are checked straight away. Written and code answers get up to three checks from an AI examiner, which tells you what to improve each time. Your answers save in this browser.</p>
   </div>
   <div id="ws"></div>
   <div class="summary" id="summary"></div>

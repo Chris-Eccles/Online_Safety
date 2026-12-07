@@ -43,6 +43,9 @@
     fix: "🔧 Diagnose and fix", teach: "🧑‍🏫 Teach it", analogy: "💡 Make an analogy", dump: "🧠 Brain dump", choose: "⚖️ Choose the best", debate: "🗣️ Both sides",
     odd: "🧩 Odd one out", sort: "🗂️ Sort it", order: "🔢 Put in order", cloze: "🔤 Fill the gaps", multi: "☑️ Select all that apply", graph: "📈 Read the graph", essay: "🖋️ 25-mark essay", code: "💻 Code it", binary: "🔢 Convert" };
   var AI = { code: 1, written: 1, spot: 1, fix: 1, rank: 1, examiner: 1, create: 1, odd: 1, choose: 1, debate: 1, essay: 1 };
+  // A written or code answer can be changed and checked again, up to CHECKS times; the server keeps the same count
+  var CHECKS = 3;
+  function locked(q, r) { return !!(r && r.final && !(q.type in AI && (r.tries || 0) < CHECKS)); }
   var OBJ = { rank: 1, examiner: 1, odd: 1, choose: 1, debate: 1, essay: 1 };   // answers kept as an object of fields
 
   // ---------- build ----------
@@ -224,7 +227,7 @@
     }
     if (t.dataset.timer) { startTimer(q, t); return; }
     if (t.dataset.mode) {
-      if (S.r[id] && S.r[id].final) return;
+      if (locked(q, S.r[id])) return;
       var ma = S.a[id] = S.a[id] || {}, was = essayMode(q), to = t.dataset.mode;
       if (was === to) return;
       if (to === "free" && !String(ma.text || "").trim()) ma.text = essayText(q);   // carry the frame's writing across
@@ -241,7 +244,7 @@
       S.a[id] = { history: ea.history, mode: ea.mode }; delete S.r[id]; save(); location.reload(); return;
     }
     if (t.dataset.up !== undefined || t.dataset.down !== undefined) {
-      if (S.r[id] && (S.r[id].tries >= 2 || S.r[id].final)) return;
+      if (locked(q, S.r[id])) return;
       var li = t.closest("li"), ol = li.parentNode;
       if (t.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
       if (t.dataset.down !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
@@ -332,7 +335,9 @@
     if ((q.type === "odd" || q.type === "choose" || q.type === "essay") && (S.a[id] || {}).pick == null) return setNote(id, q.type === "essay" ? "Choose an essay title first." : "Choose an option first.");
     if (q.type === "essay" && words < 120) return setNote(id, "Write your full essay first. Most 25-mark answers are 700 to 1,000 words.");
     if (words < 4) return setNote(id, "Write a full answer first.");
-    if (r.tries >= 1) return;
+    if (r.tries >= CHECKS) return;
+    var sent = JSON.stringify(q.type === "essay" ? { text: text, pick: (S.a[id] || {}).pick } : S.a[id]);
+    if (r.tries && r.sent === sent) return setNote(id, "Change your answer before checking it again.");
     // Only the answer is sent: the question, marks and mark scheme are looked up on the server
     var raw = q.type === "essay" ? { text: text, pick: (S.a[id] || {}).pick } : S.a[id];
     var me = (window.Abity && Abity.me()) || {};
@@ -343,9 +348,8 @@
       .then(function (x) {
         stop();
         var m = Math.max(0, Math.min(q.marks, Number(x.marks) || 0));   // the server's total, including the choice or examiner's-mark point
-        r.tries = (r.tries || 0) + 1; if (r.tries === 1) r.first = m; r.marks = m; r.feedback = x.feedback; r.improve = x.improve || [];
-        r.final = true; S.r[id] = r; save(); showFb(q); progress();
-        b.textContent = "Marked"; b.disabled = true;
+        r.tries = x.tries || (r.tries || 0) + 1; if (r.first == null) r.first = m; r.marks = m; r.feedback = x.feedback; r.improve = x.improve || [];
+        r.sent = sent; r.final = true; S.r[id] = r; save(); showFb(q); progress();
       })
       .catch(function (err) { stop(); setNote(id, err && err.message && !/fetch/i.test(err.message) ? err.message : "The marker couldn't be reached. Check your connection and try again."); b.textContent = old; b.disabled = false; });
   }
@@ -433,7 +437,11 @@
         (r.final ? "Try a different title." : "Or keep this mark and try a different title.") + '</span></div>';
     }
     el.innerHTML = h + "</div>";
-    if (r.final) {
+    if (r.final && !locked(q, r)) {   // marked, with checks left: the answer stays open to improve
+      var left = CHECKS - (r.tries || 0), gb = document.querySelector('[data-go="' + id + '"]');
+      if (gb) { gb.disabled = false; gb.textContent = "Check again (" + left + " left)"; }
+    }
+    if (locked(q, r)) {
       var b = document.querySelector('[data-go="' + id + '"]'); if (b) { b.disabled = true; b.textContent = q.type in AI ? "Marked" : "Checked"; }
       if (!(q.type in AI)) document.querySelectorAll("#box-" + id + " input[type=text], #box-" + id + " textarea").forEach(function (x) { x.readOnly = true; });
       document.querySelectorAll("#box-" + id + " select, #box-" + id + " .rank button, #box-" + id + " input[type=radio], #box-" + id + " input[type=checkbox]").forEach(function (x) { x.disabled = true; });
@@ -457,7 +465,7 @@
     all.forEach(function (q) { var r = S.r[q.id]; tot += q.marks; by[q.stage] = by[q.stage] || [0, 0]; by[q.stage][1] += q.marks;
       if (r && r.final) { got += r.marks; first += r.first != null ? r.first : r.marks; by[q.stage][0] += r.marks; } });
     var done = all.every(function (q) { return S.r[q.id] && S.r[q.id].final; });
-    if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. Each written and code answer gets one check.</p>'; return; }
+    if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. You can improve a written or code answer and check it again, up to ' + CHECKS + ' times.</p>'; return; }
     try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
@@ -491,7 +499,7 @@
     var again = h.stage === "done";
     box.innerHTML = (again ? '<h2 style="margin-bottom:6px">Handed in ✓</h2><p>Your teacher has your work' + (h.score != null ? ' (' + h.score + ' / ' + h.total + ')' : '') + '.' +
         (h.fuMark != null ? ' Your ' + (h.fuKind === "stretch" ? "stretch" : "follow-up") + ' task: ' + h.fuMark + ' / ' + h.fuMarks + '.' : '') + ' You can improve your answers and hand in again.</p>'
-      : '<h2 style="margin-bottom:6px">Hand in</h2><p>Handing in as <b>' + esc(me.name) + '</b>. Your answers are marked again by three AI examiners and sent to your teacher.</p>') +
+      : '<h2 style="margin-bottom:6px">Hand in</h2><p>Handing in as <b>' + esc(me.name) + '</b>. Your answers are marked again by the AI examiner and sent to your teacher.</p>') +
       '<p><button class="btn" id="hi-go"' + (h.busy ? " disabled" : "") + '>' + (h.busy ? "Handing in… (up to a minute)" : again ? "Hand in again" : "Hand in to my teacher") + '</button></p><p class="note" id="hi-note"></p>';
     $("hi-go").onclick = function () {
       var answers = {}, code = {}, matches = {};
@@ -547,5 +555,54 @@
     if (e.target.dataset.arm !== "1") { e.target.dataset.arm = "1"; e.target.textContent = "Click again to clear every answer"; setTimeout(function () { e.target.dataset.arm = ""; e.target.textContent = "Start again"; }, 3000); return; }
     try { localStorage.removeItem(KEY); localStorage.removeItem("abity-gcse-done-" + D.slug); } catch (err) {} location.reload();
   };
+  finishLater();
+
+  // Finish later: the student picks a code and this worksheet's answers and checks are saved under it (no name) for
+  // 14 days. On another device signed in to the same group, Resume on the class page loads them back.
+  function finishLater() {
+    var css = document.createElement("style");
+    css.textContent = "#fl-btn{position:fixed;right:84px;bottom:22px;z-index:9997;border:0;border-radius:999px;padding:12px 18px;background:var(--navy,#1E3A5F);color:#fff;font:700 .95rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}" +
+      "#fl-btn:focus-visible,#fl-box button:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}" +
+      "#fl-back{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9998}" +
+      "#fl-box{position:fixed;right:18px;bottom:84px;z-index:9999;width:360px;max-width:calc(100vw - 32px);background:#fff;color:#1F2937;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:1rem system-ui,sans-serif}" +
+      "#fl-box h2{font-size:1.15rem;margin:0 0 6px}#fl-box p{margin:0 0 10px}#fl-box input{width:100%;box-sizing:border-box;padding:10px;border:2px solid #CBD5E1;border-radius:10px;font:1.1rem ui-monospace,monospace;letter-spacing:.08em}" +
+      "#fl-box .row{display:flex;gap:8px;margin-top:12px}#fl-box .row button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--navy,#1E3A5F);font-weight:700;cursor:pointer;background:#fff;color:var(--navy,#1E3A5F)}" +
+      "#fl-box .row button.go{background:var(--navy,#1E3A5F);color:#fff}#fl-box .msg{min-height:1.2em;color:#B91C1C;font-size:.9rem;margin-top:8px}";
+    document.head.appendChild(css);
+    var btn = document.createElement("button");
+    btn.id = "fl-btn"; btn.type = "button"; btn.textContent = "💾 Finish later";
+    document.body.appendChild(btn);
+    function close() { var a = $("fl-back"), b = $("fl-box"); if (a) a.remove(); if (b) b.remove(); btn.focus(); }
+    btn.onclick = function () {
+      if ($("fl-box")) return close();
+      var back = document.createElement("div"); back.id = "fl-back"; back.onclick = close;
+      var box = document.createElement("div"); box.id = "fl-box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-labelledby", "fl-h");
+      box.innerHTML = '<h2 id="fl-h">Finish later</h2><p>Make up a code you will remember: at least 6 letters or numbers, no spaces. ' +
+        'To carry on, sign in on any device with your class link, then press <b>Resume</b> on this worksheet and type the code. It keeps for 14 days.</p>' +
+        '<label for="fl-code" style="font-weight:700">Your code</label><input id="fl-code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">' +
+        '<div class="msg" id="fl-msg" role="status"></div><div class="row"><button type="button" id="fl-no">Cancel</button><button type="button" class="go" id="fl-go">Save my work</button></div>';
+      document.body.appendChild(back); document.body.appendChild(box);
+      var inp = $("fl-code"); inp.focus();
+      $("fl-no").onclick = close;
+      box.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); if (e.key === "Enter") $("fl-go").click(); });
+      $("fl-go").onclick = function () {
+        var code = inp.value.replace(/\s+/g, "").toLowerCase(), msg = $("fl-msg"), go = $("fl-go");
+        if (!/^[a-z0-9]{6,20}$/.test(code)) { msg.textContent = "Use at least 6 letters or numbers, with no spaces or symbols."; return; }
+        var tok = window.Abity && Abity.token();
+        if (!tok) { msg.textContent = "Open this worksheet from your class link first, then try again."; return; }
+        go.disabled = true; go.textContent = "Saving…"; msg.textContent = "";
+        Abity.rpc("site_ws_save", { p_token: tok, p_page: D.slug, p_code: code, p_data: { a: S.a, r: S.r } }).then(function (r) {
+          go.disabled = false; go.textContent = "Save my work";
+          if (r && r.ok) {
+            box.innerHTML = '<h2 id="fl-h">Saved ✓</h2><p>Your code is <b style="font-family:ui-monospace,monospace;font-size:1.15rem">' + esc(code) + '</b>. Write it down.</p>' +
+              '<p>To carry on: sign in with your class link, find this worksheet on your class page, press <b>Resume</b> and type the code.</p><div class="row"><button type="button" class="go" id="fl-ok">Done</button></div>';
+            $("fl-ok").onclick = close; $("fl-ok").focus(); return;
+          }
+          msg.textContent = { taken: "Someone in your group already uses that code. Pick a different one.", code: "Use at least 6 letters or numbers, with no spaces or symbols.",
+            signin: "Open this worksheet from your class link first, then try again.", big: "Your work is too big to save. Ask your teacher." }[r && r.reason] || "It couldn't be saved. Try again.";
+        }).catch(function () { go.disabled = false; go.textContent = "Save my work"; msg.textContent = "Can't connect. Check your internet and try again."; });
+      };
+    };
+  }
   }
 })();
