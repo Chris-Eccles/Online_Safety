@@ -6,7 +6,7 @@ const norm = s => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
    Accepted answers are separated by "|". Spaces, case and a trailing full stop are ignored; numbers match
    in any equivalent form (0.75, .75, 3/4); a binary pattern with leading zeros or a point must match exactly. */
 const splitAccepted = v => (Array.isArray(v) ? v : String(v ?? "").split("|")).map(x => String(x).trim()).filter(Boolean).slice(0, 12);
-const quickNorm = s => String(s ?? "").normalize("NFKC").replace(/[\u2212\u2012\u2013\u2014]/g, "-").replace(/\s+/g, "").replace(/\.$/, "").toLowerCase();
+const quickNorm = s => String(s ?? "").normalize("NFKC").replace(new RegExp("[" + String.fromCharCode(0x2212, 0x2012, 0x2013, 0x2014) + "]", "g"), "-").replace(/\s+/g, "").replace(/\.$/, "").toLowerCase();
 function quickNum(s) {
   let m;
   if ((m = s.match(/^([+-]?)(\d+)\/(\d+)$/))) { const d = Number(m[3]); return d ? (m[1] === "-" ? -1 : 1) * Number(m[2]) / d : NaN; }
@@ -28,7 +28,7 @@ function quickMatch(given, accepted) {
 }
 
 function parseHomework(text) {
-  const lines = String(text || "").replace(/\r/g, "").replace(/\u00a0/g, " ").replace(/\t/g, "    ").split("\n");
+  const lines = String(text || "").replace(/\r/g, "").replace(new RegExp(String.fromCharCode(0xa0), "g"), " ").replace(/\t/g, "    ").split("\n");
   const hw = { title: "", spec: "", intro: "", sections: [] };
   const warnings = [];
   let section = null, q = null, fu = null, fuMode = "", blk = "", inAnswer = false, prevBlank = true, lastNum = 0, afterRule = false;
