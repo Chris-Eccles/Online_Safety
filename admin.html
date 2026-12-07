@@ -64,7 +64,7 @@ main{max-width:1100px}
 .row .t b{display:block;font-size:15px}
 .row .t span{display:block;font-size:13px;color:var(--muted)}
 .row .ctl{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.pw-btn{min-width:46px;text-align:center}.pw-btn.off{opacity:.4;cursor:default}
+.pw-btn{min-width:46px;text-align:center}.pw-btn.off,.small-btn.off{opacity:.4;cursor:default}
 .live-btn,.live-btn:hover{margin-left:6px;background:#2457C5;color:#fff;border-color:#2457C5}
 .lbl{font-size:12px;font-weight:800;color:var(--muted);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .term .foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -315,7 +315,16 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   function groupHead(g, extra) {
     var t = teacher(g.teacher_id);
     return '<div class="gp-h"><div><h3>' + esc(gName(g)) + '</h3><span class="meta">' + COURSE[g.course] + ' · ' + esc(t ? t.name : "No teacher") + '</span></div>' +
-      '<div class="acts"><button type="button" class="small-btn main" data-copy="' + esc(classLink(g)) + '" data-msg="Class link for ' + esc(gName(g)) + ' copied">Copy class link</button>' + (extra || "") + '</div></div>';
+      '<div class="acts"><button type="button" class="small-btn main" data-copy="' + esc(classLink(g)) + '" data-msg="Class link for ' + esc(gName(g)) + ' copied">Copy class link</button>' +
+      '<a class="small-btn" href="' + esc(classLink(g)) + '" target="_blank" rel="noopener" title="Opens the class page as students see it (signs this browser in to the group)">Class page ↗</a>' +
+      dashBtn(g) + (extra || "") + '</div></div>';
+  }
+  // Teacher dashboard: the live window for the worksheet this group had opened most recently
+  function dashBtn(g) {
+    var s = D.sent.filter(function (x) { return x.group_id === g.id && x.kind === "ws" && built(g, x.ref, "ws"); })
+      .sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; })[0];
+    return s ? '<a class="small-btn" href="/gcse/live?g=' + esc(g.id) + '&p=' + esc(s.ref) + '" target="_blank" rel="noopener" title="Live window for ' + esc(s.ref) + ': who is stuck, questions and objectives">Teacher dashboard ↗</a>'
+      : '<span class="small-btn off" title="Open a worksheet for this class first">Teacher dashboard</span>';
   }
 
   function groupPanel(ks, g) {
