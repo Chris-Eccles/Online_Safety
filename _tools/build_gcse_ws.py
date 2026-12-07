@@ -96,7 +96,6 @@ def build(lid):
 <script>window.WS={data};</script>
 <script src="/api.js"></script>
 <script src="/gcse/ws.js"></script>
-<script src="/answers.js"></script>
 </body>
 </html>"""
     os.makedirs(OUT, exist_ok=True)
