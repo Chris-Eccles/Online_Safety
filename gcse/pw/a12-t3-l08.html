@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Normalising floating point: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 3 · Lesson 8 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.5.4.8 Normalisation of floating point form</div><h1>Normalising floating point</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · Same number, wasted bits</b><br><span>What normalised means, and the two reasons for normalising.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · Normalised or not</b><br><span>How the first two mantissa bits show it, for positive and negative numbers. Why zero has no normalised form.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Shift left, take off the exponent</b><br><span>The four steps, with the positive and negative examples. Why the exponent goes down.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · Storing numbers below 1</b><br><span>Normalising 0.15625 and −0.15625. Which way the exponent goes when the point moves right.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>Why and how a floating point number is normalised</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">Normalising floating point · Back</div><div class="ft">4.5.4.8</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Normalised</div><div></div><div>Wasted bits</div><div></div><div>Precision</div><div></div><div>Unique representation</div><div></div><div>Underflow</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: normalise each number</b><span>8-bit mantissa, 4-bit exponent. The first row is done for you</span></div><table class="g">
+<tr><th style="width:26%">Mantissa · exponent</th><th style="width:14%">Shift left</th><th style="width:16%">New exponent</th><th>Normalised</th></tr>
+<tr><td class="mono">0.0011000 · 0010</td><td>2</td><td class="mono">0000</td><td class="mono">0.1100000 · 0000</td></tr>
+<tr><td class="mono">0.0101000 · 0011</td><td class="w"></td><td></td><td></td></tr>
+<tr><td class="mono">1.1110100 · 0001</td><td class="w"></td><td></td><td></td></tr>
+<tr><td class="mono">0.0001100 · 0000</td><td class="w"></td><td></td><td></td></tr>
+</table>
+<p style="margin-top:1.5mm;color:#444a55">Decode one row before and after. Both should give the same value.</p></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">State how you can tell that a mantissa is normalised. <span class="m">[1]</span></div><div class="wl"></div><div class="q">Give two reasons why floating point numbers are normalised. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Normalise mantissa 00010110, exponent 0101. Show your working. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Write the normalised representation of 0.375 using an 8-bit mantissa and a 4-bit exponent. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>Shifting the mantissa left makes it bigger, so subtract the shift from the exponent. A wrong exponent was one of the commonest errors in June 2024.</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>

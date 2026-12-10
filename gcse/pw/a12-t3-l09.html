@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Range, precision and rounding: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 3 · Lesson 9 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.5.4.5 Rounding errors · 4.5.4.7 Range and precision</div><h1>Range, precision and rounding</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · Twelve bits, two jobs</b><br><span>What precision and range mean, which part of the number controls each, and what a rounding error is.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · The biggest and smallest values</b><br><span>The largest, most negative and smallest positive values for 8-bit/4-bit, and the bit patterns that give them.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Trading range for precision</b><br><span>What changes when bits move between mantissa and exponent. The two ways to gain precision. Fixed v floating point.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · The closest value that fits</b><br><span>Why 0.1 can't be stored exactly. The four steps for the closest value, using 12.765625.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>How the split between mantissa and exponent affects range and precision</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">Range, precision and rounding · Back</div><div class="ft">4.5.4.5, 4.5.4.7</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Precision</div><div></div><div>Range</div><div></div><div>Rounding error</div><div></div><div>Implied bit</div><div></div><div>Most negative value</div><div></div><div>Smallest positive value</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: three ways to split 12 bits</b><span>Normalised, two's complement. The first row is done for you</span></div><table class="g">
+<tr><th style="width:22%">Mantissa / exponent</th><th>Largest</th><th>Most negative</th><th>Smallest positive</th></tr>
+<tr><td>8 / 4</td><td>127</td><td>−128</td><td>1/512</td></tr>
+<tr><td>9 / 3</td><td class="w"></td><td></td><td></td></tr>
+<tr><td>10 / 2</td><td class="w"></td><td></td><td></td></tr>
+</table>
+<p style="margin-top:1.5mm">Which split gives the most precision, and which the most range?</p><div class="wl"></div></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">State what is meant by the precision of a floating point number. <span class="m">[1]</span></div><div class="wl"></div><div class="q">A normalised format has an 8-bit mantissa and a 5-bit exponent, both two's complement. Calculate the most negative value it can store. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Write the closest normalised representation of 3.3 using an 8-bit mantissa and a 4-bit exponent. Show your working. <span class="m">[3]</span></div><div class="wl"></div><div class="wl"></div><div class="wl"></div><div class="q">State one advantage of fixed point over floating point when both use the same number of bits. <span class="m">[1]</span></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>The most negative value uses the largest exponent, not the most negative one. Just under half got this right in June 2024.</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>

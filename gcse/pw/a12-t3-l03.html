@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Data modelling: exam practice: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 3 · Lesson 3 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.10.1 to 4.10.3 Data modelling</div><h1>Data modelling: exam practice</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · Designing from a scenario</b><br><span>The four-step method: nouns, one-to-many both ways, lists, redundancy. Write each step with a short example.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · Completing a normalised design</b><br><span>The three missing relations in the cinema example, keys underlined. Why the seats need their own relation.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Limits, assumptions and diagrams</b><br><span>How to word a key limitation, how to read an assumption from a foreign key, and the crow's foot rule.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · Turning knowledge into marks</b><br><span>A 0-mark and a 2-mark answer to the same question. What the full-mark answer does that the other doesn't.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>How to turn a written scenario into a set of relations</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">Data modelling: exam practice · Back</div><div class="ft">4.10.1 to 4.10.3</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Relation</div><div></div><div>Foreign key</div><div></div><div>Composite key</div><div></div><div>Redundant attribute</div><div></div><div>Design assumption</div><div></div><div>Limitation of a key</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: a vet surgery</b><span>The first row is done for you</span></div><p style="margin:.5mm 0 1mm;color:#444a55">Each owner can have several pets. Each pet can have many appointments. Each appointment is with one vet.</p>
+<table class="g">
+<tr><th style="width:24%">Entities</th><th style="width:30%">Which side is the many?</th><th>Foreign key goes…</th></tr>
+<tr><td>Owner, Pet</td><td>Pet</td><td class="mono">OwnerID in Pet</td></tr>
+<tr><td>Pet, Appointment</td><td class="w"></td><td></td></tr>
+<tr><td>Vet, Appointment</td><td class="w"></td><td></td></tr>
+</table>
+<p style="margin-top:1.5mm">Write the Appointment relation in the exam format and underline its key:</p><div class="wl"></div></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">Loan(<u>MemberID, BookID</u>, LoanDate). Describe a limitation of this entity identifier. <span class="m">[1]</span></div><div class="wl"></div><div class="q">Pet(<u>PetID</u>, Name, OwnerID). State the assumption this design makes about pets and owners. <span class="m">[1]</span></div><div class="wl"></div><div class="q">A student can go on many trips. Explain why the trips should not be stored as a field in the Student relation. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Explain why a Customer relation should use a CustomerID as its key, and not the customer's telephone number. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>"It might not be unique" scores nothing for a limitation. Give a situation from the question: "a member couldn't borrow the same book twice".</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>
