@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Floating point representation: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 3 · Lesson 7 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.5.4.4 Floating point</div><h1>Floating point representation</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · A binary point that moves</b><br><span>What the mantissa and exponent are, where the binary point sits, and what the exponent tells you.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · Mantissa and exponent</b><br><span>The place values of an 8-bit mantissa and a 4-bit exponent, with one example of each.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Floating point to denary</b><br><span>The three steps. One example each with a positive exponent, a negative exponent and a negative mantissa.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · Denary to floating point</b><br><span>The steps for a positive number, then how a negative number is done. The −23.25 trap.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>How a mantissa and an exponent store a number</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">Floating point representation · Back</div><div class="ft">4.5.4.4</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Mantissa</div><div></div><div>Exponent</div><div></div><div>Two's complement</div><div></div><div>Binary point</div><div></div><div>Sign bit</div><div></div><div>Fixed point</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: floating point to denary</b><span>8-bit mantissa, 4-bit exponent, both two's complement</span></div><table class="g">
+<tr><th style="width:26%">Mantissa · exponent</th><th style="width:16%">Exponent</th><th style="width:30%">Point moved</th><th>Denary</th></tr>
+<tr><td class="mono">0.1011000 · 0011</td><td>3</td><td class="mono">0101.1</td><td>5.5</td></tr>
+<tr><td class="mono">0.1010000 · 0010</td><td class="w"></td><td></td><td></td></tr>
+<tr><td class="mono">0.1100000 · 1111</td><td class="w"></td><td></td><td></td></tr>
+<tr><td class="mono">1.0100000 · 0001</td><td class="w"></td><td></td><td></td></tr>
+</table></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">State which bit shows whether a floating point number is positive or negative. <span class="m">[1]</span></div><div class="wl"></div><div class="q">Calculate the denary value of mantissa 01110000, exponent 0010. Show your working. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Write the normalised floating point representation of 5.25 using an 8-bit mantissa and a 4-bit exponent. <span class="m">[3]</span></div><div class="wl"></div><div class="wl"></div><div class="q">Explain why an exponent of 1110 does not make the number negative. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>Work out the exponent first. A negative exponent moves the point left. In June 2023 many students moved it right and got 6.5 for 13/128.</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<title>Floating point errors: prep notes sheet</title>
+<link rel="stylesheet" href="/gcse/pw.css">
+</head>
+<body>
+<div class="bar">Year 12 · Paper 2 · Term 3 · Lesson 10 · two-sided A4 <button type="button" onclick="window.print()">Print</button></div>
+<section class="page">
+  <div class="hd"><div><div class="kick">A Level · AQA 7517 · 4.5.4.6 Absolute and relative errors · 4.5.4.9 Underflow and overflow</div><h1>Floating point errors</h1></div>
+    <div class="who"><div>Name<i></i></div><div>Class<i></i>Date<i></i></div></div></div>
+  <div class="steps"><div><b>1 · During the video and prep</b><br>Make notes under each heading. The prompts tell you what to look for.</div>
+    <div><b>2 · Straight after</b><br>Write a question in the cue column for each section.</div>
+    <div><b>3 · To finish</b><br>Write the summary, then do the back.</div></div>
+  <div class="cornell" style="grid-template-rows:auto repeat(4,minmax(0,1fr))"><div class="th">Cue questions</div><div class="th">Notes</div><div class="cue lined"></div><div class="note"><div class="p"><b>1 · Small error, big problem</b><br><span>Absolute and relative error, how each is worked out, and the three things that go wrong when a value is stored.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>2 · Absolute and relative error</b><br><span>The four steps for a relative error as a percentage, using the June 2022 example. What to divide by.</span></div><div class="lined"></div></div><div class="cue lined"></div><div class="note"><div class="p"><b>3 · Rounding, overflow and underflow</b><br><span>What causes each one, with an example in 8-bit/4-bit. The answer AQA rejected for overflow.</span></div><div class="lined"></div></div><div class="cue lined last"></div><div class="note last"><div class="p"><b>4 · A very large number</b><br><span>Storing 43 057 152 with a 6-bit exponent: the exponent, the mantissa and the relative error.</span></div><div class="lined"></div></div></div>
+  <div class="box summary"><div class="bh"><b>Summary</b><span>How to measure the error in a stored value, and what causes it</span></div><div class="lined"></div></div>
+  <div class="ft"><span>Revise: cover the notes, answer each cue out loud, then check.</span><span>Front</span></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="kick">Floating point errors · Back</div><div class="ft">4.5.4.6, 4.5.4.9</div></div>
+  <div class="terms"><div class="th">Key term</div><div class="th">In my own words</div><div>Absolute error</div><div></div><div>Relative error</div><div></div><div>Rounding error</div><div></div><div>Overflow</div><div></div><div>Underflow</div><div></div></div>
+  <div class="box ex"><div class="bh"><b>Worked example: absolute and relative errors</b><span>Give relative errors as a percentage to 2 decimal places</span></div><table class="g">
+<tr><th style="width:22%">True value</th><th style="width:22%">Stored value</th><th>Absolute error</th><th>Relative error</th></tr>
+<tr><td>1000.5</td><td>1000</td><td>0.5</td><td>0.05%</td></tr>
+<tr><td>2.5</td><td>2</td><td class="w"></td><td></td></tr>
+<tr><td>12.765625</td><td>12.75</td><td class="w"></td><td></td></tr>
+<tr><td>0.1</td><td>0.099609375</td><td class="w"></td><td></td></tr>
+</table>
+<p style="margin-top:1.5mm">The first two rows have the same absolute error. Explain why their relative errors are so different:</p><div class="wl"></div></div>
+  <div class="lower">
+    <div class="box qs"><div class="bh"><b>Check questions</b></div><div class="q">State what is meant by relative error. <span class="m">[1]</span></div><div class="wl"></div><div class="q">Explain what is meant by underflow. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">3.3 is stored as 3.3125. Calculate the relative error as a percentage to 2 decimal places. Show your working. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div><div class="q">In an 8-bit mantissa, 4-bit exponent system, 100 is multiplied by 2. Name the error that occurs and explain why. <span class="m">[2]</span></div><div class="wl"></div><div class="wl"></div></div>
+    <div class="side"><div class="tip"><b>Examiner tip</b><br>Write "overflow", never "stack overflow": AQA rejected it in June 2023. Divide by the true value, not the stored one.</div><div class="unsure"><b>Still unsure about…</b></div></div>
+  </div>
+  <div class="conf"><div><b>Confidence after prep</b><span>1 2 3 4 5</span></div><div><b>Confidence after lesson</b><span>1 2 3 4 5</span></div><div class="stamp"><i>Teacher<br>check</i></div></div>
+</section>
+</body>
+</html>
