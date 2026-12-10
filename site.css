@@ -127,6 +127,26 @@ footer a{color:var(--muted);font-weight:600}
 .badge-new{grid-column:1 / -1;justify-self:start;background:#fbbf24;color:#0f172a;font-size:12px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:2px 10px;margin-bottom:4px}
 /* Resume a worksheet saved with Finish later (class page) */
 .ws-wrap{display:grid;gap:6px}
+.ws-mini{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-decoration:none;color:var(--ink);min-height:44px}
+.ws-mini:hover{border-color:var(--navy)}
+.ws-mini b{flex:1;min-width:0;font-size:.98rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-n{flex:none;min-width:34px;font-size:13px;font-weight:800;color:var(--muted)}
+.ws-st{flex:none;font-size:13px;font-weight:800;color:var(--muted);border-radius:999px;padding:2px 10px;background:#F1F5F9}
+.ws-st.ok{color:var(--ok);background:transparent}
+.ws-st.open{color:#fff;background:var(--navy)}
+.ws-mini.done b{color:var(--muted);font-weight:600}
+.ws-wrap.mini{grid-template-columns:1fr auto;align-items:center}
+.ws-wrap.mini .ws-resume{min-height:36px;padding:4px 12px;font-size:.9rem}
+.ws-wrap.mini .ws-rform{grid-column:1 / -1}
+@media (max-width:560px){.ws-wrap.mini{grid-template-columns:1fr}}
+.ws-count{font-size:13px;font-weight:700;color:var(--muted)}
+.ws-fold{padding:14px 24px}
+.ws-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.ws-fold>summary::-webkit-details-marker{display:none}
+.ws-fold>summary::after{content:"▸";font-size:1.2rem;color:var(--muted)}
+.ws-fold[open]>summary::after{content:"▾"}
+.ws-fold h2{font-size:1.15rem}
+.ws-fold>summary:focus-visible{outline:3px solid #FBBF24;outline-offset:4px;border-radius:6px}
 .ws-resume{justify-self:end;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;min-height:40px}
 .ws-resume:focus-visible,.ws-rgo:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
 .ws-rform{background:var(--navy-soft,#EDF2F8);border-radius:12px;padding:12px 14px}

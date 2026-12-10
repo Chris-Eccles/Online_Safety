@@ -84,7 +84,7 @@
     $("lede").textContent = st.group === "DEMO" ? "Demo group: every lesson is open so you can look around. Press Sign out (top right) to leave the demo." : "Your projects for each term. Lessons open when your teacher switches them on.";
 
     // Years 10 to 13: the class board banner at the top, then the worksheets opened for this group, term by term,
-    // newest first. The newest is pinned with a NEW badge; completed ones (on this device) get a tick.
+    // newest first. The newest is a big card with a NEW badge; older ones are slim rows, and older terms fold away.
     if (st.course ? st.course !== "ks3" : st.year >= 10) {
       $("lede").textContent = st.group === "DEMO" ? "Demo group (Year " + st.year + "): every worksheet is open. Press Sign out to leave the demo."
         : "Your lessons, newest first. Do each prep before the lesson; the worksheet opens in class.";
@@ -118,21 +118,33 @@
           if (!opened.length) { $("feed").innerHTML = '<div class="term empty">Nothing here yet. Your teacher adds each lesson\'s prep before the lesson.</div>'; return; }
           var today = new Date().toDateString(), byTerm = {}, html = "";
           opened.forEach(function (o, k) { var L = lessons[o.id], key = L.y + "-" + L.l.term; (byTerm[key] = byTerm[key] || { y: L.y, t: L.l.term, name: sow.years[L.y].terms[L.l.term] || "", list: [] }).list.push({ o: o, l: L.l, first: k === 0 }); });
-          Object.keys(byTerm).sort().reverse().forEach(function (key) {
-            var T = byTerm[key];
-            html += '<section class="term"><div class="term-h"><div><div class="eyebrow">Year ' + T.y + ' · Term ' + T.t + '</div><h2>' + esc(T.name) + '</h2></div></div><div class="ws-list">' +
-              T.list.map(function (x) {
-                var done = null; try { done = localStorage.getItem("abity-gcse-done-" + x.l.id); } catch (e) {}
-                var isNew = x.first && !done, when = x.o.at ? new Date(x.o.at) : null;
-                var href = x.o.prep ? "/gcse/" + x.l.id : "/gcse/ws/" + x.l.id;
+          // The newest lesson keeps its big card; everything older is a slim row. The current term is open, older terms fold away.
+          var resume = function (id) { return '<button type="button" class="ws-resume" data-resume="' + esc(id) + '">↩ Resume with my code</button><div class="ws-rform" hidden></div>'; };
+          Object.keys(byTerm).sort().reverse().forEach(function (key, ti) {
+            var T = byTerm[key], nDone = 0, rows = "";
+            T.list.forEach(function (x) {
+              var done = null; try { done = localStorage.getItem("abity-gcse-done-" + x.l.id); } catch (e) {}
+              if (done) nDone++;
+              var href = x.o.prep ? "/gcse/" + x.l.id : "/gcse/ws/" + x.l.id, open = x.o.ws && !done;
+              if (x.first) {
+                var isNew = !done, when = x.o.at ? new Date(x.o.at) : null;
                 var go = done ? "✓ Worksheet done · " + esc(done) : x.o.ws ? "Worksheet open · start →" : "Do the prep →";
                 var card = '<a class="ws-item' + (isNew ? " new" : "") + (done ? " done" : "") + '" href="' + esc(href) + '">' +
                   (isNew ? '<span class="badge-new">' + (when && when.toDateString() === today ? "NEW · TODAY" : "NEW") + '</span>' : "") +
                   '<b>' + esc(x.l.focus) + '</b><small>Lesson ' + x.l.lesson + ' · ' + esc(x.l.topic) + '</small>' +
                   '<span class="ws-go">' + go + '</span></a>';
-                // An open worksheet can be resumed here with the code the student picked when they pressed Finish later
-                return x.o.ws && !done ? '<div class="ws-wrap">' + card + '<button type="button" class="ws-resume" data-resume="' + esc(x.l.id) + '">↩ Resume with my code</button><div class="ws-rform" hidden></div></div>' : card;
-              }).join("") + '</div></section>';
+                rows += open ? '<div class="ws-wrap">' + card + resume(x.l.id) + '</div>' : card;
+                return;
+              }
+              var st = done ? '<span class="ws-st ok">✓ Done</span>' : x.o.ws ? '<span class="ws-st open">Worksheet open</span>' : '<span class="ws-st">Prep</span>';
+              var mini = '<a class="ws-mini' + (done ? " done" : "") + '" href="' + esc(href) + '"><span class="ws-n">L' + x.l.lesson + '</span><b>' + esc(x.l.focus) + '</b>' + st + '</a>';
+              rows += open ? '<div class="ws-wrap mini">' + mini + resume(x.l.id) + '</div>' : mini;
+            });
+            var head = '<div class="eyebrow">Year ' + T.y + ' · Term ' + T.t + '</div><h2>' + esc(T.name) + '</h2>';
+            var count = T.list.length + (T.list.length === 1 ? " lesson" : " lessons") + " · " + nDone + " done";
+            html += ti === 0
+              ? '<section class="term"><div class="term-h"><div>' + head + '</div><span class="ws-count">' + count + '</span></div><div class="ws-list">' + rows + '</div></section>'
+              : '<details class="term ws-fold"><summary><div>' + head + '</div><span class="ws-count">' + count + '</span></summary><div class="ws-list">' + rows + '</div></details>';
           });
           $("feed").innerHTML = html;
           resumeButtons();
