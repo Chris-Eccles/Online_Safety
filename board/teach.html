@@ -18,7 +18,8 @@
 <script src="/api.js"></script>
 <script src="/board/board.js"></script>
 <script>
-/* Teacher laptop. Start: choose a group and a deck (or upload one), then Start. Running: the slide list (grouped into
+/* Teacher laptop. Start: the Board button on a lesson in admin opens ?g=&lesson= and starts the matching deck at once;
+   otherwise pick a group, then Start on one of its lessons (decks are managed in a fold-away section). Running: the slide list (grouped into
    lesson sections when the deck has them), the private script, live answers (typed answers grouped, with names, which
    only ever appear here), every drawing (anonymous), the results panel with suggested routes once answers close, and
    the controls for the class screen.
@@ -40,6 +41,13 @@
       '<input id="pw" type="password" autocomplete="current-password"><button class="bd-btn main" type="submit">Sign in</button><p class="bd-err" id="le">' + esc(msg || "") + '</p></form>';
     $("lf").onsubmit = function (e) { e.preventDefault(); PW = $("pw").value; launcher(); };
   }
+  // Decks are tagged in their title, e.g. "(Y12 P2 T3 L10)" or "(Y10 T1 L8)"; lesson ids look like a12-t3-l10 or y10-t1-l08
+  function tagOf(d) { var m = /\(Y(\d+)(?: P(\d))? T(\d+) L(\d+)\)\s*$/.exec(d.title || ""); return m ? { y: +m[1], p: m[2] ? +m[2] : null, t: +m[3], l: +m[4] } : null; }
+  function tagLabel(t) { return "Term " + t.t + " · Lesson " + t.l; }
+  function deckFor(decks, id) {
+    var m = /(\d+)-t(\d+)-l(\d+)$/.exec(id || ""); if (!m) return null;
+    return decks.filter(function (d) { var t = tagOf(d); return t && t.y === +m[1] && t.t === +m[2] && t.l === +m[3]; })[0] || null;
+  }
   function launcher() {
     $("home").classList.add("hidden");
     if (!PW) return login();
@@ -52,24 +60,76 @@
       try { sessionStorage.setItem("abity-admin", PW); } catch (e) {}
       if (!/^sk_/.test(PW)) admin("remember").then(function (k) { if (k && k.ok) { PW = k.key; try { localStorage.setItem("abity-staff", PW); sessionStorage.setItem("abity-admin", PW); } catch (e) {} } }).catch(function () {});
       var gname = function (g) { return g.year + g.name + (g.demo ? " (demo)" : ""); };
-      var live = r.live.map(function (l) { var g = r.groups.filter(function (x) { return x.id === l.group_id; })[0], d = r.decks.filter(function (x) { return x.id === l.deck_id; })[0];
-        return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button><button class="bd-btn warn" data-close="' + l.teach_key + '">Close the board</button></div><p class="bd-meta" style="margin:8px 0 0">Closing emails you the summary, then deletes every answer and name.</p></div>'; }).join("");
-      app.innerHTML = '<h1 class="page-title">Teacher board</h1><p class="lede">Choose a group and a deck, then start. Students join at <b>abity.co.uk/board</b> after signing in.</p>' +
-        (live ? '<h2 style="margin-top:20px">Running now</h2><div class="bd-cards">' + live + '</div>' : "") +
-        '<h2 style="margin-top:24px">Start a board</h2><div class="bd-form" style="margin-top:10px"><label for="grp"><b>Group</b></label><select id="grp">' +
-        r.groups.map(function (g) { return '<option value="' + g.id + '">' + esc(gname(g)) + '</option>'; }).join("") + '</select>' +
-        '<label for="deck"><b>Deck</b></label><select id="deck">' + r.decks.map(function (d) { return '<option value="' + d.id + '">' + esc(d.title) + ' (' + d.scenes + ' slides)</option>'; }).join("") + '</select>' +
-        '<button class="bd-btn main" id="go"' + (r.decks.length ? "" : " disabled") + '>Start the board</button><p class="bd-err" id="ge"></p></div>' +
-        '<h2 style="margin-top:28px">Decks</h2><div class="bd-cards">' + r.decks.map(function (d) {
-          return '<div class="bd-card"><h3>' + esc(d.title) + '</h3><p>' + d.scenes + ' slides · added ' + new Date(d.created_at).toLocaleDateString("en-GB") + '</p><div class="bd-row"><button class="bd-btn warn" data-del="' + d.id + '">Delete</button></div></div>'; }).join("") +
-        '<div class="bd-card"><h3>Add a deck</h3><p>Upload a deck file (.json). It is checked before it is saved.</p><div class="bd-row"><label class="bd-btn" for="up">Choose file</label><input id="up" type="file" accept=".json,application/json" class="sr"></div><p class="bd-err" id="ue"></p></div></div>';
-      $("go").onclick = function () {
-        this.disabled = true;
-        admin("board_start", { group_id: $("grp").value, deck_id: $("deck").value }).then(function (x) {
-          if (!x || !x.ok) { $("ge").textContent = "Couldn't start the board."; $("go").disabled = false; return; }
+      var gById = function (id) { return r.groups.filter(function (x) { return x.id === id; })[0]; };
+      var dById = function (id) { return r.decks.filter(function (x) { return x.id === id; })[0]; };
+      var liveFor = function (gid) { return r.live.filter(function (l) { return l.group_id === gid; })[0]; };
+      var start = function (gid, did, btn, msg) {
+        if (btn) btn.disabled = true;
+        admin("board_start", { group_id: gid, deck_id: did }).then(function (x) {
+          if (!x || !x.ok) { if (btn) btn.disabled = false; if (msg) msg.textContent = "Couldn't start the board."; return; }
+          try { localStorage.setItem("abity-board-group", gid); } catch (e) {}
           run(x.teach_key);
         });
       };
+
+      // Straight from a lesson row in admin: /board/teach?g=<group>&lesson=<lesson id>
+      var Q = new URLSearchParams(location.search), qg = Q.get("g"), ql = Q.get("lesson");
+      if (qg || ql) history.replaceState(null, "", location.pathname + location.hash);
+      if (qg && ql && gById(qg)) {
+        var want = deckFor(r.decks, ql), lv = liveFor(qg);
+        if (want && lv && lv.deck_id === want.id) return run(lv.teach_key);
+        if (want && !lv) return start(qg, want.id);
+        if (want && lv) {
+          var old = dById(lv.deck_id);
+          app.innerHTML = '<h1 class="page-title">' + esc(gname(gById(qg))) + ' has a board running</h1>' +
+            '<div class="bd-cards"><div class="bd-card"><h3>Carry on</h3><p>' + esc(old ? old.title : "The board already running") + '</p><div class="bd-row"><button class="bd-btn main" id="q-keep">Carry on with it</button></div></div>' +
+            '<div class="bd-card"><h3>Start this lesson</h3><p>' + esc(want.title) + '</p><div class="bd-row"><button class="bd-btn" id="q-new">Close the old one and start</button></div>' +
+            '<p class="bd-meta" style="margin:8px 0 0">The old board\'s summary is emailed to you first.</p><p class="bd-err" id="q-err"></p></div></div>';
+          $("q-keep").onclick = function () { run(lv.teach_key); };
+          $("q-new").onclick = function () {
+            var b2 = this; b2.disabled = true; b2.textContent = "Emailing the summary…";
+            summary(lv.teach_key).catch(function () {}).then(function () { start(qg, want.id, b2, $("q-err")); });
+          };
+          return;
+        }
+        if (!want) r.note = "There's no board deck for that lesson yet. Pick one below.";
+      }
+
+      // Pick a group, then a lesson: decks tagged for the group's year come first, newest lesson at the top
+      var sel = qg && gById(qg) ? qg : null;
+      if (!sel) try { sel = localStorage.getItem("abity-board-group"); } catch (e) {}
+      if (!sel || !gById(sel)) sel = r.groups.length ? r.groups[0].id : null;
+      var live = r.live.map(function (l) { var g = gById(l.group_id), d = dById(l.deck_id);
+        return '<div class="bd-card"><h3>' + esc(g ? gname(g) : "Group") + ' · live</h3><p>' + esc(d ? d.title : "") + '</p><div class="bd-row"><button class="bd-btn main" data-resume="' + l.teach_key + '">Carry on</button><button class="bd-btn warn" data-close="' + l.teach_key + '">Close the board</button></div><p class="bd-meta" style="margin:8px 0 0">Closing emails you the summary, then deletes every answer and name.</p></div>'; }).join("");
+      app.innerHTML = '<h1 class="page-title">Teacher board</h1>' +
+        (r.note ? '<p class="bd-err">' + esc(r.note) + '</p>' : '<p class="lede">Tip: the Board button on each lesson in admin starts the right deck in one click. Students join at <b>abity.co.uk/board</b>.</p>') +
+        (live ? '<h2 style="margin-top:20px">Running now</h2><div class="bd-cards">' + live + '</div>' : "") +
+        '<h2 style="margin-top:24px">Start a board</h2><div class="bd-chips" role="group" aria-label="Group">' +
+        r.groups.map(function (g) { return '<button type="button" class="bd-chip" data-grp="' + g.id + '" aria-pressed="' + (g.id === sel) + '">' + esc(gname(g)) + '</button>'; }).join("") + '</div>' +
+        '<div id="dl"></div><p class="bd-err" id="ge"></p>' +
+        '<details class="bd-manage"><summary>Manage decks (' + r.decks.length + ')</summary><div class="bd-cards">' + r.decks.map(function (d) {
+          return '<div class="bd-card"><h3>' + esc(d.title) + '</h3><p>' + d.scenes + ' slides · added ' + new Date(d.created_at).toLocaleDateString("en-GB") + '</p><div class="bd-row"><button class="bd-btn warn" data-del="' + d.id + '">Delete</button></div></div>'; }).join("") +
+        '<div class="bd-card"><h3>Add a deck</h3><p>Upload a deck file (.json). It is checked before it is saved.</p><div class="bd-row"><label class="bd-btn" for="up">Choose file</label><input id="up" type="file" accept=".json,application/json" class="sr"></div><p class="bd-err" id="ue"></p></div></div></details>';
+      var deckRow = function (d, gid) {
+        var lv = liveFor(gid), on = lv && lv.deck_id === d.id;
+        return '<div class="bd-lrow"><div><b>' + esc(d.title.replace(/\s*\([^)]*\)\s*$/, "")) + '</b><small>' + esc(tagOf(d) ? tagLabel(tagOf(d)) + " · " : "") + d.scenes + ' slides</small></div>' +
+          (on ? '<button class="bd-btn main" data-resume="' + lv.teach_key + '">Carry on</button>' : '<button class="bd-btn' + (lv ? "" : " main") + '" data-start="' + d.id + '">Start</button>') + '</div>';
+      };
+      var drawDecks = function () {
+        var g = gById(sel); if (!g) { $("dl").innerHTML = '<p class="lede">No groups yet.</p>'; return; }
+        var mine = r.decks.filter(function (d) { var t = tagOf(d); return t && t.y === Number(g.year); })
+          .sort(function (a, b) { var x = tagOf(a), y = tagOf(b); return (y.t - x.t) || (y.l - x.l); });
+        var rest = r.decks.filter(function (d) { return mine.indexOf(d) < 0; });
+        $("dl").innerHTML = (liveFor(g.id) ? '<p class="bd-meta">' + esc(gname(g)) + ' already has a board running. Starting another closes it without the summary email, so close it above first if you want the summary.</p>' : "") +
+          (mine.length ? '<div class="bd-llist">' + mine.map(function (d) { return deckRow(d, g.id); }).join("") + '</div>' : '<p class="lede">No decks for Year ' + esc(g.year) + ' yet.</p>') +
+          (rest.length ? '<details class="bd-manage"><summary>Other decks (' + rest.length + ')</summary><div class="bd-llist">' + rest.map(function (d) { return deckRow(d, g.id); }).join("") + '</div></details>' : "");
+        $("dl").querySelectorAll("[data-start]").forEach(function (b) { b.onclick = function () { start(sel, b.dataset.start, b, $("ge")); }; });
+        $("dl").querySelectorAll("[data-resume]").forEach(function (b) { b.onclick = function () { run(b.dataset.resume); }; });
+      };
+      app.querySelectorAll("[data-grp]").forEach(function (b) { b.onclick = function () {
+        sel = b.dataset.grp; try { localStorage.setItem("abity-board-group", sel); } catch (e) {}
+        app.querySelectorAll("[data-grp]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); drawDecks(); }; });
+      drawDecks();
       $("up").onchange = function () {
         var f = this.files[0]; if (!f) return;
         f.text().then(function (t) {
@@ -87,7 +147,7 @@
       app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () {
         if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "Click again to delete"; return; }
         admin("board_deck_delete", { id: b.dataset.del }).then(launcher); }; });
-      app.querySelectorAll("[data-resume]").forEach(function (b) { b.onclick = function () { run(b.dataset.resume); }; });
+      app.querySelectorAll(".bd-cards [data-resume]").forEach(function (b) { b.onclick = function () { run(b.dataset.resume); }; });
       app.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = function () {
         var close = function () { Abity.rpc("site_board_teach", { p_key: b.dataset.close, p_action: "end", p_args: {} }).then(launcher, launcher); };
         if (b.dataset.arm === "nomail") { b.disabled = true; return close(); }

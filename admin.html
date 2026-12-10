@@ -215,7 +215,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   var KS3_HW = [{ id: "typing", title: "Touch typing trainer", sub: "Home row up to full sentences, with speed and accuracy", href: "/ks3/typing" }];
   var COURSE = { ks3: "Key Stage 3", gcse3: "GCSE three-year", gcse2: "GCSE two-year", alevel: "A Level" };
 
-  var PW = null, D = null, HWL = null, SOW = {}, TAB = "lessons", WHO = "";
+  var PW = null, D = null, HWL = null, SOW = {}, TAB = "lessons", WHO = "", DECKS = null;
   // This laptop's staff key (from the first log-in) stands in for the password, here and on the class board
   try { PW = localStorage.getItem("abity-staff") || sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; } catch (e) {}
   // What's slid open, per tab: { lessons: {ks3: {year, group}, ks4: {year, group, term}}, homework: {...} }
@@ -238,7 +238,12 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { prompt("Copy this:", text); });
     else prompt("Copy this:", text);
   }
-  function load() { return call("list").then(function (r) { D = r; draw(); }); }
+  function load() {
+    // Board decks are looked up once so each lesson row knows whether it has a deck (titles end "(Y12 P2 T3 L10)")
+    if (!DECKS) call("board_list").then(function (b) { if (b && b.ok) { DECKS = {}; b.decks.forEach(function (d) { var m = /\(Y(\d+)(?: P\d)? T(\d+) L(\d+)\)\s*$/.exec(d.title || ""); if (m) DECKS[+m[1] + "-" + +m[2] + "-" + +m[3]] = d.title; }); if (D) draw(); } }).catch(function () {});
+    return call("list").then(function (r) { D = r; draw(); });
+  }
+  function deckOf(id) { var m = /(\d+)-t(\d+)-l(\d+)$/.exec(id); return DECKS && m ? DECKS[+m[1] + "-" + +m[2] + "-" + +m[3]] : null; }
   function hwLoad() { return call("hw_list").then(function (r) { HWL = r; if (TAB === "homework") draw(); }); }
   function sowLoad(c) {
     if (SOW[c] !== undefined) return Promise.resolve(SOW[c]);
@@ -268,6 +273,14 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   function ago(at) { if (!at) return ""; var d = (Date.now() - Date.parse(at)) / 864e5; return d < 1 ? "today" : d < 2 ? "yesterday" : Math.floor(d) + " days ago"; }
   function sw(on, data, label, disabled) {
     return '<button type="button" class="sw" role="switch" aria-checked="' + !!on + '" aria-label="' + esc(label) + '" ' + data + (disabled ? " disabled" : "") + '></button>';
+  }
+  function liveBtn(gid, id, on) {
+    return on ? '<a class="small-btn live-btn" data-live="' + esc(gid + "|" + id) + '" href="/gcse/live?g=' + esc(gid) + '&p=' + esc(id) + '" target="_blank" rel="noopener" title="Teacher live window: who is stuck, questions and objectives">Live</a>'
+              : '<span class="small-btn live-btn off" data-live="' + esc(gid + "|" + id) + '" title="Switch the worksheet on to open the live window">Live</span>';
+  }
+  // Swap a row's Live button in place when its worksheet switch changes
+  function setLive(gid, id, on) {
+    document.querySelectorAll("[data-live]").forEach(function (b) { if (b.dataset.live === gid + "|" + id) b.outerHTML = liveBtn(gid, id, on); });
   }
   function slide(open, inner, key) { return '<div class="slide' + (open ? " open" : "") + '"' + (key ? ' data-slide="' + key + '"' : "") + '><div class="in">' + inner + '</div></div>'; }
 
@@ -421,8 +434,9 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
         (bp ? ' · <a href="/gcse/' + esc(l.id) + '" target="_blank" rel="opener">prep ↗</a>' : "") + (bw ? ' · <a href="/gcse/ws/' + esc(l.id) + '" target="_blank" rel="opener">worksheet ↗</a>' : "") + '</span></div><div class="ctl">' +
         (bp || bw ? '<span class="lbl">Prep' + sw(p, 'data-mark="' + g.id + '|prep|' + l.id + '"', gName(g) + " prep " + l.focus, !bp) + '</span>' +
                     '<span class="lbl">Worksheet' + sw(w, 'data-mark="' + g.id + '|ws|' + l.id + '"', gName(g) + " worksheet " + l.focus, !bw) + '</span>' +
-                    (bw ? '<span class="lbl">Live' + (w ? '<a class="small-btn live-btn" href="/gcse/live?g=' + esc(g.id) + '&p=' + esc(l.id) + '" target="_blank" rel="noopener" title="Teacher live window: who is stuck, questions and objectives">Live</a>'
-                                                     : '<span class="small-btn live-btn off" title="Switch the worksheet on to open the live window">Live</span>') + '</span>' : "") +
+                    (bw ? '<span class="lbl">Live' + liveBtn(g.id, l.id, w) + '</span>' : "") +
+                    '<span class="lbl">Board' + (deckOf(l.id) ? '<a class="small-btn pw-btn" href="/board/teach?g=' + esc(g.id) + '&lesson=' + esc(l.id) + '" target="_blank" rel="noopener" title="Start the class board for this lesson: ' + esc(deckOf(l.id)) + '">Board</a>'
+                                                       : '<span class="small-btn pw-btn off" title="No board deck for this lesson yet">Board</span>') + '</span>' +
                     '<span class="lbl">Print' + (bq ? '<a class="small-btn pw-btn" href="/gcse/pw/' + esc(l.id) + '" target="_blank" rel="noopener" title="Prep work notes sheet: open and print">PW</a>'
                                                 : '<span class="small-btn pw-btn off" title="Prep work notes sheet not made yet">PW</span>') + '</span>'
                   : '<span class="pill">Not built yet</span>') + '</div></div>';
@@ -692,13 +706,14 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     if ((el = e.target.closest("[data-mark]"))) {
       var m = el.dataset.mark.split("|"), on2 = el.getAttribute("aria-checked") !== "true";
       el.setAttribute("aria-checked", String(on2)); el.disabled = true;
+      if (m[1] === "ws") setLive(m[0], m[2], on2);
       call("mark", { group_id: m[0], kind: m[1], ref: m[2], on: on2 }).then(function () {
         D.sent = D.sent.filter(function (s) { return !(s.group_id === m[0] && s.kind === m[1] && s.ref === m[2]); });
         if (on2) D.sent.push({ group_id: m[0], kind: m[1], ref: m[2], at: new Date().toISOString() });
         el.disabled = false;
         var what = { prep: on2 ? "Prep showing for " : "Prep hidden from ", ws: on2 ? "Worksheet open for " : "Worksheet closed for ", hw: on2 ? "Homework set for " : "Homework unset for " }[m[1]];
         toast(what + gName(gById(m[0])));
-      }).catch(function (er) { el.setAttribute("aria-checked", String(!on2)); el.disabled = false; fail(er); });
+      }).catch(function (er) { el.setAttribute("aria-checked", String(!on2)); el.disabled = false; if (m[1] === "ws") setLive(m[0], m[2], !on2); fail(er); });
       return;
     }
     if ((el = e.target.closest("[data-copyall]"))) {
