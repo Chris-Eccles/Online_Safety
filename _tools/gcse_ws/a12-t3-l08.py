@@ -127,4 +127,14 @@ CORE = {1: [1, 2, 4, 5, 6, 8, 9, 10], 2: [3, 7, 11]}
 HELP = {
  9: ['Start with +0.15625 in binary.', "+0.15625 = 0.00101. Its two's complement is 1.11011. A normalised negative mantissa starts 1.0, so move the point.", '<pre>−0.15625 = 1.11011\nShift it so it starts 1.0: 1.011 × 2^___\nMantissa 1.0110000   Exponent ____</pre>'],
  11: ['For (a), turn each one into denary separately.', '0.0001100 with exponent 5: move the point 5 places right. 0.1100000 with exponent 2: move the point 2 places right.', '<pre>0.0001100 × 2^5 = 00011.00 = ___\n0.1100000 × 2^2 = 011.00000 = ___</pre>'],
+ 4: ["A normalised mantissa starts 0.1 (positive) or 1.0 (negative).", "If the first two bits are the same, a bit is wasted, so it isn't normalised."],
+ 5: ["Move the point right until the mantissa starts 0.1.", "One shift left, so take 1 off the exponent: 3 − 1 = 2."],
+ 6: ["A negative mantissa is normalised when it starts 1.0.", "Shift left until the first two bits are different, then take that many off the exponent."],
+ 7: ["Think about the bits at the start of an un-normalised mantissa.", "Normalising gives the most precision for the bits available, and gives each number one representation.", "Reason 1: ... Reason 2: ..."],
+ 8: ["Write 0.15625 in binary first.", "0.15625 = 0.00101. Move the point so it starts 0.1 and count the places moved.", "0.00101 = 0.101 × 2^___, so mantissa 0.1010000, exponent ___"],
+ 12: ["Check the direction the exponent moved.", "Shifting the mantissa left makes it bigger, so the exponent must go down to keep the same value.", "The mantissa mark is ___ because ... The exponent mark is ___ because ... Total: ___ / 2"],
+ 13: ["Check how many places to shift, which way the exponent goes, and the claim at the end.", "1.1110100 needs 3 shifts to reach 1.0100000. The exponent goes down by 3 to 1101. The teacher's answer changes the value.", "Mistake 1: ... should be ... Mistake 2: ... Mistake 3: ..."],
+ 14: ["In two's complement, adding 1s to the left of a negative number keeps its value.", "11101 and 101 are both −3, so the extra 1s at the front add no information.", "Because 11101 and 101 both mean −3, ... so the leading 1s in 1.1101000 ..."],
+ 15: ["Keep shifting while the first two bits are the same.", "Each shift: drop the first bit, add a 0 at the end, and take 1 off e.", "<pre>while (m[0] == m[1] && m.Contains(\"1\") && m.Contains(\"0\"))\n{\n    m = m.Substring(1) + \"0\";\n    e--;\n}\nConsole.WriteLine(m + \" \" + ToBits(e));</pre>"],
+ 16: ["Start from a normalised number and un-normalise it on purpose.", "Shift the mantissa right and add 1 to the exponent each time (copy the sign bit for a negative). For a negative exponent, start with a small value such as 0.0625.", "Card 1: un-normalised ... normalised ... value before ... after ..."],
 }

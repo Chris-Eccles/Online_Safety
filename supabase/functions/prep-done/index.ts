@@ -1,4 +1,5 @@
-// prep-done: emails the teacher when a student reaches 10% (started), 75% and then 100% of a prep page's XP.
+// prep-done: emails the teacher when a worksheet objective is met after the lesson (kind "ws", see wsObjective), and
+// emails the teacher when a student reaches 10% (started), 75% and then 100% of a prep page's XP.
 // The student's device sends its sign-in code, the name typed on the device, the prep and its progress. The group and the
 // teacher's email come from the database (site_prep_note), which also makes sure each milestone is emailed only once
 // per device and prep. No name is kept by the website: the email is the record.
@@ -21,6 +22,46 @@ const nameCase = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase().repl
 // "12A P2" for an A Level paper group (stored as A2), "9M" otherwise
 const classOf = (year: number, group: string) => /^[A-Z][12]$/.test(group) && year >= 12 ? `${year}${group[0]} P${group[1]}` : `${year}${group}`;
 
+// Worksheet objective met at home: one email per objective per device (deduplicated by site_prep_note under the page
+// "<worksheet>-o<objective number>"). Sent by the worksheet page from 70 minutes after the worksheet was opened, when the
+// live window has closed.
+async function wsObjective(req: Request, b: any) {
+  const token = clip(b.token, 80), slug = clip(b.page, 40), k = Math.floor(Number(b.obj));
+  if (!/^[0-9a-f]{48}$/.test(token)) return reply(req, { error: "Open this worksheet from your class link first.", signin: true }, 401);
+  if (!/^[a-z0-9-]{3,36}$/.test(slug) || !(k >= 1 && k <= 3)) return reply(req, { error: "Bad request." }, 400);
+  const name = nameCase(clip(b.name, 60));
+  if (name.length < 3 || !name.includes(" ")) return reply(req, { error: "Type your first name and surname." }, 400);
+  const objs = (Array.isArray(b.objectives) ? b.objectives : []).slice(0, 3).map((o: any) => ({ t: clip(o?.t, 160).replace(/^Students can /, ""), s: ["met", "met with help"].includes(o?.s) ? o.s : "not yet" }));
+  if (!objs[k - 1] || objs[k - 1].s === "not yet") return reply(req, { error: "Bad request." }, 400);
+  const { data: n, error } = await db.rpc("site_prep_note", { p_token: token, p_page: `${slug}-o${k}`, p_level: 100 });
+  if (error || !n) return reply(req, { error: "Couldn't reach the website." }, 502);
+  if (n.dup) return reply(req, { ok: true, already: true });
+  if (n.signin) return reply(req, { error: "Open this worksheet from your class link first.", signin: true }, 401);
+  if (n.wait) return reply(req, { error: "Too many updates from this device. Try again later." }, 429);
+  if (!n.ok || !n.email) return reply(req, { error: "Bad request." }, 400);
+  const title = clip(b.title, 120), done = Math.max(0, Math.floor(Number(b.done) || 0)), of = Math.max(1, Math.floor(Number(b.of) || 1));
+  const cls = classOf(Number(n.year), String(n.group));
+  const when = new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const col = (s: string) => s === "met" ? "#15803d" : s === "met with help" ? "#b45309" : "#b91c1c";
+  const subject = `Worksheet · ${title || slug}: ${name} (${cls}) met objective ${k} after the lesson${n.demo ? " · demo" : ""}`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:600px">
+    <h3 style="color:#1E3A5F;margin:0 0 6px">Objective ${k} met after the lesson</h3>
+    <p style="margin:0 0 10px"><b>${esc(name)}</b> · ${esc(cls)} · ${esc(title || slug)} · ${esc(when)}</p>
+    <p style="margin:0 0 6px">${done} of ${of} questions done.</p>
+    <ul style="margin:0;padding-left:18px">${objs.map((o: any, i: number) => `<li${i === k - 1 ? ' style="font-weight:bold"' : ""}>${esc(o.t)}: <span style="color:${col(o.s)}">${o.s}</span></li>`).join("")}</ul>
+    <p style="color:#64748b;font-size:12px;margin-top:14px">Sent automatically from abity.co.uk/gcse/ws/${esc(slug)} when an objective is met after the lesson. One email per objective per student device; the hand-in email has the full breakdown.</p></div>`;
+  const send = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: "Abity Worksheets <prep@abity.co.uk>", to: [n.email], subject, html }),
+  });
+  if (!send.ok) {
+    console.error("email", send.status, (await send.text()).slice(0, 300));
+    await db.rpc("site_prep_unnote", { p_token: token, p_page: `${slug}-o${k}`, p_level: 100 });
+    return reply(req, { error: "Couldn't send just now. It will try again." }, 502);
+  }
+  return reply(req, { ok: true });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return reply(req, { error: "Use POST." }, 405);
@@ -28,6 +69,7 @@ Deno.serve(async (req) => {
   try { const raw = await req.text(); if (raw.length > 4000) return reply(req, { error: "Too much data." }, 413); b = JSON.parse(raw); }
   catch { return reply(req, { error: "Bad request." }, 400); }
 
+  if (b.kind === "ws") return wsObjective(req, b);
   const token = clip(b.token, 80), page = clip(b.page, 60), level = Number(b.level);
   if (!/^[0-9a-f]{48}$/.test(token)) return reply(req, { error: "Open this prep from your class link first.", signin: true }, 401);
   if (!/^[a-z0-9-]{3,40}$/.test(page) || ![10, 75, 100].includes(level)) return reply(req, { error: "Bad request." }, 400);

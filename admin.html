@@ -390,8 +390,8 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
         var on = it.lessons.filter(function (l) { return switchOn(g.id, it.item, l.lesson); }).length;
         html += '<div class="term"><span class="tno">Term ' + t + ' · ' + on + ' of ' + it.lessons.length + ' open</span><h4>' + esc(it.title) + '</h4>' +
           it.lessons.map(function (l) {
-            var label = l.lesson === "WS" ? "Workshop" : "Lesson " + l.lesson.slice(1);
-            return '<div class="row"><div class="t"><b>' + label + '</b><span>' + esc(l.lesson === "WS" ? "Extra quests" : l.title) + '</span></div><div class="ctl">' +
+            var label = l.lesson === "WS" ? "Workshop" : l.lesson === "START" ? "Start here" : "Lesson " + l.lesson.slice(1);
+            return '<div class="row"><div class="t"><b>' + label + '</b><span>' + esc(l.lesson === "WS" ? "Extra quests" : l.lesson === "START" ? "Term page: the mission and how lessons work" : l.title) + '</span></div><div class="ctl">' +
               sw(switchOn(g.id, it.item, l.lesson), 'data-k3="' + g.id + '|' + it.item + '|' + l.lesson + '"', gName(g) + " " + it.title + " " + label) + '</div></div>';
           }).join("") +
           '<div class="foot"><button type="button" class="small-btn" data-results="' + g.id + '|' + it.item + '">Class results</button>' +
@@ -590,7 +590,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
           html += '<div class="rq"><h3>' + esc(q.q) + '</h3><p class="score">' + (n ? '<b>' + right + ' of ' + n + '</b> correct (' + Math.round(100 * right / n) + '%)' : "No answers yet") + '</p>' +
             q.opts.map(function (o, i) {
               var c = q.counts[i] || 0, pc = n ? Math.round(100 * c / n) : 0;
-              return '<div class="opt' + (i === q.answer ? " right" : "") + (i === worst ? " common" : "") + '"><span>' + "ABCD"[i] + '. ' + esc(o) + (i === q.answer ? " ✓" : "") + '</span><span class="meter"><i style="width:' + pc + '%"></i></span><span class="n">' + c + '</span></div>';
+              return '<div class="opt' + (i === q.answer ? " right" : "") + (i === worst ? " common" : "") + '"><span>' + esc(o) + (i === q.answer ? " ✓" : "") + '</span><span class="meter"><i style="width:' + pc + '%"></i></span><span class="n">' + c + '</span></div>';
             }).join("") + '</div>';
         });
         var cs = conf.filter(function (c) { return c.lesson === lesson; }), LBL = ["Not yet", "Getting there", "Got it"], COL = ["#dc2626", "#d97706", "#15803d"];

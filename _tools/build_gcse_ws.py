@@ -9,6 +9,7 @@ SRC, OUT = os.path.join(HERE, "gcse_ws"), os.path.join(ROOT, "gcse", "ws")
 
 TYPES = ("tfn", "match", "mcq", "quick", "written", "rank", "spot", "examiner", "create", "sort", "cloze", "order", "multi", "odd", "choose", "debate", "fix", "code")
 AI_TYPES = ("written", "rank", "spot", "examiner", "create", "odd", "choose", "debate", "fix", "code")
+NO_HELP = {"mcq", "tfn", "match", "multi", "cloze"}   # simple pick-an-option questions: no help ladder
 BANNED = ["delve", "let's dive", "unlock", "journey", "in today's digital age", "it's important to note", "not just", "embark"]
 
 def qmarks(q):
@@ -82,6 +83,12 @@ def check_diff(M, ws):
     if len(set(tagged)) >= n: errs.append("at least one question should be stretch")
     for k, v in helps.items():
         if not 2 <= len(v) <= 3 or not all(v): errs.append(f"Q{k}: help needs 2 or 3 steps")
+    # every question except simple pick-an-option ones gets a "This is too hard" ladder (Dec 2026)
+    k = 0
+    for s in ws["sections"]:
+        for q in s["qs"]:
+            k += 1
+            if q["type"] not in NO_HELP and k not in helps: errs.append(f"Q{k} ({q['type']}): needs HELP steps")
     return errs
 
 def apply_diff(M, ws):

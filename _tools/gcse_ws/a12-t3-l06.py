@@ -107,4 +107,12 @@ HELP = {
  7: ['Two NOTs are hidden inside the bracket. Use De Morgan on the outer bar first.', '¬(¬A + ¬B·C) = A·¬(¬B·C), then ¬(¬B·C) = B + ¬C. Then take A out as a common factor.', '<pre>A·¬B + B·¬(¬A + ¬B·C)\n= A·¬B + B·A·¬(¬B·C)      De Morgan\n= A·¬B + A·B·(B + ¬C)      De Morgan\n= A·(¬B + B·(B + ¬C))     factorise\n= A·(___) = ___</pre>'],
  9: ['Work on the bracket first: B·C·D + B·C·¬D + B.', 'B·C·(D + ¬D) = B·C, and B·C + B = B by absorption. Then use De Morgan on ¬(¬A + B).', '<pre>¬A·(B·C·D + B·C·¬D + B) + ¬(¬A + B)\n= ¬A·(B·C + B) + ¬(¬A + B)\n= ¬A·B + ¬(¬A + B)         absorption\n= ¬A·B + ___               De Morgan\n= ___</pre>'],
  10: ['Leave the outer bar alone at first and simplify what is inside it.', 'A·B + ¬B·A = A·(B + ¬B) = A. Then A + ¬A·C = A + C, and B·C is absorbed by C.', '<pre>¬(A·B + ¬A·C + B·C + ¬B·A)\n= ¬(A + ¬A·C + B·C)\n= ¬(A + C + B·C)\n= ¬(___)    keep the brackets under the bar</pre>'],
+ 3: ["Start with the original expression and end with the shortest one.", "The first move is to factorise the two terms that share A."],
+ 5: ["This is one of the identities: X + ¬X·Y.", "X + ¬X·Y = X + Y."],
+ 6: ["Factorise the first two terms, then look at what is left.", "B·C·D + B·C·¬D = B·C. Then B·C + B is absorption."],
+ 8: ["Count the operators in ¬A·¬C and in ¬(A + C).", "AQA wants the form with fewer operators. ¬A·¬C has three, ¬(A + C) has two.", "The mark was not given because ..."],
+ 11: ["Check each line of working, then check the final line against the scheme.", "All the working is right, but the scheme rejects ¬A·¬C as a final answer.", "Working: ___ / 3 because ... Final answer: ___ / 1 because ... Total: ___ / 4"],
+ 12: ["Think about the method you used in Term 1 to compare two circuits.", "A truth table checks every possible input. If the outputs match on every row, the expressions are equivalent.", "You could ... This proves it because ..."],
+ 13: ["Loop through every character of e.", "Add 1 to count if the character is ¬, ., + or ^.", "<pre>foreach (char c in e)\n{\n    if (c == '¬' || c == '.' || c == '+' || c == '^') count++;\n}</pre>"],
+ 14: ["Find your answer to the past paper question and the mark scheme rules.", "Check each line in order and stop at the first wrong one. Then check whether the last line has the fewest operators.", "Question: ... My mark: ___ / 4 (answer ___, working ___) because ... Marks stop at line ... Habit to change: ..."],
 }

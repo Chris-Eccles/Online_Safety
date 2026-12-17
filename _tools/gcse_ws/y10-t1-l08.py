@@ -131,4 +131,15 @@ CORE = {1: [1, 2, 3, 5, 7, 11], 2: [4, 6, 8, 9], 3: [10, 15]}
 HELP = {
  8: ['Write the place values across the top: 128 64 32 16 8 4 2 1.', 'Start at 128. Does 128 fit into 200? Yes, so write 1 and take it away: 200 − 128 = 72. Carry on with 64.', '<pre>128  64  32  16   8   4   2   1\n  1   1   0   0   _   _   _   _\n200 − 128 = 72, 72 − 64 = 8, 8 − 8 = ___</pre>'],
  14: ['Try it by hand for 6: 6 MOD 2 = 0, 6 DIV 2 = 3, 3 MOD 2 = 1, and so on. The remainders give the bits from right to left.', 'Inside the loop: find number % 2, put it on the front of bits, then do number = number // 2.', '<pre>for i in range(8):\n    bits = str(number % 2) + bits\n    number = ___</pre>'],
+ 5: ["Write the place values 128, 64, 32, 16, 8, 4, 2, 1 over the bits.", "Add up the place values that have a 1 under them."],
+ 6: ["Start with 128: it doesn't fit into 105, so write 0.", "64 fits (41 left), then 32 (9 left), then 8 (1 left), then 1."],
+ 7: ["Write the place values 128, 64, 32, 16, 8, 4, 2, 1 over the bits.", "Add up the place values that have a 1 under them."],
+ 9: ["You need the place values before you can compare anything.", "Work from the biggest place value down, and check at the end."],
+ 10: ["Count the patterns: 4 bits, each 0 or 1.", "2 × 2 × 2 × 2 = 16 patterns, from 0000 to 1111.", "A nibble can store ___ values. The smallest is ___ and the largest is ___. The largest is not 16 because ..."],
+ 11: ["Write 1 for on and 0 for off: 10011011.", "Add up the place values that have a 1: 128 + ..."],
+ 12: ["Check the place values, the adding up and the biggest number.", "Place values double: 1, 2, 4, 8 ... 64 + 4 + 2 = 70. A byte stores 0 to 255.", "Mistake 1: ... should be ... Mistake 2: ... Mistake 3: ..."],
+ 13: ["Check the working and the answer against the two mark points.", "The working is right. Count the bits in the answer.", "Mark 1: ___ because ... Mark 2: ___ because ... Total: ___ / 2"],
+ 15: ["Find the largest number one byte can hold.", "8 bits store 0 to 255, so 256 needs a ninth bit.", "One byte can only store values from ___ to ___. Level 256 would need ..."],
+ 16: ["Convert each one to denary.", "Three of them are 10. Leading zeros don't change the value.", "The odd one out is ___ because ..."],
+ 17: ["Pick your own number between 1 and 255 and use it all the way through.", "Show the place values, how you subtract, why you keep leading zeros, and how you convert back to check.", "Step 1: Write the place values 128, 64, ... Step 2: ... Check: ..."],
 }
