@@ -525,11 +525,13 @@ const FLOW=[["Do Now",5,"sec-dn"],["Main quest",20,"sec-main"],["Talk task",5,"s
 function flowHTML(L){
   return `<ol class="flow" aria-label="Lesson plan">${FLOW.map(x=>`<li><a href="#${x[2]}" data-jump="${x[2]}"><b>${x[0]}</b><span>~${x[1]} min</span></a></li>`).join("")}</ol>`;
 }
+/* options show in a mixed order, fixed per question, so the right answer is not always A */
+function mixOrder(n,seed){const a=[...Array(n).keys()];let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))>>>0;for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function mcqHTML(id,m,n){
   const [q,opts,a,why,from]=m,ch=S.mcq[id],done=ch!==undefined,ok=done&&ch===a;
   return `<div class="mcq${done?(ok?" got-right":" got-wrong"):""}" data-mcq="${id}" data-n="${n||""}">${from?`<span class="from">${from}</span>`:""}
    <p class="mq">${n?`<b>${n}.</b> `:""}${q}</p>
-   <div class="opts">${opts.map((o,i)=>`<button class="opt${done&&i===a?" right":""}${done&&i===ch&&i!==a?" wrong":""}" data-opt="${i}" ${done?"disabled":""}><span class="ol">${"ABCD"[i]}</span><span>${o}</span></button>`).join("")}</div>
+   <div class="opts">${mixOrder(opts.length,id).map((i,k)=>{const o=opts[i];return `<button class="opt${done&&i===a?" right":""}${done&&i===ch&&i!==a?" wrong":""}" data-opt="${i}" ${done?"disabled":""}><span class="ol">${"ABCDEF"[k]}</span><span>${o}</span></button>`}).join("")}</div>
    ${done?`<p class="why"><b>${ok?"Correct!":"Not quite."}</b> ${why}</p>`:""}</div>`;
 }
 function findMcq(id){
@@ -668,7 +670,7 @@ function help(){
 /* ===== LESSON SWITCHES (set by the teacher in admin, per learning group) ===== */
 const GATE={ready:false,open:new Set(),err:false,bad:new Set()};
 function vaultLocked(id){return id==="WS"?WS_LOCKED:!!(LESSONS.find(l=>l.id===id)||{}).locked}
-function isLocked(id){if(id==="BRIEF"||id==="HELP")return false;return !GATE.open.has(id)||vaultLocked(id)}
+function isLocked(id){if(id==="HELP")return false;if(id==="BRIEF")return !GATE.open.has("START");return !GATE.open.has(id)||vaultLocked(id)}
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function openVault(id,pw){
   const v=VAULT[id];if(!v)return false;
@@ -682,7 +684,7 @@ async function openVault(id,pw){
   }catch(e){return false}
 }
 function lockScreen(id){
-  const L=LESSONS.find(l=>l.id===id), name=id==="WS"?"Workshop":L.n+": "+L.t;
+  const L=LESSONS.find(l=>l.id===id), name=id==="WS"?"Workshop":id==="BRIEF"?"Start here":L.n+": "+L.t;
   const msg=GATE.err?"We can't reach the server right now. Check your internet connection, then refresh the page."
     :!GATE.ready?"Checking which lessons are open…"
     :GATE.bad.has(id)?"This lesson is switched on but didn't open on this device. Refresh the page, and tell your teacher if it still won't open."
@@ -702,6 +704,7 @@ async function autoUnlock(){
     if(vaultLocked(l.lesson)&&!(l.key&&window.crypto&&crypto.subtle&&await openVault(l.lesson,l.key)))GATE.bad.add(l.lesson);
   }
   GATE.ready=true;
+  if(isLocked(S.tab)){const f=LESSONS.find(l=>!isLocked(l.id));if(f)S.tab=f.id}
   const back=document.getElementById("backlink");if(back)back.textContent="← "+st.year+st.group;
   const nm=document.getElementById("stuName"),cl=document.getElementById("stuClass");
   if(nm&&st.name){S.name=st.name;nm.value=st.name}

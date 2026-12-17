@@ -102,7 +102,10 @@ function teachHTML(b){const H=b.h?'<h3>'+b.h+'</h3>':'';
 const main=document.getElementById('main');
 function head(n,h,p){return '<div class="m-head"><div class="m-badge">'+n+'</div><div><h2>'+h+'</h2><p>'+p+'</p></div></div>'}
 function nav(n){return '<div class="navrow">'+(n>1?'<button class="btn alt" data-go="'+(n-1)+'">← Back</button>':'<span></span>')+(n<MIS.length?'<button class="btn" data-go="'+(n+1)+'">Next mission →</button>':'<span></span>')+'</div>'}
-function choiceHTML(id,c){return '<div class="box do"><span class="tag">'+(c.tag||'Check')+'</span><p>'+c.q+'</p><div class="choices" id="'+id+'">'+c.options.map((o,i)=>'<button class="choice" data-r="'+(i===c.answer?1:0)+'">'+o+'</button>').join('')+'</div><div class="feedback" id="'+id+'fb"></div></div>'}
+/* options appear in a mixed order that stays the same on every visit, so the right answer isn't always first */
+function seeded(n,seed){const a=[...Array(n).keys()];let h=0;seed=String(seed)+D.slug;for(let c=0;c<seed.length;c++)h=(h*31+seed.charCodeAt(c))>>>0;
+  for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function choiceHTML(id,c){return '<div class="box do"><span class="tag">'+(c.tag||'Check')+'</span><p>'+c.q+'</p><div class="choices" id="'+id+'">'+seeded(c.options.length,id).map(i=>'<button class="choice" data-r="'+(i===c.answer?1:0)+'">'+c.options[i]+'</button>').join('')+'</div><div class="feedback" id="'+id+'fb"></div></div>'}
 let html='';
 MIS.forEach((m,i)=>{const n=i+1;html+='<section class="mission" id="m'+n+'" data-title="'+esc(m.title)+'">';
   if(m.kind==='watch'){
@@ -713,16 +716,24 @@ function buildFpLab(L,k){const el=document.getElementById('lab'+k),M=L.m||8,E=L.
     eb=[...Array(E)].map((_,i)=>((ev+Math.pow(2,E))>>(E-1-i))&1);draw();document.getElementById('fp'+k+'o').textContent+='\n(Shifted the mantissa '+n+' place'+(n===1?'':'s')+' left and took '+n+' off the exponent.)';check()};
   draw()}
 
-/* Worksheet button: grey until the teacher opens the worksheet for this student's group */
+/* Worksheet and Class board buttons: both grey until the teacher opens them for this student's group
+   (worksheet: its switch in admin; board: a board session started for the group). A teacher signed in to admin sees a preview. */
 function isTeacher(){try{return !!(sessionStorage.getItem('abity-admin')||localStorage.getItem('abity-staff'))}catch(e){return false}}
-function wsButton(){const b=document.getElementById('wsbtn');if(!b||!D.ws)return;
-  const shut=t=>{b.className='wsbtn shut';b.removeAttribute('href');b.title=t;b.setAttribute('aria-disabled','true')};
-  const open=()=>{b.className='wsbtn open';b.href='/gcse/ws/'+D.slug;b.title='Open the worksheet';b.removeAttribute('aria-disabled')};
-  shut('Your teacher opens the worksheet in the lesson');b.hidden=false;
-  if(isTeacher()){open();b.title='Teacher preview: open the worksheet';return}
-  try{const tok=window.Abity&&Abity.token();if(!tok){shut('Sign in to abity.co.uk first');return}
-    const chk=()=>Abity.rpc('site_course',{p_token:tok}).then(c=>{if(c&&c.ok&&(c.demo||(c.opened||[]).some(o=>o.kind==='ws'&&o.ref===D.slug)))open()}).catch(()=>{});
-    chk();setInterval(()=>{if(!document.hidden&&b.classList.contains('shut'))chk()},20000);}catch(e){}}
+function gateBtn(id,href,lbl,why){const b=document.getElementById(id);if(!b)return null;
+  return{b,shut(t){b.className='wsbtn shut';b.removeAttribute('href');b.title=t||why;b.setAttribute('aria-disabled','true');b.hidden=false},
+    open(t){b.className='wsbtn open';b.href=href;b.title=t||lbl;b.removeAttribute('aria-disabled');b.hidden=false}}}
+function wsButton(){
+  const W=D.ws?gateBtn('wsbtn','/gcse/ws/'+D.slug,'Open the worksheet','Your teacher opens the worksheet in the lesson'):null,
+        B=gateBtn('boardbtn','/board','Join the class board','Your teacher opens the class board in the lesson'),all=[W,B].filter(Boolean);
+  if(!all.length)return;
+  all.forEach(x=>x.shut());
+  if(isTeacher()){all.forEach(x=>{x.open('Teacher preview: students see this grey until you open it');x.b.textContent=x.b.textContent.replace(/^(\S+) /,'$1 Preview: ')});return}
+  document.addEventListener('click',e=>{const a=e.target.closest('.wsbtn.shut');if(a){e.preventDefault();toast(a.title)}});
+  const tok=window.Abity&&Abity.token();if(!tok){all.forEach(x=>x.shut('Open this prep from your class link first'));return}
+  const chk=()=>Abity.rpc('site_course',{p_token:tok}).then(c=>{if(!c||!c.ok)return;
+    if(W){(c.demo||(c.opened||[]).some(o=>o.kind==='ws'&&o.ref===D.slug))?W.open():W.shut()}
+    if(B){(c.demo||c.board)?B.open():B.shut()}}).catch(()=>{});
+  chk();setInterval(()=>{if(!document.hidden)chk()},20000);}
 
 updateXP();go(S.mission||1);
 wsButton();

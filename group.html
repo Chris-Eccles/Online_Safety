@@ -169,10 +169,10 @@
           (open.length ? '<a class="btn" href="' + esc(it.href) + '">Open ' + esc(it.title) + '</a>' : '<span class="pill">Not open yet</span>') +
           '</div><div class="lessons">' +
           it.lessons.map(function (l) {
-            var label = l.lesson === "WS" ? "Workshop" : "Lesson " + l.lesson.slice(1);
-            var sub = l.lesson === "WS" ? "Extra quests" : l.title;
+            var label = l.lesson === "WS" ? "Workshop" : l.lesson === "START" ? "Start here" : "Lesson " + l.lesson.slice(1);
+            var sub = l.lesson === "WS" ? "Extra quests" : l.lesson === "START" ? "The mission" : l.title;
             return l.open
-              ? '<a class="lesson" href="' + esc(it.href) + '#' + esc(l.lesson) + '"><b>' + label + '</b><small>' + esc(sub) + '</small></a>'
+              ? '<a class="lesson" href="' + esc(it.href) + '#' + (l.lesson === "START" ? "BRIEF" : esc(l.lesson)) + '"><b>' + label + '</b><small>' + esc(sub) + '</small></a>'
               : '<div class="lesson locked"><b>' + label + '</b><small>' + esc(sub) + '</small><span class="sr">Not open yet</span></div>';
           }).join("") + '</div></section>';
       });

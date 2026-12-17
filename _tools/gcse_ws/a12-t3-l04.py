@@ -115,4 +115,12 @@ CORE = {1: [1, 2, 4, 6, 7, 9], 2: [3, 5, 8], 3: [10]}
 HELP = {
  8: ['Look for two terms that share most of their letters.', 'A·B·C + A·B·¬C share A·B, so factorise to A·B·(C + ¬C). C + ¬C = 1.', '<pre>A·B·C + A·B·¬C + A·¬B\n= A·B·(C + ¬C) + A·¬B     factorise\n= A·B + A·¬B             X + ¬X = 1, X·1 = X\n= A·(___)                 factorise\n= ___</pre>'],
  10: ['Put brackets in to show the order: AND is done before OR.', "¬A + A·B means ¬A + (A·B). The A is inside an AND, so it can't cancel with ¬A. Try A = 1, B = 0.", '<pre>A = 1, B = 0:  ¬A + A·B = 0 + (1·0) = ___\nCorrect simplification: ¬A + ___</pre>'],
+ 5: ["Check each line against a rule you know, such as absorption or X + ¬X = 1.", "B and ¬B only cancel when they are in the same kind of term, for example A·B + A·¬B. Also X + 1 = 1 and X·0 = 0."],
+ 6: ["Use X·1 = X, then X + 0 = X.", "The 1 and the 0 don't change anything."],
+ 7: ["This matches a rule: X·(X + Y).", "Absorption. Expand it: A·A + A·B = A + A·B = A."],
+ 11: ["Check each line in order. The first wrong line stops the working marks.", "¬B and B are in different AND terms, so they can't be cancelled like that.", "Line ___ is the first wrong step because ... Final answer should be ... Mark: ___ / 3"],
+ 12: ["Check A·A, B·¬B and the last step.", "A·A = A (no 2A in Boolean algebra). B·¬B = 0, not 1. Then A + 0 = A.", "Mistake 1: ... should be ... Mistake 2: ... Mistake 3: ..."],
+ 13: ["Simplify A·B + A·¬B first.", "It simplifies to A, so the circuit needs no gates at all: the output is just A.", "A·B + A·¬B simplifies to ___, so the circuit ... One benefit is ..."],
+ 14: ["Loop through the four rows with a and b each false then true.", "Compare L(n, a, b) with R(n, a, b). On the first mismatch, print Differ and the values, then return.", "<pre>bool[] vals = { false, true };\nforeach (bool a in vals)\n  foreach (bool b in vals)\n    if (L(n, a, b) != R(n, a, b))\n    {\n      // print Differ and a, b as 0 or 1\n      return;\n    }\nConsole.WriteLine(\"Equivalent\");</pre>"],
+ 15: ["Work backwards: start from a single letter and make it longer with rules you know.", "A = A·(B + ¬B) = A·B + A·¬B, then add a term that absorption will remove, such as A·B·C.", "Start: ...\n= ... (rule)\n= ... (rule)\nTruth table: A B C | start | end"],
 }

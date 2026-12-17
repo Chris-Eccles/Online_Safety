@@ -129,4 +129,14 @@ CORE = {1: [1, 4, 5, 6, 7, 10], 2: [2, 3, 8, 9, 11]}
 HELP = {
  7: ['Absolute error is the difference between the true value and the stored value. Ignore the minus signs.', '0.2265625 − 0.22558594 = 0.00097656. Relative error = absolute error ÷ true value.', '<pre>relative error = 0.00097656 ÷ 0.22558594 × 100 = ___ %</pre>'],
  9: ['Use the binary from the question before: 10 1001 0001 0000 0000 0000 0000.', 'The mantissa holds 7 bits after the point, so keep the first 7 significant bits: 1010010. The point moves 26 places.', "<pre>Mantissa 0.1010010\nExponent 26 in 6-bit two's complement = ______</pre>"],
+ 5: ["Absolute error = the difference between the true value and the stored value.", "1/3 = 0.33333..., so subtract 0.33203125 and ignore the sign."],
+ 6: ["Relative error = absolute error ÷ true value.", "Absolute error 0.5. Divide by 1000.5, then multiply by 100 for a percentage."],
+ 8: ["Count the binary digits.", "The point moves to just before the first 1, so the exponent is the number of digits."],
+ 10: ["Find the absolute error first, then divide by the true value.", "43 057 152 − 42 991 616 = 65 536. Divide by 43 057 152 and multiply by 100."],
+ 11: ["Use the same absolute error, 0.5, for a big number, a small number and a number near 1.", "Relative error = 0.5 ÷ value. It is tiny for 1000, huge for 0.6, and about 0.5 for values near 1.", "For large numbers, ... For small numbers, ... For numbers close to 1, ..."],
+ 12: ["Compare each step with the method marks, especially the exponent.", "The value has 26 binary digits, so the exponent is 26, not 25.", "Marks earned: ... Lost because ... Mark: ___ / 3"],
+ 13: ["Check the sign of the absolute error, what you divide by, and the percentage.", "Absolute error is a size, so no minus sign. Divide by the true value (1/3). Multiply by 100 for a percentage.", "Mistake 1: ... should be ... Mistake 2: ... Mistake 3: ..."],
+ 14: ["Two positive numbers added together gave a negative answer.", "The result is too big for 8 bits, so it wraps into the sign bit. In floating point, overflow means the exponent is too big to store.", "This is overflow because ... In floating point, overflow happens when ..."],
+ 15: ["Absolute error first, then relative, then percentage.", "Use Math.Abs so a negative true value still gives a positive error.", "<pre>double abs = Math.Abs(trueValue - stored);\ndouble rel = abs / Math.Abs(trueValue);\ndouble percent = rel * 100;</pre>"],
+ 16: ["The largest value is just under 128 and the smallest positive is 1/512 in this format.", "Overflow: a result over 127. Underflow: a result closer to zero than 1/512. Rounding: a value such as 0.1.", "(a) ... (b) ... (c) ... Mark scheme: ..."],
 }

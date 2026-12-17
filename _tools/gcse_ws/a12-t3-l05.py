@@ -114,4 +114,11 @@ CORE = {1: [1, 2, 3, 4, 6], 2: [5, 7, 8, 9]}
 HELP = {
  7: ['Start with the bar over the whole expression. The top-level operator is the + between A·B and ¬C·D.', 'Break the bar and change the sign: ¬(A·B + ¬C·D) = ¬(A·B)·¬(¬C·D). Then use De Morgan on each bracket.', '<pre>¬(A·B + ¬C·D)\n= ¬(A·B)·¬(¬C·D)\n= (¬A + ¬B)·(___ + ___)     the double NOT cancels</pre>'],
  9: ['Deal with the NOT bracket first, using De Morgan.', '¬(¬A + B) = ¬¬A·¬B = A·¬B. Now you have A·¬B + A·B: what do the two terms share?', '<pre>¬(¬A + B) + A·B\n= A·¬B + A·B         De Morgan\n= A·(___ + ___)      factorise\n= ___                X + ¬X = 1, X·1 = X</pre>'],
+ 5: ["De Morgan: break the bar, change the sign. Keep brackets round anything that was grouped.", "Check three things in each line: was the sign changed, were brackets kept, were double NOTs cancelled correctly."],
+ 6: ["Both letters have a NOT and are joined by AND.", "Join the bar, change the sign: ¬A·¬C becomes ¬(A + C)."],
+ 10: ["Check the very first line. Working marks stop at the first wrong step.", "¬(A·B + ¬A·C) should become (¬A + ¬B)·(A + ¬C). The brackets were dropped.", "The first wrong line is ___ because ... So the mark is ___ / 3"],
+ 11: ["Check the sign in the law, the NOTs, and whether ¬A·¬C is finished.", "¬(A + B) = ¬A·¬B. ¬(¬A·¬B) = A + B. ¬A·¬C can be written with fewer operators as ¬(A + C).", "Mistake 1: ... should be ... Mistake 2: ... Mistake 3: ..."],
+ 12: ["NAND is ¬(X·Y). Use De Morgan on ¬(¬A·¬B).", "¬(¬A·¬B) = A + B. A NAND with both inputs the same makes a NOT gate.", "Make ¬A with a NAND gate by ..., make ¬B the same way, then NAND them: ¬(¬A·¬B) = ___ by De Morgan."],
+ 13: ["Find the operator first: check if inside contains '.'.", "Go through inside one character at a time. Letters get ¬ in front. The operator gets swapped.", "<pre>bool isAnd = inside.Contains(\".\");\nforeach (char c in inside)\n{\n    if (c == '.') answer += \"+\";\n    else if (c == '+') answer += \".\";\n    else answer += \"¬\" + c;\n}</pre>"],
+ 14: ["Pick an expression with a long bar over an AND and an OR, such as ¬(A·B + C).", "Classic mistakes: not changing the sign, losing the brackets, cancelling NOTs over different parts, stopping at ¬A·¬C.", "Expression: ... Wrong answer: ... Mistake 1 (rule broken): ... Mistake 2: ... Correct working: ..."],
 }
