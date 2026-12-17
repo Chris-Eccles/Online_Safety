@@ -16,7 +16,9 @@
     if (!tok) return Promise.resolve("signin");
     return Abity.rpc("site_course", { p_token: tok }).then(function (r) {
       if (!r || !r.ok) return "signin";
-      return r.demo || (r.opened || []).some(function (o) { return o.kind === "ws" && o.ref === window.WS.slug; }) ? true : "closed";
+      var op = (r.opened || []).filter(function (o) { return o.kind === "ws" && o.ref === window.WS.slug; })[0];
+      if (op && op.at && !r.demo) window.WS_OPENED_AT = Date.parse(op.at);
+      return r.demo || op ? true : "closed";
     }).catch(function () { return "offline"; });
   }
   var main = document.querySelector("main"); main.style.visibility = "hidden";
@@ -578,7 +580,24 @@
   }
 
   // ---------- progress and summary ----------
+  // After the lesson (70 minutes after the worksheet was opened for the group) the live window has closed and keeps
+  // nothing, so each lesson objective a student meets at home is emailed to the teacher instead, once per objective
+  // per device. Nothing is stored on the website: the email is the record.
+  var OBJ_API = (window.GCSE_API || "https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/ai-mark").replace(/ai-mark$/, "prep-done"), objBusy = false;
+  function objMail() {
+    if (!DIFF || objBusy || !window.WS_OPENED_AT || Date.now() < window.WS_OPENED_AT + 70 * 60000) return;
+    var me = (window.Abity && Abity.me()) || {}; if (!me.token || !me.name) return;
+    S.om = S.om || {}; var st = objStatus(), k = st.findIndex(function (v, i) { return v && !S.om[i]; }); if (k < 0) return;
+    var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
+    objBusy = true;
+    fetch(OBJ_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ws", token: me.token, name: me.name,
+      page: D.slug, title: D.title, obj: k + 1, objectives: D.objectives.map(function (o, i) { return { t: o, s: ["not yet", "met with help", "met"][st[i]] }; }),
+      done: done, of: all.length }) })
+      .then(function (r) { return r.json(); }).then(function (j) { objBusy = false; if (j.ok) { S.om[k] = 1; save(); objMail(); } })
+      .catch(function () { objBusy = false; });
+  }
   function progress() {
+    objMail();
     var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
     $("pg-t").textContent = done + " of " + all.length + " done";
     if (DIFF) {
