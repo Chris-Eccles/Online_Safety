@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-f]{40,}$/.test(key)) return reply(req, { error: "Bad request." }, 400);
   const { data: S, error } = await db.rpc("site_board_summary", { p_key: key });
   if (error || !S || !S.ok) return reply(req, { error: "This board has ended." }, 404);
-  if (!S.answers.length) return reply(req, { ok: true, sent: false, reason: "no answers" });
+  // An empty board still gets its summary email, saying there were no answers (24 Dec 2026)
 
   // Group answers by question number: slide, round 2 (1000 + slide), check question (10000 + slide * 100 + route)
   const byKey = new Map<number, any[]>();
@@ -155,7 +155,7 @@ Deno.serve(async (req) => {
     <p style="margin:0 0 6px;font-size:13px;color:#475569">Answered: slides answered out of ${Q} questions on the board. Correct: right answers out of judged answers.</p>
     <table style="border-collapse:collapse;width:100%;font-size:14px" cellpadding="4">
     <tr style="text-align:left;border-bottom:1px solid #cbd5e1"><th>Student</th><th>Answered</th><th>Correct</th><th>Sure but wrong</th><th>Voted again</th><th>Checks right</th><th>Main misconception</th></tr>` +
-    studentsSorted.map(s => `<tr><td>${esc(s.name)}</td><td>${s.answered}/${Q}</td><td>${s.judged ? `${s.right}/${s.judged} (${pctOf(s.right, s.judged)})` : "–"}</td><td>${s.sureWrong}</td><td>${s.votedAgain}</td><td>${s.checks ? `${s.checksRight}/${s.checks}` : "–"}</td><td>${topMis(s)}</td></tr>`).join("") + `</table>` : "";
+    studentsSorted.map(s => `<tr><td>${esc(s.name)}</td><td>${s.answered}/${Q}</td><td>${s.judged ? `${s.right}/${s.judged} (${pctOf(s.right, s.judged)})` : "–"}</td><td>${s.sureWrong}</td><td>${s.votedAgain}</td><td>${s.checks ? `${s.checksRight}/${s.checks}` : "–"}</td><td>${topMis(s)}</td></tr>`).join("") + `</table>` : `<h3 style="color:#1E3A5F;margin:18px 0 6px">Engagement and success</h3><p style="margin:0 0 6px">No student answers on this board.</p>`;
   const boardJson = {
     kind: "board", version: 1, deck: S.deck, class: classOf(Number(S.year), String(S.group)), opened_at: S.opened_at,
     questions: Q, devices: S.devices ?? null, prep: S.prep ?? null,
@@ -181,7 +181,7 @@ Deno.serve(async (req) => {
   const html = `<div style="font-family:Arial,sans-serif;max-width:680px">
     <h2 style="color:#1E3A5F;margin:0 0 4px">Class board summary</h2>
     <p style="margin:0 0 6px"><b>${esc(cls)}</b> · ${esc(S.deck)} · ${esc(date)}</p>${prep}
-    ${engageHtml}${followHtml}${sureHtml}<h3 style="color:#1E3A5F;margin:18px 0 0">Every question</h3>${blocks.join("")}
+    ${engageHtml}${followHtml}${sureHtml}<h3 style="color:#1E3A5F;margin:18px 0 0">Every question</h3>${blocks.length ? blocks.join("") : `<p style="margin:0">No student answers to show.</p>`}
     <p style="color:#475569;font-size:13px;margin-top:12px">The attached JSON file has the same figures for every student and answer. Drop it into the offline dashboard.</p>
     <p style="color:#64748b;font-size:12px;margin-top:16px">Sent when the board ended. The website has now deleted every answer and name from this board.</p></div>`;
   const send = await fetch("https://api.resend.com/emails", {
