@@ -103,3 +103,4 @@ export function codeChecks(s: unknown) {
   const m = String(s ?? "").match(/^(\d{1,2})\/(\d{1,2}) checks passed\.?/);
   return m && Number(m[1]) <= Number(m[2]) ? `${m[1]}/${m[2]} checks passed (reported by the student's browser)` : "not run by the student";
 }
+

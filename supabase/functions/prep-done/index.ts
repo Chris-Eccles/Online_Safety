@@ -69,7 +69,8 @@ Deno.serve(async (req) => {
   try { const raw = await req.text(); if (raw.length > 4000) return reply(req, { error: "Too much data." }, 413); b = JSON.parse(raw); }
   catch { return reply(req, { error: "Bad request." }, 400); }
 
-  if (b.kind === "ws") return wsObjective(req, b);
+  // Worksheet objective emails are switched off: the teacher gets only four emails (24 Dec 2026)
+  if (b.kind === "ws") return reply(req, { ok: true, skipped: true });
   const token = clip(b.token, 80), page = clip(b.page, 60), level = Number(b.level);
   if (!/^[0-9a-f]{48}$/.test(token)) return reply(req, { error: "Open this prep from your class link first.", signin: true }, 401);
   if (!/^[a-z0-9-]{3,40}$/.test(page) || ![10, 75, 100].includes(level)) return reply(req, { error: "Bad request." }, 400);
