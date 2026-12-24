@@ -6,7 +6,7 @@
   "use strict";
   var BASE = "https://gnxgefgjsgtqgclyvblh.supabase.co/rest/v1/rpc/";
   var KEY = "sb_publishable_D5eUj-rOFB4cBzLX67hMfA_HlzSIHlu"; // publishable key: safe in a web page
-  var ME = "abity-me";
+  var ME = "abity-me", PAST = "abity-past";
 
   function rpc(fn, args) {
     return fetch(BASE + fn, {
@@ -21,6 +21,14 @@
   function read(store, k) { try { return JSON.parse(store.getItem(k) || "null"); } catch (e) { return null; } }
   function write(store, k, v) { try { v == null ? store.removeItem(k) : store.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+  // Class links used on this device, newest first, so a student who changes class can get back to earlier work
+  function remember(me) {
+    if (!me || !me.link) return;
+    var l = (read(localStorage, PAST) || []).filter(function (p) { return p.link !== me.link; });
+    l.unshift({ link: me.link, year: me.year, group: me.group });
+    write(localStorage, PAST, l.slice(0, 8));
+  }
+
   // Capitalise a typed name: "sam o'neil-smith" → "Sam O'Neil-Smith"
   function nameCase(s) {
     return String(s || "").trim().replace(/\s+/g, " ").toLowerCase()
@@ -32,7 +40,8 @@
     rpc: rpc,
     nameCase: nameCase,
     me: function () { return read(localStorage, ME); },
-    setMe: function (v) { write(localStorage, ME, v); },
+    setMe: function (v) { write(localStorage, ME, v); remember(v); },
+    past: function () { return read(localStorage, PAST) || []; },
     // The group's view: which workbooks and lessons are open. Null if this device isn't signed in (or the
     // teacher has signed the group's devices out since).
     state: function () {
@@ -41,7 +50,11 @@
       return rpc("site_state", { p_token: me.token }).then(function (s) {
         if (!s || !s.ok) { write(localStorage, ME, null); return null; }
         s.name = me.name;
-        if (s.course && me.course !== s.course) { me.course = s.course; write(localStorage, ME, me); }
+        // The class may have moved up a year or changed course since this device signed in
+        if (me.year !== s.year || me.group !== s.group || (s.course && me.course !== s.course)) {
+          me.year = s.year; me.group = s.group; me.course = s.course || me.course; write(localStorage, ME, me);
+        }
+        remember(me);
         return s;
       });
     },
@@ -74,7 +87,7 @@
       }).catch(function () { return null; });
     },
     signOut: function () {
-      write(localStorage, ME, null);
+      write(localStorage, ME, null); write(localStorage, PAST, null);
       location.href = "/";
     }
   };

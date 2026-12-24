@@ -178,8 +178,10 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
       </div><p class="err" id="t-err" role="alert"></p></form>
     </div>
 
+    <div class="card set"><h2>Move classes up a year</h2><div id="y-box"></div></div>
+
     <div class="card set"><h2>Groups and class links</h2>
-      <p class="hint" style="margin:0 0 10px">Share a group's link in its Teams channel. Opening it signs the device in to that group. <b>New link</b> stops the old link working (devices already in stay in). <b>Sign out devices</b> sends everyone in that group back through the link.</p>
+      <p class="hint" style="margin:0 0 10px">Share a group's link in its Teams channel. Opening it signs the device in to that group. <b>New link</b> stops the old link working (devices already in stay in). <b>Sign out devices</b> sends everyone in that group back through the link. Changing a group's <b>year</b> keeps its link and everything it had open. <b>Finish</b> takes a group out of admin; its link still opens its old work.</p>
       <div class="scroll" id="g-table"></div>
     </div>
 
@@ -607,6 +609,31 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   }
 
   // ---------- Settings ----------
+  var ENDS = { ks3: [7, 9], gcse3: [9, 11], gcse2: [10, 11], alevel: [12, 13] }, YP = null;   // first and last year of each course
+  function yearLoad() { return call("year_plan").then(function (r) { YP = r && r.ok ? r : null; drawYear(); }).catch(function () {}); }
+  function drawYear() {
+    if (!YP) { $("y-box").innerHTML = '<p class="hint" style="margin:0">Loading…</p>'; return; }
+    var recent = YP.moved_at && Date.now() - Date.parse(YP.moved_at) < 183 * 864e5, names = function (l) { return l.map(function (g) { return esc(gName(g)); }).join(", "); };
+    var html = "";
+    if (recent) html += '<p style="margin:0 0 12px">Classes were moved up on <b>' + new Date(YP.moved_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</b>. Undo works until a new class is used.</p><button type="button" class="small-btn danger" id="y-undo">Undo the move</button>';
+    else {
+      var up = D.groups.filter(function (g) { return g.year < ENDS[g.course][1]; }), end = D.groups.filter(function (g) { return g.year >= ENDS[g.course][1]; }), rows = {};
+      up.forEach(function (g) { (rows[g.year] = rows[g.year] || []).push(g); });
+      html += '<p style="margin:0 0 12px">For the end of the school year. Every class goes up one year and keeps its link and all the work it had open.</p><details id="y-more"><summary style="cursor:pointer;font-weight:700;color:var(--navy);margin:0 0 10px">See what will happen</summary><table><tbody>' +
+        Object.keys(rows).map(function (y) { return '<tr><td><b>Year ' + y + ' → ' + (+y + 1) + '</b></td><td>' + names(rows[y]) + '</td></tr>'; }).join("") +
+        '<tr><td><b>Finish</b></td><td>' + names(end) + '<br><span class="hint">They leave admin. Their links still open their old work.</span></td></tr>' +
+        '<tr><td><b>New, empty</b></td><td>' + names(D.groups.filter(function (g) { return g.year === ENDS[g.course][0]; })) + '<br><span class="hint">Fresh classes with new links and the same teachers.</span></td></tr></tbody></table></details>' +
+        '<button type="button" class="small-btn main" id="y-move" style="margin-top:12px">Move every class up a year</button>';
+    }
+    if (YP.finished.length) html += '<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">Finished classes (' + YP.finished.length + ')</summary><table><tbody>' + YP.finished.map(function (g) {
+      return '<tr><td><b>' + esc(gName(g)) + '</b><br><span class="hint">' + COURSE[g.course] + ' · finished ' + new Date(g.at).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) + '</span></td><td><div class="acts"><button type="button" class="small-btn" data-copy="' + esc(classLink(g)) + '" data-msg="Class link copied">Copy link</button><button type="button" class="small-btn" data-gback="' + g.id + '">Bring back</button></div></td></tr>';
+    }).join("") + '</tbody></table></details>';
+    $("y-box").innerHTML = html;
+  }
+  // Run a year change, then refresh the groups and the year box
+  function yearDo(action, args, msg) {
+    return call(action, args).then(function (r) { toast(r.ok ? msg : r.error || "Couldn't save"); return load().then(yearLoad); }).catch(fail);
+  }
   function drawSettings() {
     $("t-table").innerHTML = '<table><thead><tr><th>Name</th><th>Email</th><th>Groups</th><th></th></tr></thead><tbody>' + D.teachers.map(function (t) {
       var gs = D.groups.filter(function (g) { return g.teacher_id === t.id; }).map(gName);
@@ -614,16 +641,17 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
         '<td style="font-size:14px">' + (gs.length ? esc(gs.join(", ")) : "None") + '</td><td><div class="acts"><button type="button" class="small-btn" data-tsave="' + t.id + '">Save</button><button type="button" class="small-btn danger" data-tdel="' + t.id + '">Remove</button></div></td></tr>';
     }).join("") + '</tbody></table>';
     var tOpts = function (sel) { return '<option value="">No teacher</option>' + D.teachers.map(function (t) { return '<option value="' + t.id + '"' + (t.id === sel ? " selected" : "") + '>' + esc(t.name) + '</option>'; }).join(""); };
+    drawYear();
     var rows = "", last = null;
     D.groups.forEach(function (g) {
       var sec = "Year " + g.year + " · " + (g.course === "ks3" ? "KS3" : g.course === "alevel" ? "A Level" : "GCSE");
-      if (sec !== last) { rows += '<tr><th colspan="5" style="padding-top:16px">' + sec + '</th></tr>'; last = sec; }
-      rows += '<tr><td><b>' + esc(gName(g)) + '</b></td><td><select data-gteacher="' + g.id + '" aria-label="Teacher for ' + esc(gName(g)) + '">' + tOpts(g.teacher_id) + '</select></td>' +
+      if (sec !== last) { rows += '<tr><th colspan="6" style="padding-top:16px">' + sec + '</th></tr>'; last = sec; }
+      rows += '<tr><td><b>' + esc(gName(g)) + '</b></td><td><select data-gyear="' + g.id + '" aria-label="Year for ' + esc(gName(g)) + '">' + [7, 8, 9, 10, 11, 12, 13].filter(function (y) { return y >= ENDS[g.course][0] && y <= ENDS[g.course][1]; }).map(function (y) { return '<option' + (y === g.year ? " selected" : "") + '>' + y + '</option>'; }).join("") + '</select></td><td><select data-gteacher="' + g.id + '" aria-label="Teacher for ' + esc(gName(g)) + '">' + tOpts(g.teacher_id) + '</select></td>' +
         '<td>' + (g.course === "ks3" ? "KS3" : g.course === "alevel" ? (paperOf(g) ? "Paper " + paperOf(g) : "A Level") : '<select data-gcourse="' + g.id + '" aria-label="Course for ' + esc(gName(g)) + '"><option value="gcse3"' + (g.course === "gcse3" ? " selected" : "") + '>GCSE three-year</option><option value="gcse2"' + (g.course === "gcse2" ? " selected" : "") + '>GCSE two-year</option></select>') + '</td>' +
         '<td><code class="lnk">/c/' + esc(g.link) + '</code></td><td><div class="acts"><button type="button" class="small-btn main" data-copy="' + esc(classLink(g)) + '" data-msg="Class link for ' + esc(gName(g)) + ' copied">Copy</button>' +
-        '<button type="button" class="small-btn" data-glink="' + g.id + '">New link</button><button type="button" class="small-btn danger" data-gout="' + g.id + '">Sign out devices</button></div></td></tr>';
+        '<button type="button" class="small-btn" data-glink="' + g.id + '">New link</button><button type="button" class="small-btn danger" data-gout="' + g.id + '">Sign out devices</button><button type="button" class="small-btn" data-gfin="' + g.id + '">Finish</button></div></td></tr>';
     });
-    $("g-table").innerHTML = '<table><thead><tr><th>Group</th><th>Teacher</th><th>Course</th><th>Class link</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+    $("g-table").innerHTML = '<table><thead><tr><th>Group</th><th>Year</th><th>Teacher</th><th>Course</th><th>Class link</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
   $("f-teacher").addEventListener("submit", function (e) {
     e.preventDefault(); $("t-err").textContent = "";
@@ -643,6 +671,11 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   });
   document.addEventListener("change", function (e) {
     var el = e.target;
+    if (el.dataset.gyear) {
+      var gy = gById(el.dataset.gyear), was = gName(gy);
+      if (!confirm("Move " + was + " to Year " + el.value + "? Its link and everything it had open go with it.")) { el.value = gy.year; return; }
+      yearDo("group_year", { group_id: gy.id, year: +el.value }, was + " is now in Year " + el.value); return;
+    }
     if (el.dataset.gteacher) call("group_set", { group_id: el.dataset.gteacher, teacher_id: el.value }).then(load).then(function () { toast("Saved"); }).catch(fail);
     if (el.dataset.gcourse) call("group_set", { group_id: el.dataset.gcourse, course: el.value }).then(function () { sowLoad(el.value); return load(); }).then(function () { toast("Saved"); }).catch(fail);
   });
@@ -653,6 +686,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === t)); });
     show("p-" + t);
     if (t === "homework") hwLoad().catch(function () {});
+    if (t === "settings") yearLoad();
     draw();
   }
   document.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.tab); }); });
@@ -786,6 +820,17 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
       call("group_link", { group_id: gl.id }).then(load).then(function () { toast("New link made for " + gName(gl)); }).catch(fail);
       return;
     }
+    if (e.target.id === "y-move") {
+      if (!confirm("Move every class up a year now? Do this once, at the end of the school year. You can undo it until a new class is used.")) return;
+      e.target.disabled = true; yearDo("year_move", {}, "Every class has moved up"); return;
+    }
+    if (e.target.id === "y-undo") { if (confirm("Put every class back to the year it was in?")) yearDo("year_undo", {}, "Classes are back where they were"); return; }
+    if ((el = e.target.closest("[data-gfin]"))) {
+      var gf = gById(el.dataset.gfin);
+      if (confirm("Finish " + gName(gf) + "? It leaves admin, and its link still opens its old work. You can bring it back.")) yearDo("group_finish", { group_id: gf.id, on: true }, gName(gf) + " finished");
+      return;
+    }
+    if ((el = e.target.closest("[data-gback]"))) { yearDo("group_finish", { group_id: el.dataset.gback, on: false }, "Class brought back"); return; }
     if ((el = e.target.closest("[data-gout]"))) {
       var go = gById(el.dataset.gout);
       if (!confirm("Sign out every device in " + gName(go) + "? Students open the class link again to get back in.")) return;
