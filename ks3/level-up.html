@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-GB" data-a11y-workbook><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Level Up Handbook</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.png">
@@ -251,6 +251,12 @@ h2 .score{font-family:var(--f-display);font-size:18px;color:var(--bg);background
 .see{margin:8px 0 0;max-width:68ch;font-size:15.5px;background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-left:4px solid var(--ok);padding:6px 12px;border-radius:0 6px 6px 0}
 .see b{font-family:var(--f-display);font-weight:500;color:var(--ok)}
 .lede a[data-tab]{color:var(--accent)}
+/* accessibility panel backgrounds */
+html[data-a11y-tone]{--panel:var(--card);--panel2:var(--card)}
+html[data-a11y-tone="light"]{--accent:#7a5200;--ok:#12663a;--warn:#a4161a;--bronze:#8a4f1d;--silver:#4c5a70;--gold:#7a5200;--legend:#9c2368;color-scheme:light}
+html[data-a11y-tone="light"] :is(.predict span,.hh){color:#1f4fbf}
+html[data-a11y-tone="light"] .q{filter:none}
+.a11y-still *{scroll-behavior:auto!important}
 </style>
 </head><body>
 
@@ -264,7 +270,7 @@ h2 .score{font-family:var(--f-display);font-size:18px;color:var(--bg);background
       <input id="stuClass" placeholder="Class" aria-label="Class" autocomplete="off">
     </div>
     <div class="xp" aria-live="polite">
-      <div class="xp-top"><span id="rank">Rank: Noob</span><b id="xpText">0 XP</b></div>
+      <div class="xp-top"><span id="rank">Rank: Beginner</span><b id="xpText">0 XP</b></div>
       <div class="bar"><i id="xpBar"></i></div>
     </div>
   </div>
@@ -277,6 +283,7 @@ h2 .score{font-family:var(--f-display);font-size:18px;color:var(--bg);background
   <p class="foot">Ticks and names are saved in this browser only. Your real work is saved in MakeCode. <a href="/admin" style="color:inherit;margin-left:8px">Staff</a></p>
 </main>
 
+<script src="/a11y.js" defer></script>
 <script src="/api.js"></script>
 <script src="/ks3/vendor/confetti.browser.js"></script>
 <script>if(window.confetti&&confetti.create){window.confetti=confetti.create(null,{resize:true,useWorker:false});}</script>
@@ -337,14 +344,14 @@ const LESSONS=[
  lede:"Meet the micro:bit: a tiny computer with a 5×5 LED screen, two buttons and sensors. You will write your first program with drag-and-drop blocks and flash it onto a real device.",
  goals:["<b>Input</b> → buttons, shake","<b>Output</b> → LEDs, sound","<b>Event</b> → code that waits for something to happen"],
  steps:[
-  {h:"Open the editor",p:"Go to <a href='https://makecode.microbit.org' target='_blank' rel='noopener'>makecode.microbit.org</a> and click <b>New Project</b>. Call it <i>Name Badge</i>.",
+  {h:"Open the editor",see:"two blocks, <b>on start</b> and <b>forever</b>, with a picture of a micro:bit (the simulator) beside them.",p:"Go to <a href='https://makecode.microbit.org' target='_blank' rel='noopener'>makecode.microbit.org</a> and click <b>New Project</b>. Call it <i>Name Badge</i>.",
    tip:"You start with two blocks: <b>on start</b> runs once when the micro:bit turns on. <b>forever</b> runs again and again until the power is off."},
-  {h:"Scroll your name",p:"From the <b>Basic</b> drawer, drag <b>show string</b> into <b>on start</b> and type your name.",
+  {h:"Scroll your name",see:"your name moving across the lights on the simulator, one letter at a time.",p:"From the <b>Basic</b> drawer, drag <b>show string</b> into <b>on start</b> and type your name.",
    code:`basic|on start\n  basic|show string ["Hi, I'm Sam"]`,
    tip:"Watch the simulator on the left. It runs your code straight away."},
-  {h:"React to the buttons",p:"From <b>Input</b>, drag out two <b>on button pressed</b> blocks. Set one to <b>A</b> and one to <b>B</b>, then put a <b>show icon</b> in each.",
+  {h:"React to the buttons",see:"a heart when you click <b>A</b> on the simulator and a sad face when you click <b>B</b>.",p:"From <b>Input</b>, drag out two <b>on button pressed</b> blocks. Set one to <b>A</b> and one to <b>B</b>, then put a <b>show icon</b> in each.",
    code:`input|on button [A] pressed\n  basic|show icon [♥]\ninput|on button [B] pressed\n  basic|show icon [☹]`},
-  {h:"Flash it to the micro:bit",p:"Plug the micro:bit in with the USB cable. Click <b>Download</b>. If it asks, pair your micro:bit, then download again. The yellow light on the back flashes while it copies.",
+  {h:"Flash it to the micro:bit",see:"your name scroll on the real micro:bit once the yellow light stops flashing. Then A shows the heart and B the sad face.",p:"Plug the micro:bit in with the USB cable. Click <b>Download</b>. If it asks, pair your micro:bit, then download again. The yellow light on the back flashes while it copies.",
    tip:"<b>Not working?</b> Check the cable is a data cable, then try unplugging and plugging back in. Ask your partner before you ask Sir!"}
  ],
  check:"My name scrolls when the micro:bit turns on, and buttons A and B show two different icons on the real device."},
@@ -353,14 +360,14 @@ const LESSONS=[
  lede:"Programs get clever when they remember things and make decisions. Today you build a digital dice using a variable and random numbers, then use if/else to make it smarter.",
  goals:["<b>Variable</b> → stores a value","<b>Random</b> → pick random 1 to 6","<b>Selection</b> → if / else"],
  steps:[
-  {h:"Make a variable",p:"New project called <i>Dice</i>. Open <b>Variables</b> → <b>Make a Variable…</b> → call it <b>roll</b>.",
+  {h:"Make a variable",see:"new blocks in the <b>Variables</b> drawer, including <b>roll</b> and <b>set roll to</b>.",p:"New project called <i>Dice</i>. Open <b>Variables</b> → <b>Make a Variable…</b> → call it <b>roll</b>.",
    tip:"A variable is like a labelled box. <b>set</b> puts a value in; you can read it back later."},
-  {h:"Roll on shake",p:"When the micro:bit is shaken, put a random number from 1 to 6 into <b>roll</b>, then show it.",
+  {h:"Roll on shake",see:"a number from 1 to 6 each time you click <b>SHAKE</b> on the simulator.",p:"When the micro:bit is shaken, put a random number from 1 to 6 into <b>roll</b>, then show it.",
    code:`input|on [shake]\n  mvars|set [roll] to {mmath:pick random [1] to [6]}\n  basic|show number [roll]`,
    tip:"Drag the <b>roll</b> block from Variables into the <b>show number</b> slot."},
-  {h:"Make a decision",p:"Add an <b>if / else</b> so a 6 shows a happy face and anything else shows the number.",
+  {h:"Make a decision",see:"a happy face for a 6 and the number for 1 to 5. Keep shaking until you have seen both.",p:"Add an <b>if / else</b> so a 6 shows a happy face and anything else shows the number.",
    code:`input|on [shake]\n  mvars|set [roll] to {mmath:pick random [1] to [6]}\n  mlogic|if {mlogic:[roll] = [6]} then\n    basic|show icon [☺]\n  mlogic|else\n    basic|show number [roll]`},
-  {h:"Flash and test",p:"Download to your micro:bit and shake it 10 times. Tally how many sixes you get. Is it fair?"}
+  {h:"Flash and test",see:"a number from 1 to 5, or a happy face for a 6, each time you shake the real micro:bit.",p:"Download to your micro:bit and shake it 10 times. Tally how many sixes you get. Is it fair?"}
  ],
  check:"My dice picks a random number 1–6 on shake, and does something different when it rolls a 6."},
 {id:"L3",n:"Lesson 3",t:"Run & jump",tag:"Arcade",locked:true,quests:[{"tier":"bronze"},{"tier":"silver"},{"tier":"gold"},{"tier":"legend"}]},
@@ -455,7 +462,7 @@ const TIPS=[
  ["Take a break","Stuck for ages? Look away for a minute or explain it to someone else. You'll often spot it while you're explaining."],
  ["Ask three, then me","Ask three classmates before asking your teacher. Tell them what should happen, what actually happens, and what you've tried."]
 ];
-const RANKS=[[0,"Noob"],[100,"Rookie"],[250,"Coder"],[450,"Level Designer"],[700,"Game Dev"],[1000,"Pro Dev"],[1400,"Legend"],[2000,"Arcade Master"]];
+const RANKS=[[0,"Beginner"],[100,"Rookie"],[250,"Coder"],[450,"Level Designer"],[700,"Game Dev"],[1000,"Pro Dev"],[1400,"Legend"],[2000,"Arcade Master"]];
 
 /* ===== STATE (per-browser only) ===== */
 let S={done:{},name:"",cls:"",links:{},tab:"BRIEF",wcat:"All"};
@@ -596,7 +603,7 @@ function hwHTML(L){
    <p class="hwhand">📤 ${h.hand}</p>
    <div class="check"><input type="checkbox" class="tick" id="t-${k}" data-k="${k}" ${S.done[k]?"checked":""}><label for="t-${k}">I've handed this in.</label></div>`;
 }
-function pop(n){if(window.confetti)confetti({particleCount:n,spread:60,origin:{y:.7},colors:["#ffcc33","#3ddc84","#ff6fb0","#4b7bec"],disableForReducedMotion:true,useWorker:false})}
+function pop(n){if(window.confetti&&!document.documentElement.classList.contains("a11y-still"))confetti({particleCount:n,spread:60,origin:{y:.7},colors:["#ffcc33","#3ddc84","#ff6fb0","#4b7bec"],disableForReducedMotion:true,useWorker:false})}
 document.addEventListener("click",e=>{
   const op=e.target.closest("[data-opt]");if(op){const box=op.closest("[data-mcq]"),id=box.dataset.mcq,m=findMcq(id);if(!m||S.mcq[id]!==undefined)return;
     S.mcq[id]=+op.dataset.opt;save();{const bx=document.querySelector(`[data-exbox="${id.split(":")[0]}"]`);const LL=LESSONS.find(l=>l.id===id.split(":")[0]);if(bx&&LL&&id.split(":")[1]==="ex")setTimeout(()=>{bx.innerHTML=exitSendHTML(LL)},0);}if(window.Abity)Abity.answer("levelup",id,S.mcq[id]);box.outerHTML=mcqHTML(id,m,box.dataset.n?+box.dataset.n:0);
@@ -663,6 +670,7 @@ function help(){
    <h2 id="basics">MakeCode basics</h2><p class="lede" style="margin-top:0">Mouse and editor skills you need in every lesson.</p><div class="bugs"><div class="bug"><b>Scroll</b><p>Roll the wheel on the mouse to move up and down. Over the drawers it scrolls the list of blocks. Over your code it moves the code. On a touchpad, slide two fingers up or down.</p></div><div class="bug"><b>Drag a block</b><p>Point at the block's coloured part (not a white slot). Hold the left button down, move the mouse, then let go when the block clicks into place.</p></div><div class="bug"><b>Copy a block</b><p>Right-click the block and choose <b>Duplicate</b>. The copy appears next to it, with everything inside it.</p></div><div class="bug"><b>Delete a block</b><p>Drag it back onto the drawers on the left and let go. Or click it once and press <b>Delete</b>.</p></div><div class="bug"><b>Undo a mistake</b><p>Press <b>Ctrl + Z</b>, or click the curved arrow at the bottom of the screen.</p></div><div class="bug"><b>Can't find a block?</b><p>Type its name in the <b>Search</b> box at the top of the drawers, e.g. <i>overlaps</i>.</p></div><div class="bug"><b>Too small or too big?</b><p>Use the <b>+</b> and <b>−</b> buttons in the bottom-right corner to zoom. Lost your code? Right-click empty space → <b>Clean up Blocks</b>.</p></div><div class="bug"><b>Dropdowns and the +</b><p>Click the small triangle in a block to pick a different option. A <b>+</b> on a block adds extra slots.</p></div><div class="bug"><b>The tilemap editor</b><p>Click a tile at the bottom, then click or drag on the grid to paint it. The <b>wall</b> tool paints the solid parts. Click <b>Done</b> when you've finished.</p></div><div class="bug"><b>Test it</b><p>Press play under the game screen to restart it. Click the game screen first, then use the arrow keys and <b>A</b> (or the Z key).</p></div></div>
    <h2>How to squash a bug</h2><p class="lede" style="margin-top:0">Work through these when something isn't right.</p><ol class="tips">${TIPS.map(t=>`<li class="bug"><b>${t[0]}</b><p>${t[1]}</p></li>`).join("")}</ol>
    <h2>Common bugs</h2><div class="bugs">${BUGS.map(b=>`<div class="bug"><b>${b[0]}</b><p>${b[1]}</p></div>`).join("")}</div>
+   <p class="lede"><b>Still stuck?</b> Ask your teacher on Teams.</p>
 `;
 }
 
