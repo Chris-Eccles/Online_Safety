@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner · Abity</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/site.css">
+<style>
+main{max-width:1100px;padding-top:24px}
+.bar select{font-size:15px;font-weight:700;border-radius:8px;padding:6px 10px;border:1px solid rgba(255,255,255,.6);background:var(--navy);color:#fff}
+.add{background:#fff;border:2px solid var(--navy);border-radius:14px;padding:12px 14px;margin:0 0 16px}
+.add form{display:flex;gap:10px}
+.add input[type=text]{border:0;padding:6px 4px;font-size:18px;flex:1;min-width:0}
+.add input[type=text]:focus{box-shadow:none}
+.add .btn{min-height:44px;padding:8px 20px}
+.pv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:15px}
+.pv b{flex:1 1 100%}
+.pv select,.pv input{font-size:15px;padding:6px 8px;border:1px solid var(--field);border-radius:8px;background:#fff;min-height:40px;max-width:100%}
+.tiny{font-size:14px;color:var(--muted);margin:6px 0 0}
+.views{display:flex;gap:6px;overflow-x:auto;margin:0 0 20px;padding:3px}
+.views button{background:#fff;border:1px solid var(--field);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px;color:var(--navy);cursor:pointer;white-space:nowrap}
+.views button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.head h1{font-size:1.7rem;color:var(--navy)}
+.head p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sb{background:#fff;border:1px solid var(--field);border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px}
+.sb:hover{border-color:var(--navy);color:var(--navy)}
+.sb.main,.sb.main:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+.sb.bad{color:var(--bad)}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.box h2{font-size:1.2rem;color:var(--navy);margin:0 0 8px}
+.ask{background:var(--amber-soft);border:1px solid #fcd34d;border-radius:12px;padding:12px 16px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.ask span{flex:1 1 240px}
+.none{color:var(--muted);margin:4px 0;font-size:15px}
+.per{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.per:first-of-type{border-top:0}
+.per .n{font-family:var(--head);font-weight:600;font-size:1.5rem;color:var(--navy);text-align:center;line-height:1.1}
+.per .n small{display:block;font-family:var(--body);font-size:12px;color:var(--muted)}
+.per h3{font-size:1.1rem;color:var(--ink)}
+.per .cls{font-weight:800;font-size:14px;color:var(--brass)}
+.per .acts{margin-top:8px}
+.per.free{color:var(--muted)}.per.free .n{color:var(--lock)}
+.note{background:var(--amber-soft);border-radius:8px;padding:6px 10px;margin:6px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--lock-soft);color:var(--lock)}
+.tag.miss{background:var(--bad-soft);color:var(--bad)}.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.swl{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-height:40px}
+.sw{position:relative;width:50px;height:28px;border-radius:999px;border:0;background:#94a3b8;cursor:pointer;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{transform:translateX(22px)}
+.ev{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;cursor:pointer;color:var(--ink);font-size:16px;min-height:44px}
+.ev:first-of-type{border-top:0}.ev:hover b{text-decoration:underline}
+.ev .when{flex:0 0 128px;font-weight:700;color:var(--muted);font-size:14px}
+.ev b{overflow-wrap:anywhere}
+.td{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.td:first-of-type{border-top:0}
+.td input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;accent-color:var(--navy);flex-shrink:0}
+.td .x{flex:1;min-width:0}.td .x b{display:block;overflow-wrap:anywhere}.td .x span{font-size:14px;color:var(--muted)}
+.td .late{color:var(--bad)!important;font-weight:700}
+.td.done b{text-decoration:line-through;color:var(--muted)}
+.grid{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:6px}
+.grid .h{font-weight:800;font-size:14px;color:var(--navy);text-align:center;padding:6px 2px}
+.grid .h.off{color:var(--muted)}.grid .h small{display:block;color:var(--muted);font-weight:600}
+.cell{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;min-height:84px;text-align:left;font-size:14px;line-height:1.35;color:var(--ink);cursor:pointer;overflow-wrap:anywhere;display:block;width:100%}
+.cell b{display:block;color:var(--navy)}
+.cell small{display:block;color:var(--muted);font-size:13px}
+.cell.cl{background:var(--navy-soft);border-color:#c7d6e8}
+.cell.mt{border-style:dashed;color:var(--muted)}
+.cell.off{background:var(--lock-soft);color:var(--lock)}
+.cell.off b{color:var(--lock)}
+.cell.today{border-color:var(--navy)}
+button.cell:hover{border-color:var(--navy)}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pal button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;color:var(--navy);cursor:pointer;min-height:44px}
+.pal button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.past td{color:var(--muted)}
+td input[type=date]{font-size:15px;padding:6px;border:1px solid var(--field);border-radius:8px;max-width:150px}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:16px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(15,23,42,.5)}
+dialog h2{color:var(--navy);font-size:1.3rem;margin:0 0 4px}
+dialog label{display:block;margin:14px 0 4px}
+dialog select,dialog textarea,dialog input[type=text],dialog input[type=date]{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--field);border-radius:10px;background:#fff}
+dialog label.ck{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;margin:8px 0 0}
+dialog label.ck input{width:22px;height:22px;accent-color:var(--navy)}
+dialog .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;z-index:30;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}
+.toast button{background:none;border:0;color:#fde68a;font-weight:800;text-decoration:underline;cursor:pointer;min-height:32px}
+/* Phones: the week becomes a list of days */
+@media (max-width:760px){
+  main{padding-top:16px}
+  .wk .grid{display:block}.wk .grid .corner,.wk .grid .pn{display:none}
+  .wk .grid .h{text-align:left;margin-top:14px;font-size:16px;border-bottom:2px solid var(--navy)}
+  .wk .grid .h small{display:inline;margin-left:6px}
+  .wk .cell{min-height:0;margin-top:6px}
+  .ttg .grid{grid-template-columns:26px repeat(5,minmax(0,1fr));gap:4px}
+  .ttg .cell{min-height:58px;padding:4px;font-size:12px}
+  .ev{flex-wrap:wrap}.ev .when{flex:1 1 100%}
+  .ttg .grid .h{font-size:12px}
+}
+@media (min-width:761px){.wk .pday{display:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="home" href="/admin"><img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School: back to admin"></a>
+  <div class="navbtns"><select id="who" class="hidden" aria-label="Whose planner"></select><a class="btn-line" href="/admin">Admin</a></div>
+</div></header>
+<main>
+  <section id="login" class="narrow hidden">
+    <h1 class="page-title">Planner</h1><p class="lede">Staff only. Use the admin password.</p>
+    <form class="card stack" id="f-login" novalidate><label for="pw">Admin password</label><input id="pw" type="password" autocomplete="current-password">
+      <p class="err" id="login-err" role="alert"></p><button class="btn" type="submit">Log in</button></form>
+  </section>
+  <div id="app" class="hidden">
+    <div class="add"><form id="f-add" autocomplete="off"><input type="text" id="q" maxlength="300" aria-label="Add a date or a job" placeholder="e.g. INSET 5 Feb"><button class="btn" type="submit">Add</button></form>
+      <div id="pv"></div></div>
+    <nav class="views" id="views" role="tablist" aria-label="Planner"></nav>
+    <div id="view"></div>
+  </div>
+</main>
+<dialog id="dlg"></dialog>
+<script src="/api.js"></script>
+<script src="/planner-core.js"></script>
+<script src="/planner.js"></script>
+</body>
+</html>

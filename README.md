@@ -20,6 +20,7 @@ No site or group passwords. Everything is switched on per group in admin (`/admi
 | `group.html` | A group's terms and projects, with each lesson shown open or locked |
 | `ks3/level-up.html`, `ks3/pitch-it.html` | The Year 7 workbooks. Lessons 3–7 and the Workshop are encrypted in the page; the key for a lesson is sent only when it is switched on for the student's group |
 | `admin.html` | Lessons tab (KS3 workbook switches; GCSE prep and worksheet switches), Homework tab (set homework, copy links, upload), Settings (teachers, group teachers and courses, class links, admin password) |
+| `planner.html`, `planner.js`, `planner-core.js` | Teacher planner (`/planner`): timetable, dates, jobs and each class's lessons by date |
 | `api.js` | Calls the database and keeps this device's sign-in (name stays on the device) |
 | `site.css`, `ks3/fonts.css`, `fonts/`, `brand/` | Look, self-hosted fonts and MGS logos |
 | `privacy.html` | Privacy notice |
@@ -61,6 +62,13 @@ the route's check question to the board), lesson sections (Hinge Questions, Goin
 Contrast, Bridge Task), step-by-step reveals and side-by-side comparisons. Every new field is optional; the guide is
 `_tools/board_decks/README.md`. Lessons are written to `_tools/lesson_template.md`; the first is
 `_tools/build_board_a12_l11_v2.py` (Y12 P2 T2 L11).
+
+## Teacher planner (Dec 2026)
+
+`/planner`, behind the admin password, one planner per teacher. It matches the scheme of work (`sow/`) and KS3 workbooks to the
+teacher's Week A / Week B timetable in order, skipping holidays and any date marked "No lessons". Marking a lesson "Not taught" moves the rest along.
+Kent term dates are in `planner-core.js` (`KENT`): add each new school year there. Everything a teacher adds is a row in
+`abity.planner`, saved by `site_planner` (`supabase/migrations/20261224180000_planner.sql`). Check the logic with `node _tools/test_planner.js`.
 
 ## Back end
 
