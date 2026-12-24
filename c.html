@@ -42,18 +42,19 @@
   var me = Abity.me();
   var NET = "We can't reach the website. Check your internet connection and try again.";
 
-  // Where a class link goes: KS3 straight into the current workbook, GCSE to the group's list of preps and worksheets
-  function go(m) {
-    if (m.course && m.course !== "ks3") { location.replace("/group"); return; }
-    Abity.state().then(function (st) {
+  // Where a class link goes: KS3 straight into this year's current workbook, everyone else to the class page.
+  // Resolves false if this device's sign-in has run out (every 1 August), so the name form shows instead.
+  function go() {
+    return Abity.state().then(function (st) {
+      if (!st) return false;
       var href = "/group", best = 0;
-      if (st) st.items.forEach(function (it) { if (it.term >= best && it.href && it.lessons.some(function (l) { return l.open; })) { best = it.term; href = it.href; } });
-      location.replace(href);
-    }).catch(function () { location.replace("/group"); });
+      if (st.course === "ks3" && !st.finished) st.items.forEach(function (it) { if ((it.year || st.year) === st.year && it.term >= best && it.href && it.lessons.some(function (l) { return l.open; })) { best = it.term; href = it.href; } });
+      location.replace(href); return true;
+    }).catch(function () { location.replace("/group"); return true; });
   }
 
   if (!code) { location.replace("/"); return; }
-  if (me && me.token && me.link === code) { go(me); return; }       // this device already uses this link
+  if (me && me.token && me.link === code) go();       // this device already uses this link
   if (me && me.name) $("my-name").value = me.name;
 
   $("f-name").addEventListener("submit", function (e) {
@@ -67,7 +68,7 @@
         btn.disabled = false; return;
       }
       var m = { token: r.token, year: r.year, group: r.group, course: r.course, name: name, link: code };
-      Abity.setMe(m); go(m);
+      Abity.setMe(m); go();
     }).catch(function () { $("err").textContent = NET; btn.disabled = false; });
   });
   $("my-name").focus();

@@ -130,7 +130,8 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
 
   if (!code) { $("msg").textContent = "This homework link isn't complete. Check the link your teacher shared."; return; }
 
-  Abity.rpc("site_hw", { p_code: code }).then(function (r) {
+  // Check the sign-in first: the class may have moved up a year since this device was last used
+  (preview ? Promise.resolve() : Abity.state().catch(function () {})).then(function () { return Abity.rpc("site_hw", { p_code: code }); }).then(function (r) {
     if (!r.ok) {
       $("msg").textContent = r.closed ? "“" + r.title + "” is closed. Speak to your teacher if you still need to hand it in." : "This homework link isn't valid. Check the link your teacher shared.";
       return;

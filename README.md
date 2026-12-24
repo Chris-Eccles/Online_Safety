@@ -5,6 +5,9 @@ The student site for Computer Science at Maidstone Grammar School. Stage 1: Key 
 Student route: each learning group has its own class link, `abity.co.uk/c/<code>`, shared in Teams. Opening it asks for the
 student's name once (kept on the device) and signs the device in to that group. KS3 goes straight into the current workbook;
 GCSE goes to the group page, which lists the preps and worksheets switched on for that class.
+The group page has the class board at the top (GCSE and A Level), the newest lesson, then a drop-down for each term, with earlier years' work below.
+Moving up a year (Settings → Move classes up a year, or one group's year): the group row keeps its id, so its link and opened work go with it.
+Groups at the end of a course are marked `finished` (`abity.groups.finished`): out of admin, link still works.
 No site or group passwords. Everything is switched on per group in admin (`/admin`).
 
 ## Files
