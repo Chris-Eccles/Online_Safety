@@ -71,6 +71,16 @@
     if (confirm("Sign out of this device? Open your class link to come back.")) Abity.signOut();
   });
 
+  // Homework the teacher has switched on for this class; "Handed in" shows on the device that sent it
+  function homework(list) {
+    if (!list || !list.length) return "";
+    return '<h2 class="yr-h">Homework</h2><div>' + list.map(function (h) {
+      var done = false; try { done = !!JSON.parse(localStorage.getItem("abity-hw-" + h.code) || "{}").done; } catch (e) {}
+      return '<div class="les"><span class="les-t"><b>' + esc(h.title) + '</b><small>' + esc(h.total) + ' marks</small></span><span class="les-a">' +
+        '<a class="les-b ' + (done ? "ok" : "main") + '" href="/hw/' + esc(h.code) + '" aria-label="' + (done ? "Handed in" : "Start homework") + ': ' + esc(h.title) + '">' + (done ? "✓ Handed in" : "Start homework") + '</a></span></div>';
+    }).join("") + '</div>';
+  }
+
   // ---------- Terms as drop-downs ----------
   // Y = { "9": { "1": { name, html, n, done } } }: what this class has in each year and term
   function drop(t, T, open) {
@@ -122,7 +132,7 @@
       course().then(function (c) {
         if (!c || !c.ok) throw new Error("course");
         boardState(c.board);
-        var sig = function (x) { return (x.opened || []).map(function (o) { return o.kind + o.ref; }).sort().join(); }, first = sig(c);
+        var sig = function (x) { return (x.opened || []).map(function (o) { return o.kind + o.ref; }).concat((x.homework || []).map(function (h) { return "hw" + h.code; })).sort().join(); }, first = sig(c);
         setInterval(function () { if (!document.hidden) course().then(function (x) {
           if (!x || !x.ok) return;
           boardState(x.board);
@@ -175,7 +185,7 @@
             go = f.ws ? "Worksheet open · start →" : "Do the prep →";
             card = '<a class="next-up" href="' + (f.ws ? "/gcse/ws/" : "/gcse/") + esc(f.id) + '"><span><span class="eyebrow">Up next · Lesson ' + f.l.lesson + '</span><b>' + esc(f.l.focus) + '</b></span><span class="go">' + go + '</span></a>';
           }
-          $("terms").innerHTML = draw(st, Y, f ? f.l.term : 0, card);
+          $("terms").innerHTML = draw(st, Y, f ? f.l.term : 0, card + homework(c.homework));
           resumeButtons();
         });
       }).catch(function () { $("terms").innerHTML = '<p class="err">Can\'t load your work. Check your connection and refresh.</p>'; });
