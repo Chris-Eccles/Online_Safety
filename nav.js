@@ -1,8 +1,8 @@
 // Small navigation helpers used on every page (not the KS3 workbooks):
-// the school logo links home, and a "Back to top" button appears on long pages.
+// the Abity name links home, and a "Back to top" button appears on long pages.
 (function () {
   "use strict";
-  var img = document.querySelector(".bar img");
+  var img = document.querySelector(".bar .logo");
   if (img && !img.closest("a")) {
     var a = document.createElement("a");
     a.className = "home";

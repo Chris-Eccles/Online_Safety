@@ -38,13 +38,13 @@ body.course .board-hero.live .dot{background:#FFD447}
 .k-ws .kind,.k-ws .go-b{background:#DCF3EE;color:#0B7566}
 .k-hw .kind,.k-hw .go-b{background:#FDEBE0;color:#B8450F}
 .go-b.shut{background:var(--lock-soft);color:var(--lock);border-color:transparent}
-@media (max-width:480px){.todo li{flex-wrap:wrap}.todo .go-b{margin-left:40px}}
+@media (max-width:480px){.todo li{flex-wrap:wrap}.todo .what{flex-basis:180px}.todo .go-b{margin-left:40px}}
 </style>
 <script src="/a11y.js" defer></script>
 </head>
 <body>
 <header class="bar"><div class="bar-in">
-  <img data-home="/group" src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
+  <span class="logo" data-home="/group">Abity</span>
   <span class="who"><span id="who"></span><button type="button" id="signout">Sign out</button></span>
 </div></header>
 
@@ -103,24 +103,24 @@ body.course .board-hero.live .dot{background:#FFD447}
 
   // ---------- Terms as drop-downs ----------
   // Y = { "9": { "1": { name, html, n, done } } }: what this class has in each year and term
-  function drop(t, T, open) {
+  function drop(t, T, open, isNow) {
     if (!T || !T.html) return '<div class="drop none"><span class="drop-n">' + t + '</span><span class="drop-t"><b>Term ' + t + '</b><small>' + esc(T && T.name ? T.name + " · " : "") + 'Nothing here yet</small></span></div>';
     var all = T.n && T.done === T.n;
-    return '<details class="drop' + (open ? " now" : "") + '"' + (open ? " open" : "") + '><summary><span class="drop-n">' + t + '</span>' +
-      '<span class="drop-t"><b>Term ' + t + (open ? ' <i class="now-tag">Now</i>' : "") + '</b><small>' + esc(T.name) + '</small></span>' +
+    return '<details class="drop' + (isNow ? " now" : "") + (T.shut ? " shut" : "") + '"' + (open ? " open" : "") + '><summary><span class="drop-n">' + t + '</span>' +
+      '<span class="drop-t"><b>Term ' + t + (isNow ? ' <i class="now-tag">Now</i>' : "") + '</b><small>' + esc(T.name) + '</small></span>' +
       '<span class="drop-c' + (all ? " ok" : "") + '">' + esc(T.count) + '</span></summary><div class="drop-in">' + T.html + '</div></details>';
   }
   function draw(st, Y, now, top) {
-    var cur = String(st.year), html = top || "";
+    var cur = String(st.year), html = top || "", wide = window.matchMedia("(min-width: 760px)").matches;
     html += '<h2 class="yr-h">Year ' + st.year + '</h2><div class="drops">';
-    for (var t = 1; t <= 6; t++) html += drop(t, (Y[cur] || {})[t], t === now);
+    for (var t = 1; t <= 6; t++) html += drop(t, (Y[cur] || {})[t], wide || t === now, t === now);
     html += '</div>';
     // Work from earlier years stays open when the class moves up
     var old = Object.keys(Y).filter(function (y) { return y !== cur && Object.keys(Y[y]).some(function (k) { return Y[y][k].html; }); }).sort(function (a, b) { return b - a; });
     if (old.length) html += '<h2 class="yr-h">Earlier years</h2><div class="drops">' + old.map(function (y) {
       var ks = Object.keys(Y[y]).filter(function (k) { return Y[y][k].html; });
       return '<details class="drop past"><summary><span class="drop-n">Y' + y + '</span><span class="drop-t"><b>Year ' + y + ' work</b><small>Everything you had open in Year ' + y + '</small></span><span class="drop-c">' + ks.length + (ks.length === 1 ? " term" : " terms") + '</span></summary>' +
-        '<div class="drop-in drops">' + ks.map(function (k) { return drop(k, Y[y][k], false); }).join("") + '</div></details>';
+        '<div class="drop-in drops">' + ks.map(function (k) { return drop(k, Y[y][k], false, false); }).join("") + '</div></details>';
     }).join("") + '</div>';
     // Other classes this device has been in (for example 9Q before joining 10M)
     var me = Abity.me() || {}, past = Abity.past().filter(function (p) { return p.link !== me.link; });
@@ -181,23 +181,31 @@ body.course .board-hero.live .dot{background:#FFD447}
             if (o.at && (!x.at || o.at > x.at)) x.at = o.at;
           });
           var opened = Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.prep || x.ws; });
+          if (own) own.lessons.forEach(function (l) {
+            var T = Y[st.year][l.term] = Y[st.year][l.term] || { name: own.terms[l.term] || "", html: "" };
+            (T.all = T.all || []).push(l);
+          });
           opened.forEach(function (x) {
             var L = lessons[x.id];
             x.l = L.l; x.y = L.y; try { x.done = localStorage.getItem("abity-gcse-done-" + x.id); } catch (e) {}
             var T = (Y[L.y] = Y[L.y] || {})[L.l.term] = Y[L.y][L.l.term] || { name: L.name, html: "" };
             (T.list = T.list || []).push(x);
           });
+          function card(l, x) {
+            var on = x && (x.prep || x.ws);
+            return '<div class="ltile' + (on ? x.done ? " done" : "" : " locked") + '"><small>Lesson ' + l.lesson + '</small><b>' + esc(l.focus) + '</b>' +
+              (on ? '<span class="les-a">' + (x.prep ? '<a class="les-b" href="/gcse/' + esc(x.id) + '" aria-label="Prep: ' + esc(l.focus) + '">Prep</a>' : "") +
+                (x.ws ? '<a class="les-b ' + (x.done ? "ok" : "main") + '" href="/gcse/ws/' + esc(x.id) + '" aria-label="Worksheet: ' + esc(l.focus) + '">' + (x.done ? "✓ " + esc(x.done) : "Worksheet") + '</a>'
+                  : x.hasWs ? '<span class="les-b shut" title="Your teacher opens the worksheet in the lesson">Worksheet<span class="sr"> not open yet</span></span>' : "") + '</span>'
+                : '<span class="sr">Not open yet</span>') + '</div>';
+          }
           Object.keys(Y).forEach(function (y) { Object.keys(Y[y]).forEach(function (t) {
-            var T = Y[y][t]; if (!T.list) return;
-            T.list.sort(function (a, b) { return a.l.lesson - b.l.lesson; });
-            T.n = T.list.length; T.done = T.list.filter(function (x) { return x.done; }).length;
-            T.count = T.done === T.n ? "✓ All done" : T.done + " of " + T.n + " done";
-            T.html = T.list.map(function (x) {
-              return '<div class="les' + (x.done ? " done" : "") + '"><span class="les-n">' + x.l.lesson + '</span><span class="les-t"><b>' + esc(x.l.focus) + '</b><small>' + esc(x.l.topic) + '</small></span><span class="les-a">' +
-                (x.prep ? '<a class="les-b" href="/gcse/' + esc(x.id) + '" aria-label="Prep: ' + esc(x.l.focus) + '">Prep</a>' : "") +
-                (x.ws ? '<a class="les-b ' + (x.done ? "ok" : "main") + '" href="/gcse/ws/' + esc(x.id) + '" aria-label="Worksheet: ' + esc(x.l.focus) + '">' + (x.done ? "✓ " + esc(x.done) : "Worksheet") + '</a>'
-                  : x.hasWs ? '<span class="les-b shut" title="Your teacher opens the worksheet in the lesson">Worksheet<span class="sr"> not open yet</span></span>' : "") + '</span></div>';
-            }).join("");
+            var T = Y[y][t], list = T.list || [];
+            if (!list.length && !T.all) return;
+            var all = (T.all || list.map(function (x) { return x.l; })).slice().sort(function (a, b) { return a.lesson - b.lesson; });
+            T.n = list.length; T.done = list.filter(function (x) { return x.done; }).length; T.shut = !T.n;
+            T.count = !T.n ? "Not open yet" : T.done === T.n && T.n === all.length ? "✓ All done" : T.done + " of " + T.n + " done";
+            T.html = '<div class="ltiles">' + all.map(function (l) { return card(l, by[l.id]); }).join("") + '</div>';
           }); });
           // This week's checklist, then everything by term. The demo has no dates, so it shows the latest lesson.
           var mine = opened.filter(function (x) { return x.y === String(st.year); }).sort(function (a, b) { return (b.at || "").localeCompare(a.at || "") || b.id.localeCompare(a.id); });
