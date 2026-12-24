@@ -24,7 +24,7 @@ const MAXXP=Object.values(MAXES).reduce((a,b)=>a+b,0);
 const RANKS=D.ranks.map((r,i)=>[Math.round(i*MAXXP*0.85/(D.ranks.length-1)),r]);
 let S={awards:{},mission:1,think:''};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.awards)S=Object.assign(S,s)}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{S.pct=Math.round(100*xp()/MAXXP)||0;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function xp(){return Object.values(S.awards).reduce((a,b)=>a+b,0)}
 function has(k){return (S.awards[k]||0)>0}
 function award(k,amt){amt=Math.min(amt,MAXES[k]??amt);const prev=S.awards[k]||0;
@@ -779,3 +779,8 @@ function milestone(){
     })).catch(()=>{sending=false});
 }
 drawNameBar();milestone();
+
+/* Every prep ends with the way back to the class page */
+(function(){const d=document.createElement('p');d.style.cssText='text-align:center;margin:28px 16px';
+  d.innerHTML='<a href="/group" style="display:inline-block;background:#27307A;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 26px">← Back to this week</a>';
+  (document.querySelector('main')||document.body).appendChild(d);})();

@@ -8,6 +8,9 @@ GCSE goes to the group page, which lists the preps and worksheets switched on fo
 The group page has the class board at the top (GCSE and A Level), the newest lesson, then a drop-down for each term, with earlier years' work below.
 Moving up a year (Settings → Move classes up a year, or one group's year): the group row keeps its id, so its link and opened work go with it.
 Groups at the end of a course are marked `finished` (`abity.groups.finished`): out of admin, link still works.
+A Level classes are one group each (12A), with a teacher per paper (`teacher_id`, and `teacher_p1` for Paper 1). Old per-paper links are kept in `abity.link_alias`.
+GCSE and A Level classes record the September they started (`start_year`), so the year group works itself out and they finish on their own; only KS3 is moved up by hand.
+The KS4/5 class page is a "This week" checklist (anything switched on in the last 8 days) with the class board above it and earlier work below.
 No site or group passwords. Everything is switched on per group in admin (`/admin`).
 
 ## Files

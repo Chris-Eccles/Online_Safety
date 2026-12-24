@@ -36,7 +36,7 @@
   var $ = function (id) { return document.getElementById(id); }, B = window.Board, esc = B.esc;
   var me = Abity.me(), app = $("app");
   if (!me || !me.token) {
-    app.innerHTML = '<div class="bd-wait"><h2>Sign in first</h2><p>Choose your year and group on the front page, then come back to <b>abity.co.uk/board</b>.</p><p><a class="bd-btn main" href="/">Sign in</a></p></div>';
+    app.innerHTML = '<div class="bd-wait"><h2>Sign in first</h2><p>Open your class link from Teams, then come back to <b>abity.co.uk/board</b>.</p><p><a class="bd-btn main" href="/">Sign in</a></p></div>';
     return;
   }
   $("who").textContent = (me.name || "") + (me.year ? " · " + me.year + (me.group || "") : "");
