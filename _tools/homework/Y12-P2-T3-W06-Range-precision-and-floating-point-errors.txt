@@ -105,9 +105,50 @@ Shown scheme:
 Examiner mark: 1
 Examiner comment: Underflow and rounding are correct. Stack overflow is a different thing (a full stack) and is rejected for (b), so two of the three are correct: 1 mark.
 
-## Create
+## Retrieval
 
-15. Write it in C#. The program reads a true value and then the value actually stored. Complete it so it prints Error= followed by the relative error as a percentage to 2 decimal places, then a % sign. [3]
+15. Convert the floating point number 1.0100000 1111 to denary. [1]
+Type: quick
+Answer: -0.375 | -3/8
+
+16. Normalise the floating point number 1.1110100 0000. [1]
+Type: quick
+Answer: 1.0100000 1101 | 10100000 1101 | 1.0100000,1101 | 10100000,1101
+
+17. Simplify A + A.B. Type the answer. [1]
+Type: quick
+Answer: A
+
+18. Explain what a foreign key is. [2]
+Type: written
+Mark scheme:
+- An attribute (or set of attributes) in one relation (1)
+- That is the primary key of another relation, used to link the two relations (1)
+
+19. Calculate 30 − 50 using 8-bit two's complement. Give your answer as an 8-bit binary number and show your working. [2]
+Type: written
+Mark scheme:
+- 50 = 00110010, so −50 = 11001110, and 30 = 00011110 (1)
+- 00011110 + 11001110 = 11101100 (which is −20) (1)
+
+20. Describe how an analogue to digital converter turns a sound wave into binary data. [2]
+Type: written
+Mark scheme:
+- The amplitude of the analogue signal is measured (sampled) at regular intervals (1)
+- Each measurement is given the nearest value that can be stored in the sample resolution's number of bits (quantised) and stored in binary (1)
+
+21. What is the main difference between a Harvard architecture and a Von Neumann architecture? [1]
+A) Harvard has separate memories and buses for instructions and data
+B) Harvard stores instructions and data in the same memory
+C) Harvard has no buses
+D) Harvard can only run one program
+Answer: A
+
+22. A bitmap image is 100 pixels wide and 50 pixels high with a colour depth of 8 bits. What is its size in bytes, ignoring metadata? [1]
+Type: quick
+Answer: 5000
+
+23. Write it in C#. The program reads a sample rate in Hz, a sample resolution in bits and a duration in seconds, on separate lines, for a mono recording. Complete it so it prints Bytes= followed by the file size, ignoring metadata. [3]
 Type: code
 Starter:
     using System;
@@ -116,61 +157,18 @@ Starter:
     {
         static void Main()
         {
-            double actual = Convert.ToDouble(Console.ReadLine());
-            double stored = Convert.ToDouble(Console.ReadLine());
-            // calculate the relative error as a percentage
-            double error = 0;
-            Console.WriteLine("Error=" + error.ToString("F2") + "%");
+            int rate = Convert.ToInt32(Console.ReadLine());
+            int resolution = Convert.ToInt32(Console.ReadLine());
+            int seconds = Convert.ToInt32(Console.ReadLine());
+            // calculate the file size in bytes
+            int bytes = 0;
+            Console.WriteLine("Bytes=" + bytes);
         }
     }
-Test: 1000.5;1000 -> Error=0.05%
-Test: 2.5;2 -> Error=20.00%
-Test: 12.765625;12.75 -> Error=0.12%
-Test: -8;-8.5 -> Error=6.25%
+Test: 8000;8;2 -> Bytes=16000
+Test: 44100;16;10 -> Bytes=882000
+Test: 22050;8;4 -> Bytes=88200
 Mark scheme:
-- Finds the absolute error as the size of the difference, e.g. Math.Abs(actual - stored) (1)
-- Divides by the size of the true value, not the stored value (1)
-- Multiplies by 100 and gives a positive result for negative inputs (1)
-
-## Retrieval
-
-16. Convert the floating point number 1.0100000 1111 to denary. [1]
-Type: quick
-Answer: -0.375 | -3/8
-
-17. Normalise the floating point number 1.1110100 0000. [1]
-Type: quick
-Answer: 1.0100000 1101 | 10100000 1101 | 1.0100000,1101 | 10100000,1101
-
-18. Simplify A + A.B. Type the answer. [1]
-Type: quick
-Answer: A
-
-19. Explain what a foreign key is. [2]
-Type: written
-Mark scheme:
-- An attribute (or set of attributes) in one relation (1)
-- That is the primary key of another relation, used to link the two relations (1)
-
-20. Calculate 30 − 50 using 8-bit two's complement. Give your answer as an 8-bit binary number and show your working. [2]
-Type: written
-Mark scheme:
-- 50 = 00110010, so −50 = 11001110, and 30 = 00011110 (1)
-- 00011110 + 11001110 = 11101100 (which is −20) (1)
-
-21. Describe how an analogue to digital converter turns a sound wave into binary data. [2]
-Type: written
-Mark scheme:
-- The amplitude of the analogue signal is measured (sampled) at regular intervals (1)
-- Each measurement is given the nearest value that can be stored in the sample resolution's number of bits (quantised) and stored in binary (1)
-
-22. What is the main difference between a Harvard architecture and a Von Neumann architecture? [1]
-A) Harvard has separate memories and buses for instructions and data
-B) Harvard stores instructions and data in the same memory
-C) Harvard has no buses
-D) Harvard can only run one program
-Answer: A
-
-23. A bitmap image is 100 pixels wide and 50 pixels high with a colour depth of 8 bits. What is its size in bytes, ignoring metadata? [1]
-Type: quick
-Answer: 5000
+- Multiplies sample rate by sample resolution and duration (1)
+- Divides by 8 to change bits into bytes (1)
+- Correct output for different inputs (1)

@@ -114,74 +114,65 @@ Follow-up answer:
 - Both inputs are A, so it gives ~(A.A) (1)
 - A.A = A, so the output is ~A (1)
 
-## Create
-
-13. Write it in C#. The program reads A and B, each 0 or 1, on separate lines. Using only calls to the Nand method (no ||, && or ! in Main), complete it so it prints Q= followed by the value of A OR B. [3]
-Type: code
-Starter:
-    using System;
-    
-    class Program
-    {
-        static bool Nand(bool x, bool y)
-        {
-            return !(x && y);
-        }
-    
-        static void Main()
-        {
-            bool a = Console.ReadLine() == "1";
-            bool b = Console.ReadLine() == "1";
-            // set q using only Nand
-            bool q = false;
-            Console.WriteLine("Q=" + (q ? 1 : 0));
-        }
-    }
-Test: 0;0 -> Q=0
-Test: 0;1 -> Q=1
-Test: 1;0 -> Q=1
-Test: 1;1 -> Q=1
-Mark scheme:
-- Makes NOT A with Nand(a, a) (1)
-- Makes NOT B with Nand(b, b) (1)
-- Combines the two with a third Nand to give A OR B, using no other Boolean operators in Main (1)
-
 ## Retrieval
 
-14. Simplify A.B + A.~B. Type the answer. [1]
+13. Simplify A.B + A.~B. Type the answer. [1]
 Type: quick
 Answer: A
 
-15. A gym stores Booking(MemberID, ClassID, BookingDate) with MemberID + ClassID as its composite key. Describe the limitation this key causes. [1]
+14. A gym stores Booking(MemberID, ClassID, BookingDate) with MemberID + ClassID as its composite key. Describe the limitation this key causes. [1]
 Type: written
 Mark scheme:
 - The same member cannot book the same class more than once (e.g. again in a later week) (1)
 - No credit for "the key might not be unique" without the situation
 
-16. Calculate -45 + 20 in 8-bit two's complement. Give your answer as an 8-bit binary number. [2]
+15. Calculate -45 + 20 in 8-bit two's complement. Give your answer as an 8-bit binary number. [2]
 Type: written
 Mark scheme:
 - -45 as 11010011 and 20 as 00010100 (1)
 - Sum 11100111 (which is -25) (1)
 
-17. Which gates give the sum and carry outputs of a half-adder? [1]
+16. Which gates give the sum and carry outputs of a half-adder? [1]
 A) Sum: XOR, carry: AND
 B) Sum: OR, carry: AND
 C) Sum: AND, carry: XOR
 D) Sum: XOR, carry: OR
 Answer: A
 
-18. Explain one difference between lossy and lossless compression. [2]
+17. Explain one difference between lossy and lossless compression. [2]
 Type: written
 Mark scheme:
 - Lossy permanently removes some data / the original can't be recreated exactly (1)
 - Lossless lets the original data be recreated exactly (1)
 - Accept a correct example, e.g. lossless for text or program files
 
-19. Give two advantages of storing music as MIDI rather than as sampled sound. [2]
+18. Give two advantages of storing music as MIDI rather than as sampled sound. [2]
 Type: written
 Mark scheme:
 - Smaller file sizes / event messages take less space than samples (1)
 - Easy to edit or change, e.g. notes, tempo or instruments (1)
 - No data is lost when it is edited / can be played back at any quality the synthesiser allows (1)
 - Max 2
+
+19. Write it in C#. The program reads a whole number from -128 to 127. Complete it so it prints Bits= followed by the number in 8-bit two's complement. [3]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            int n = Convert.ToInt32(Console.ReadLine());
+            // turn n into 8 bits using two's complement
+            string bits = "";
+            Console.WriteLine("Bits=" + bits);
+        }
+    }
+Test: 5 -> Bits=00000101
+Test: -5 -> Bits=11111011
+Test: -128 -> Bits=10000000
+Mark scheme:
+- Handles negative numbers correctly, e.g. by adding 256 or by inverting and adding 1 (1)
+- Converts the value to binary (1)
+- Always gives exactly 8 bits, with leading zeros where needed (1)
