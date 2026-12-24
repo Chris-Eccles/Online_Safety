@@ -102,7 +102,14 @@ WS = {
     "criteria": ["Says which mark points the first answer earned and which it missed", "The improved design has three relations with correct keys",
                  "Each change has a reason (redundancy, repeating group, identifier)", "Ends with one thing to check first in the next design question"],
     "placeholder": "My first answer earned ... because ...",
-    "scheme": "Accurate self-assessment against the five mark points (1). Improved Customer, Booking and AssignedSeat with correct identifiers (1). Each change justified with the right reason (1). A specific self-check for next time, e.g. 'check every attribute can't be found through a key' (1)."}]},
+    "scheme": "Accurate self-assessment against the five mark points (1). Improved Customer, Booking and AssignedSeat with correct identifiers (1). Each change justified with the right reason (1). A specific self-check for next time, e.g. 'check every attribute can't be found through a key' (1)."},
+   {"type": "code", "tag": "code", "tagText": "💻 Code it · Double bookings", "marks": 3,
+    "q": "Complete this C# program. A cinema must not sell the same seat twice for one showing. The program reads n, then n rows of ShowingID,SeatNumber. It prints <b>Clash</b> and the first repeated row, or <b>No clash</b>.",
+    "starter": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        int n = Convert.ToInt32(Console.ReadLine());\n        HashSet<string> taken = new HashSet<string>();\n        for (int i = 0; i < n; i++)\n        {\n            string row = Console.ReadLine();   // showing and seat, e.g. S1,A4\n            // if this row is already in taken, print \"Clash \" + row and stop\n            // otherwise add it\n        }\n        Console.WriteLine(\"No clash\");\n    }\n}\n",
+    "tests": [["3\nS1,A4\nS1,A5\nS2,A4", "No clash"], ["3\nS1,A4\nS2,B1\nS1,A4", "Clash S1,A4"], ["2\nS9,C2\nS9,C2", "Clash S9,C2"]],
+    "scheme": "Checks whether the row is already in the set, e.g. Contains or Add returning false (1). Prints Clash with the row and stops (1). Adds new rows and prints No clash when nothing repeats (1).",
+    "followup": [("Explain how a composite key in the database would stop the same seat being sold twice for one showing, and name the two attributes in it.", 2,
+                  "The key must be unique, so a second record with the same values is rejected (1). ShowingID and SeatNumber (1).")]}]},
  ],
 }
 
@@ -123,4 +130,5 @@ HELP = {
  12: ["One way is built into the database itself. One happens when the ID is typed in.", "Referential integrity: a foreign key must match an existing key. Validation: a check digit or a lookup check.", "First, ... Second, ..."],
  13: ["For each design, ask what it would stop you storing.", "A composite of BookID + MemberID stops the same member borrowing the same book twice. Adding the date fixes some of this.", "I would use design ___ because ... Design ___ would not work because ..."],
  14: ["Put your first answer next to the mark scheme and tick each point.", "Check: three relations, a sensible key for each, no repeated data, no repeating groups.", "My first answer earned ... because ... It missed ... My improved design: ... I changed ... because ..."],
+ 15: ['The set remembers every row you have already seen.', 'taken.Add(row) gives false when the row is already there.', 'if (!taken.Add(row)) { ___ }'],
 }

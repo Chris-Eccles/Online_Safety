@@ -107,42 +107,76 @@ Shown scheme:
 Examiner mark: 1
 Examiner comment: The mantissa is correct. Shifting left doubles the mantissa, so the exponent should go down by 2 to 0001; adding 2 gives 0101, so the answer stores −24 instead of −1.5. 1 mark.
 
+## Create
+
+15. Write it in C#. The program reads an 8-bit mantissa and then a 4-bit exponent, both two's complement, with no spaces or point (for example 01011000 and 0011). Complete it so it prints Value= followed by the denary value. [4]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static int TwosComplement(string bits)
+        {
+            int value = Convert.ToInt32(bits, 2);
+            // subtract the right amount when the first bit is 1
+            return value;
+        }
+    
+        static void Main()
+        {
+            string mantissa = Console.ReadLine();
+            string exponent = Console.ReadLine();
+            // work out the value: remember the point comes after the first bit of the mantissa
+            double value = 0;
+            Console.WriteLine("Value=" + value);
+        }
+    }
+Test: 01011000;0011 -> Value=5.5
+Test: 10110000;0010 -> Value=-2.5
+Test: 01101000;1101 -> Value=0.1015625
+Mark scheme:
+- Subtracts 2 to the power of the number of bits (or uses a negative first place value) when the first bit is 1 (1)
+- Divides the mantissa value by 128 / 2 to the power 7 to place the binary point (1)
+- Multiplies by 2 to the power of the exponent, e.g. Math.Pow(2, TwosComplement(exponent)) (1)
+- Correct output, including negative mantissas and negative exponents (1)
+
 ## Retrieval
 
-15. Use De Morgan's laws to simplify ~(~A + ~B). Type the answer. [1]
+16. Use De Morgan's laws to simplify ~(~A + ~B). Type the answer. [1]
 Type: quick
 Answer: A.B | AB | B.A | BA | A AND B
 
-16. Use De Morgan's laws to rewrite ~(A.~B) so that NOT applies only to single letters. Show your step. [2]
+17. Use De Morgan's laws to rewrite ~(A.~B) so that NOT applies only to single letters. Show your step. [2]
 Type: written
 Mark scheme:
 - Break the bar and change the sign: ~A + ~~B (1)
 - Double NOT cancels: ~A + B (1)
 
-17. In 8-bit two's complement fixed point with 4 bits after the binary point, what is 1011.0100 in denary? [1]
+18. In 8-bit two's complement fixed point with 4 bits after the binary point, what is 1011.0100 in denary? [1]
 Type: quick
 Answer: -4.75 | -19/4
 
-18. Explain what is meant by a relation being in third normal form. [2]
+19. Explain what is meant by a relation being in third normal form. [2]
 Type: written
 Mark scheme:
 - It is in second normal form (and first normal form): atomic values, no repeating groups, no partial dependencies on part of a composite key (1)
 - It has no transitive (non-key) dependencies: every non-key attribute depends on the key, the whole key and nothing but the key (1)
 
-19. Using even parity, which parity bit is added to the 7-bit data 1011001? [1]
+20. Using even parity, which parity bit is added to the 7-bit data 1011001? [1]
 A) 0
 B) 1
 C) It depends on the first bit
 D) Parity bits are only used with odd parity
 Answer: A
 
-20. Explain why a Caesar cipher is easy to break. [2]
+21. Explain why a Caesar cipher is easy to break. [2]
 Type: written
 Mark scheme:
 - There are only 25 possible shifts/keys, so every one can be tried (brute force) (1)
 - Letter frequencies are kept (e.g. the commonest ciphertext letter is probably E), so frequency analysis reveals the shift (1)
 
-21. Give two advantages of storing a logo as a vector graphic rather than as a bitmap. [2]
+22. Give two advantages of storing a logo as a vector graphic rather than as a bitmap. [2]
 Type: written
 Mark scheme:
 - Can be scaled to any size without losing quality / becoming pixelated (1)
@@ -150,7 +184,7 @@ Mark scheme:
 - Individual objects can be edited easily (1)
 - Max 2
 
-22. Describe what a D-type flip-flop does. [2]
+23. Describe what a D-type flip-flop does. [2]
 Type: written
 Mark scheme:
 - It stores one bit / acts as a memory unit (1)

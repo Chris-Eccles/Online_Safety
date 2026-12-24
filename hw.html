@@ -213,7 +213,7 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
         return '<div class="q" id="box-' + qid + '" data-qbox="' + qid + '"><div class="q-top"><p class="q-text"><span class="q-num">' + esc(label || qq.num + ".") + '</span>' + esc(qq.text) + '</p><span class="marks">' + qq.marks + (qq.marks === 1 ? " mark" : " marks") + '</span></div>' + box + '<div class="fb hidden" id="fb-' + qid + '"></div></div>';
   }
 
-  // Code questions use the CodeBox editor (real Python, run in this browser)
+  // Code questions use the CodeBox editor (C# for A Level, Python below), run in this browser
   function setupCode() {
     var tas = document.querySelectorAll("textarea[data-code]");
     if (!tas.length) return;
@@ -221,7 +221,7 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
     sc.onload = function () {
       tas.forEach(function (ta) {
         var q = findQ(ta.dataset.q);
-        window.CodeBox.build(ta, (q && q.starter) || "", { key: "abity-hw-" + code, lang: "py" });
+        window.CodeBox.build(ta, (q && q.starter) || "", { key: "abity-hw-" + code, lang: HW.year >= 12 ? "cs" : "py" });
         if (S.done || S.pending) ta.disabled = true;
       });
     };

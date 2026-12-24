@@ -117,13 +117,45 @@ Follow-up answer:
 - All five orders and the Customer record must be updated (1)
 - If any one is missed, the records show different towns for the same customer (1)
 
+## Create
+
+13. Write it in C#. An Order relation breaks first normal form because one field holds a list of items. The program reads n, then n lines such as O1:Pen,Ruler. Complete it so it prints one line for each order and item (for example O1 Pen), then Rows= followed by the number of lines printed. [4]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            int n = Convert.ToInt32(Console.ReadLine());
+            int rows = 0;
+            for (int i = 0; i < n; i++)
+            {
+                string[] parts = Console.ReadLine().Split(':');
+                string order = parts[0];
+                string[] items = parts[1].Split(',');
+                // print one line for each item and count it
+            }
+            Console.WriteLine("Rows=" + rows);
+        }
+    }
+Test: 2;O1:Pen,Ruler;O2:Glue -> Rows=3
+Test: 1;O7:Pad,Pen,Clip,Tape -> Rows=4
+Test: 3;A:x;B:y;C:z -> Rows=3
+Mark scheme:
+- Loops through every item in the items array (1)
+- Prints the order ID with the single item on each line (1)
+- Adds one to rows for each line printed (1)
+- The program works for any number of orders and items (1)
+
 ## Retrieval
 
-13. Encrypt the word VEXED using the Caesar cipher with a key of 4. [1]
+14. Encrypt the word VEXED using the Caesar cipher with a key of 4. [1]
 Type: quick
 Answer: ZIBIH
 
-14. State two conditions the key must meet for the Vernam cipher to offer perfect security. [2]
+15. State two conditions the key must meet for the Vernam cipher to offer perfect security. [2]
 Type: written
 Mark scheme:
 - The key must be at least as long as the plaintext (1)
@@ -133,26 +165,26 @@ Mark scheme:
 - No credit for answers that say "it" instead of "the key"
 - Max 2
 
-15. A character is sent using even parity. Which bit pattern shows that an error has occurred? [1]
+16. A character is sent using even parity. Which bit pattern shows that an error has occurred? [1]
 A) 01100110
 B) 10000001
 C) 11100000
 D) 00000000
 Answer: C
 
-16. In the Harvard architecture, instructions and data are stored in separate memories with separate buses. True or false? [1]
+17. In the Harvard architecture, instructions and data are stored in separate memories with separate buses. True or false? [1]
 Answer: True
 
-17. Convert the 8-bit two's complement number 11101100 into denary. [1]
+18. Convert the 8-bit two's complement number 11101100 into denary. [1]
 Type: quick
 Answer: -20
 
-18. Explain one reason why a check digit is added to the end of an ID number such as a StudentID. [2]
+19. Explain one reason why a check digit is added to the end of an ID number such as a StudentID. [2]
 Type: written
 Mark scheme:
 - The check digit is calculated from the other digits (using an agreed algorithm) (1)
 - When the ID is entered the check digit is recalculated, so most typing errors (e.g. a wrong or swapped digit) are detected (1)
 
-19. Convert the hexadecimal number 3C into denary. [1]
+20. Convert the hexadecimal number 3C into denary. [1]
 Type: quick
 Answer: 60

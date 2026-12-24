@@ -121,23 +121,50 @@ Follow-up answer:
 - A.(B + ~B) by factorising (1)
 - A.1 by X + ~X = 1, then A by X.1 = X (1)
 
+## Create
+
+14. Write it in C#. The program reads A, B and C, each 0 or 1, on separate lines. Simplify (A + B).(A + ~B) + A.C by hand first, then complete the program so it prints Q= followed by the value of your simplified expression. [3]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            bool a = Console.ReadLine() == "1";
+            bool b = Console.ReadLine() == "1";
+            bool c = Console.ReadLine() == "1";
+            // set q using your simplified expression
+            bool q = false;
+            Console.WriteLine("Q=" + (q ? 1 : 0));
+        }
+    }
+Test: 1;0;0 -> Q=1
+Test: 0;1;1 -> Q=0
+Test: 1;1;0 -> Q=1
+Test: 0;0;0 -> Q=0
+Mark scheme:
+- Simplifies the expression to A (2). 1 mark for a correct expression that is not fully simplified, e.g. A + A.C
+- The program sets q from that expression and gives the right output for all inputs (1)
+
 ## Retrieval
 
-14. State the output of a NAND gate when both of its inputs are 1. [1]
+15. State the output of a NAND gate when both of its inputs are 1. [1]
 Type: quick
 Answer: 0
 
-15. A logic circuit has three inputs. State how many rows its truth table needs. [1]
+16. A logic circuit has three inputs. State how many rows its truth table needs. [1]
 Type: quick
 Answer: 8 | eight
 
-16. Write a Boolean expression for this circuit: inputs A and B go into an OR gate; its output and input C go into an AND gate, giving Q. [1]
+17. Write a Boolean expression for this circuit: inputs A and B go into an OR gate; its output and input C go into an AND gate, giving Q. [1]
 Type: written
 Mark scheme:
 - Q = (A + B).C (1)
 - Accept (A OR B) AND C; reject A + B.C (the brackets are needed)
 
-17. The Vernam cipher offers perfect security only if the key meets certain conditions. State two of them. [2]
+18. The Vernam cipher offers perfect security only if the key meets certain conditions. State two of them. [2]
 Type: written
 Mark scheme:
 - The key is at least as long as the plaintext (1)
@@ -145,12 +172,12 @@ Mark scheme:
 - The key is truly random (1)
 - Max 2
 
-18. A sound is sampled 44,100 times a second at 16 bits per sample, in stereo (2 channels), for 10 seconds. Calculate the file size in bytes, ignoring metadata. [2]
+19. A sound is sampled 44,100 times a second at 16 bits per sample, in stereo (2 channels), for 10 seconds. Calculate the file size in bytes, ignoring metadata. [2]
 Type: written
 Mark scheme:
 - 44,100 × 16 × 2 × 10 = 14,112,000 bits (1)
 - Divided by 8 = 1,764,000 bytes (1)
 
-19. How many bytes are in one kibibyte (KiB)? [1]
+20. How many bytes are in one kibibyte (KiB)? [1]
 Type: quick
 Answer: 1024 | 2^10
