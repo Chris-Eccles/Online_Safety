@@ -663,7 +663,7 @@
       var diff = DIFF ? { help: liveState().help,
         obj: D.objectives.map(function (o, k) { return { t: o, qs: all.filter(function (q) { return q.core === k + 1; }).map(function (q) { return q.num; }) }; }),
         asks: ASKS.map(function (a) { return { q: a.q, text: a.text, reply: a.reply || (a.status === "coming" ? "(came over)" : "") }; }) } : null;
-      send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, assist: document.documentElement.classList.contains("a11y-assist"), code: code, diff: diff } });
+      send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, pastes: S.meta.pastes || {}, assist: document.documentElement.classList.contains("a11y-assist"), code: code, diff: diff } });
     };
   }
   function send(extra) {
@@ -702,7 +702,12 @@
   }
   var inField = function (e) { return e.target.closest && e.target.closest("textarea, input"); };
   ["copy", "cut"].forEach(function (ev) { document.addEventListener(ev, function (e) { noCP(e, "Copying is switched off for this work."); }, true); });
-  document.addEventListener("paste", function (e) { noCP(e, "Pasting is switched off: type your answer."); }, true);
+  // Every paste attempt is counted per question (sent with the hand-in for the teacher's JSON), even when assistive tools allow it
+  document.addEventListener("paste", function (e) {
+    var id = e.target && (e.target.name || (e.target.id || "").replace(/^code-/, ""));
+    if (id) { S.meta.pastes = S.meta.pastes || {}; S.meta.pastes[id] = (S.meta.pastes[id] || 0) + 1; save(); }
+    noCP(e, "Pasting is switched off: type your answer.");
+  }, true);
   document.addEventListener("drop", function (e) { if (inField(e)) noCP(e, "Pasting is switched off: type your answer."); }, true);
   document.addEventListener("dragstart", function (e) { if (!inField(e)) noCP(e, "Copying is switched off for this work."); }, true);
   document.addEventListener("beforeinput", function (e) { if (/^insertFrom(Paste|Drop|PasteAsQuotation)$/.test(e.inputType)) noCP(e, "Pasting is switched off: type your answer."); }, true);
