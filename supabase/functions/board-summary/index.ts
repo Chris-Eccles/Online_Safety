@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
       confidence: f.a.conf == null ? null : CONF[f.a.conf] ?? null })),
   };
   const b64 = (s: string) => { let bin = ""; for (const x of new TextEncoder().encode(s)) bin += String.fromCharCode(x); return btoa(bin); };
-  const fileDate = new Date(S.opened_at).toISOString().slice(0, 10);
+  const fileDate = (Number.isNaN(Date.parse(S.opened_at)) ? new Date() : new Date(S.opened_at)).toISOString().slice(0, 10);
   const attachments = [{ filename: `board-${S.deck}-${boardJson.class}-${fileDate}.json`.replace(/[^A-Za-z0-9._-]/g, "-"), content: b64(JSON.stringify(boardJson, null, 1)) }];
 
   const cls = classOf(Number(S.year), String(S.group));
