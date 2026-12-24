@@ -39,6 +39,8 @@
   let s;
   try { s = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || "{}")); }
   catch (e) { s = Object.assign({}, DEFAULTS); }
+  // Workbooks (<html data-a11y-workbook>) size text in px and style their own panels, and never block pasting
+  const WB = document.documentElement.hasAttribute("data-a11y-workbook");
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
 
   // ---------- Styles for the button and panel ----------
@@ -97,8 +99,9 @@
   function apply() {
     const out = [];
     const notPanel = ":not(#a11y-panel):not(#a11y-panel *)";
-    document.documentElement.style.fontSize = s.size === 100 ? "" : s.size + "%";
-    if (s.size !== 100) out.push(`body{font-size:${(17 * s.size) / 100}px!important}`);
+    document.documentElement.style.fontSize = WB || s.size === 100 ? "" : s.size + "%";
+    if (WB && s.size !== 100) out.push(`main,.hwslip{zoom:${s.size / 100}}`);
+    if (!WB && s.size !== 100) out.push(`body{font-size:${(17 * s.size) / 100}px!important}`);
     if (LINES[s.line]) out.push(`body *${notPanel}{line-height:${LINES[s.line]}!important}`);
     if (LETTERS[s.letter]) out.push(`body *${notPanel}{letter-spacing:${LETTERS[s.letter]}!important;word-spacing:0.12em!important}`);
     const f = FONTS[s.font];
@@ -110,10 +113,16 @@
     if (b && b.bg) {
       out.push(`:root{--bg:${b.bg}!important;--card:${b.card}!important;--ink:${b.ink}!important;--muted:${b.muted}!important;--line:${b.line}!important}`);
       out.push(`body{background:${b.bg}!important;color:${b.ink}!important}`);
-      out.push(`input,select,textarea,.card,.tile,.term,.lesson,.q,.opt,.badge,.apanel,.apanel button,.groups button,.hw-progress,.fu-res{background:${b.card}!important;color:${b.ink}!important}`);
+      if (WB) out.push(`input:not([type=checkbox]),select,textarea{background:${b.card}!important;color:${b.ink}!important}`);
+      else out.push(`input,select,textarea,.card,.tile,.term,.lesson,.q,.opt,.badge,.apanel,.apanel button,.groups button,.hw-progress,.fu-res{background:${b.card}!important;color:${b.ink}!important}`);
     }
     if (s.motion) out.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
     live.textContent = out.join("\n");
+    // Lets a page adjust its own colours and animations to match
+    const root = document.documentElement;
+    if (b && b.bg) root.dataset.a11yTone = s.bg === "dark" || s.bg === "contrast" ? "dark" : "light";
+    else delete root.dataset.a11yTone;
+    root.classList.toggle("a11y-still", !!s.motion);
     // Assistive tools mode: homework pages allow pasting and text selection, and tell the teacher
     document.documentElement.classList.toggle("a11y-assist", !!s.assist);
     window.hwAssist = !!s.assist;
@@ -162,8 +171,8 @@
         <div class="grp toggle"><label for="a11y-motion"><strong>Reduce motion</strong><br><span style="color:#6B7280;font-size:.9rem">Turns off animations</span></label>
           <input type="checkbox" id="a11y-motion" ${s.motion ? "checked" : ""}></div>
 
-        <div class="grp toggle"><label for="a11y-assist"><strong>Assistive tools</strong><br><span style="color:#6B7280;font-size:.9rem">For dictation or text-to-speech. Allows pasting and selecting text. Your teacher will be told it was on.</span></label>
-          <input type="checkbox" id="a11y-assist" ${s.assist ? "checked" : ""}></div>
+        ${WB ? "" : `<div class="grp toggle"><label for="a11y-assist"><strong>Assistive tools</strong><br><span style="color:#6B7280;font-size:.9rem">For dictation or text-to-speech. Allows pasting and selecting text. Your teacher will be told it was on.</span></label>
+          <input type="checkbox" id="a11y-assist" ${s.assist ? "checked" : ""}></div>`}
 
         <div class="foot"><button class="reset" data-act="reset">Reset</button><button class="close" data-act="close">Done</button></div>`;
       for (const k in FONTS) loadFont(k === "default" ? null : k);   // preview fonts on their buttons
