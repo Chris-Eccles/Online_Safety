@@ -283,7 +283,8 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   function switchOn(gid, item, lesson) { return D.switches.some(function (s) { return s.group_id === gid && s.item === item && s.lesson === lesson; }); }
   function sowYear(g) { var s = SOW[g.course], Y = s && s.years[g.year] ? s.years[g.year] : null, p = paperOf(g);
     // A Level: each paper group only sees its own paper's lessons
-    return Y && p ? Object.assign({}, Y, { lessons: Y.lessons.filter(function (l) { return !l.paper || l.paper === p; }) }) : Y; }
+    var own = function (l) { return !l.paper || l.paper === p; };
+    return Y && p ? Object.assign({}, Y, { lessons: Y.lessons.filter(own), homework: (Y.homework || []).filter(own) }) : Y; }
   function built(g, id, kind) { var s = SOW[g.course]; return !!(s && s.built && s.built[kind] && s.built[kind].indexOf(id) >= 0); }
   function ago(at) { if (!at) return ""; var d = (Date.now() - Date.parse(at)) / 864e5; return d < 1 ? "today" : d < 2 ? "yesterday" : Math.floor(d) + " days ago"; }
   function sw(on, data, label, disabled) {
@@ -367,13 +368,17 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     return '<div class="papers">' + ps.map(function (g) {
       var body;
       if (TAB === "homework") {
-        var p = paperOf(g), list = HWL ? HWL.homeworks.filter(function (h) { return h.course === "alevel" && h.year === y && (!h.paper || h.paper === p); }) : [];
-        body = '<div class="llist">' + (list.length ? list.map(function (h) {
+        var p = paperOf(g), H = sowYear(g), planned = ((H && H.homework) || []).map(function (h) { return h.id; });
+        var list = HWL ? HWL.homeworks.filter(function (h) { return h.course === "alevel" && h.year === y && (!h.paper || h.paper === p) && planned.indexOf(h.sow_id) < 0; }) : [];
+        var rows = list.map(function (h) {
           var at = sentAt(g.id, "hw", h.id);
           return '<div class="row"><div class="t"><b>' + esc(h.title) + '</b><span>' + h.total + ' marks · ' + h.submitted + ' handed in' + (h.paper ? "" : " · either paper") + '</span></div><div class="ctl">' +
             '<button type="button" class="small-btn" data-copy="' + esc(SITE + "/hw/" + h.code) + '" data-msg="Homework link copied">Copy link</button>' +
             '<span class="lbl">Set' + sw(at, 'data-mark="' + g.id + '|hw|' + h.id + '"', gName(g) + " " + h.title) + '</span></div></div>';
-        }).join("") : '<p class="none">' + (HWL ? "No Year " + y + " Paper " + p + " homework uploaded yet. Upload one below." : "Loading…") + '</p>') + '</div>';
+        }).join("");
+        // Planned homework sits by term and week, as for GCSE; anything outside the plan is listed underneath
+        if (planned.length) return rows ? ks4Panel(g).replace(/<\/div>$/, '<div class="llist"><div class="wk">Not in the plan</div>' + rows + '</div></div>') : ks4Panel(g);
+        body = '<div class="llist">' + (rows || '<p class="none">' + (HWL ? "No Year " + y + " Paper " + p + " homework uploaded yet. Upload one below." : "Loading…") + '</p>') + '</div>';
       } else {
         var Y = sowYear(g);
         if (Y && Y.lessons.some(function (x) { return x.kind === "lesson"; })) return ks4Panel(g);
