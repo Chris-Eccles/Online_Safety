@@ -83,6 +83,7 @@ dialog h3{margin:0;color:var(--navy)}
     <div class="card"><table id="sections"></table></div>
   </div>
   <div id="boards"></div>
+  <div id="objectives"></div>
 </main>
 <dialog id="dlg"><div class="in" id="dlg-in"></div></dialog>
 
@@ -122,6 +123,34 @@ dialog h3{margin:0;color:var(--navy)}
   $("drop").addEventListener("drop", function (ev) { add(ev.dataTransfer.files); });
   $("clear").addEventListener("click", function () { if (confirm("Clear everything from this page?")) { R = []; B = []; seen = {}; $("loaded").textContent = ""; filters(); draw(); } });
 
+  // Learning objectives from the hand-in files (the emails you keep): one table per worksheet or homework,
+  // each student against each objective, with how many met it. Nothing is stored on the website.
+  function drawObjectives() {
+    var groups = {};
+    R.forEach(function (r) {
+      if (!r.lesson || !r.lesson.objectives || !r.lesson.objectives.length) return;
+      var k = r.homework.code;
+      (groups[k] = groups[k] || { title: r.homework.title, rows: [] }).rows.push(r);
+    });
+    var html = Object.keys(groups).sort().map(function (k) {
+      var g = groups[k], objs = g.rows[0].lesson.objectives;
+      var head = '<tr><th style="text-align:left">Student</th>' + objs.map(function (o) { return '<th style="text-align:left">' + esc(o.objective) + '</th>'; }).join("") + '</tr>';
+      var body = g.rows.slice().sort(function (a, b) { return String(a.student.name).localeCompare(String(b.student.name)); }).map(function (r) {
+        return '<tr><td>' + esc(r.student.name) + '</td>' + (r.lesson.objectives || []).map(function (o) {
+          var c = o.status === "met" ? "#15803d" : o.status === "met with help" ? "#d97706" : "#dc2626";
+          return '<td style="color:' + c + ';font-weight:700">' + esc(o.status) + '</td>';
+        }).join("") + '</tr>';
+      }).join("");
+      var totals = '<tr style="border-top:2px solid #cbd5e1"><td><b>Met</b></td>' + objs.map(function (o, i) {
+        var n = g.rows.filter(function (r) { return r.lesson.objectives[i] && r.lesson.objectives[i].status === "met"; }).length;
+        return '<td><b>' + n + '/' + g.rows.length + '</b></td>';
+      }).join("") + '</tr>';
+      return '<div class="card" style="margin-bottom:12px"><b>' + esc(g.title) + '</b>' +
+        '<table style="width:100%;border-collapse:collapse;margin-top:8px">' + head + body + totals + '</table></div>';
+    }).join("");
+    $("objectives").innerHTML = html ? '<h2>Learning objectives <span class="muted" style="font-size:14px;font-weight:400">From your hand-in emails. Met with help is shown in amber.</span></h2>' + html : "";
+  }
+
   // Class board files (kind "board"): one table per board, newest first
   function drawBoards() {
     var html = B.slice().sort(function (a, b) { return String(b.opened_at).localeCompare(String(a.opened_at)); }).map(function (b) {
@@ -148,6 +177,7 @@ dialog h3{margin:0;color:var(--navy)}
     if (gv && grps[gv]) $("f-grp").value = gv;
     $("view").classList.toggle("hidden", !R.length); $("clear").classList.toggle("hidden", !(R.length || B.length));
     drawBoards();
+    drawObjectives();
   }
   $("f-hw").addEventListener("change", draw); $("f-grp").addEventListener("change", draw);
   function rows() { var h = $("f-hw").value, g = $("f-grp").value; return R.filter(function (r) { return r.homework.code === h && (!g || r.student.group === g); }); }
