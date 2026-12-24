@@ -9,9 +9,15 @@
   "use strict";
   // The worksheet opens only when the teacher has opened it for the student's group in admin (This week → Open worksheet).
   // Demo groups see everything; a teacher signed in to admin in this tab can always preview.
+  function preview() {
+    var n = document.createElement("p"); n.setAttribute("role", "note");
+    n.style.cssText = "margin:0;padding:8px 16px;text-align:center;background:#FEF3C7;color:#1F2937;font-weight:700";
+    n.textContent = "Teacher preview: you are signed in to admin, so locks are off. To test as a student, open your class link first.";
+    document.body.prepend(n);
+  }
   function gate() {
-    var admin = false; try { admin = !!(sessionStorage.getItem("abity-admin") || localStorage.getItem("abity-staff")); } catch (e) {}
-    if (admin) return Promise.resolve(true);
+    var admin = false; try { admin = !sessionStorage.getItem("abity-as-student") && !!(sessionStorage.getItem("abity-admin") || localStorage.getItem("abity-staff")); } catch (e) {}
+    if (admin) { preview(); return Promise.resolve(true); }
     var tok = window.Abity && Abity.token();
     if (!tok) return Promise.resolve("signin");
     return Abity.rpc("site_course", { p_token: tok }).then(function (r) {
@@ -30,6 +36,7 @@
       offline: ["Can't connect", "Check your internet connection, then refresh the page."] }[ok];
     main.innerHTML = '<div class="intro" style="text-align:center;padding:40px 22px"><h2 style="margin-bottom:8px">🔒 ' + msg[0] + '</h2><p>' + msg[1] + '</p><p><a href="/group">Back to my work</a></p></div>';
     var pg = document.querySelector(".prog"); if (pg) pg.style.display = "none";
+    if (ok === "closed") setInterval(function () { if (!document.hidden) gate().then(function (x) { if (x === true) location.reload(); }); }, 15000);
   });
   function start() {
   var D = window.WS, KEY = "abity-gcse-ws-" + D.slug;
@@ -706,7 +713,42 @@
     try { localStorage.removeItem(KEY); localStorage.removeItem("abity-gcse-done-" + D.slug); } catch (err) {} location.reload();
   };
   finishLater();
+  resumeHere();
+  backToWeek();
   if (DIFF) askButton();
+
+  // Carry on from a code saved with Finish later, on any device signed in to the same class
+  function resumeHere() {
+    var at = document.querySelector("main .intro");
+    if (!at || !window.Abity || !Abity.token()) return;
+    var box = document.createElement("div"); box.style.margin = "10px 0 0";
+    box.innerHTML = '<button type="button" id="rs-btn" style="border:2px solid #0B7566;background:#fff;color:#0B7566;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">↩ Resume with my code</button>' +
+      '<div id="rs-form" hidden style="margin-top:8px"><label for="rs-code"><b>Type the code you picked</b></label> <input id="rs-code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" style="padding:8px;border:2px solid #CBD5E1;border-radius:10px"> <button type="button" id="rs-go" style="border:0;background:#0B7566;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer">Resume</button>' +
+      '<p style="margin:6px 0 0;font-size:.9rem">This replaces the answers saved on this device for this worksheet.</p><p id="rs-msg" role="status" style="color:#B91C1C;margin:4px 0 0"></p></div>';
+    at.appendChild(box);
+    $("rs-btn").onclick = function () { var f = $("rs-form"); f.hidden = !f.hidden; if (!f.hidden) $("rs-code").focus(); };
+    $("rs-code").onkeydown = function (e) { if (e.key === "Enter") $("rs-go").click(); };
+    $("rs-go").onclick = function () {
+      var code = $("rs-code").value.replace(/\s+/g, "").toLowerCase(), msg = $("rs-msg"), go = $("rs-go");
+      if (!/^[a-z0-9]{6,20}$/.test(code)) { msg.textContent = "Codes are at least 6 letters or numbers."; return; }
+      go.disabled = true; msg.textContent = "Looking…";
+      Abity.rpc("site_ws_load", { p_token: Abity.token(), p_page: D.slug, p_code: code }).then(function (r) {
+        go.disabled = false;
+        if (r && r.ok && r.data) {
+          S.a = r.data.a || {}; S.r = r.data.r || {};
+          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { msg.textContent = "This browser can't save work. Try another browser."; return; }
+          location.reload(); return;
+        }
+        msg.textContent = { notfound: "No work saved with that code for this worksheet in your class. Check the code (it lasts 14 days).",
+          slow: "Too many tries. Wait ten minutes and try again.", signin: "Sign in with your class link first." }[r && r.reason] || "That didn't work. Try again.";
+      }).catch(function () { go.disabled = false; msg.textContent = "Can't connect. Check your internet and try again."; });
+    };
+  }
+  function backToWeek() {
+    var d = document.createElement("p"); d.style.cssText = "text-align:center;margin:28px 16px";
+    d.innerHTML = '<a href="/group" style="display:inline-block;background:#27307A;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 26px">← Back to this week</a>';
+    (document.querySelector("main") || document.body).appendChild(d);
+  }
 
   // Finish later: the student picks a code and this worksheet's answers and checks are saved under it (no name) for
   // 14 days. On another device signed in to the same group, Resume on the class page loads them back.
@@ -729,7 +771,7 @@
       var back = document.createElement("div"); back.id = "fl-back"; back.onclick = close;
       var box = document.createElement("div"); box.id = "fl-box"; box.setAttribute("role", "dialog"); box.setAttribute("aria-labelledby", "fl-h");
       box.innerHTML = '<h2 id="fl-h">Finish later</h2><p>Make up a code you will remember: at least 6 letters or numbers, no spaces. ' +
-        'To carry on, sign in on any device with your class link, then press <b>Resume</b> on this worksheet and type the code. It keeps for 14 days.</p>' +
+        'To carry on, sign in on any device with your class link, open this worksheet, press <b>Resume with my code</b> and type the code. It keeps for 14 days.</p>' +
         '<label for="fl-code" style="font-weight:700">Your code</label><input id="fl-code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">' +
         '<div class="msg" id="fl-msg" role="status"></div><div class="row"><button type="button" id="fl-no">Cancel</button><button type="button" class="go" id="fl-go">Save my work</button></div>';
       document.body.appendChild(back); document.body.appendChild(box);
@@ -746,7 +788,7 @@
           go.disabled = false; go.textContent = "Save my work";
           if (r && r.ok) {
             box.innerHTML = '<h2 id="fl-h">Saved ✓</h2><p>Your code is <b style="font-family:ui-monospace,monospace;font-size:1.15rem">' + esc(code) + '</b>. Write it down.</p>' +
-              '<p>To carry on: sign in with your class link, find this worksheet on your class page, press <b>Resume</b> and type the code.</p><div class="row"><button type="button" class="go" id="fl-ok">Done</button></div>';
+              '<p>To carry on: sign in with your class link, open this worksheet, press <b>Resume with my code</b> and type the code.</p><div class="row"><button type="button" class="go" id="fl-ok">Done</button></div>';
             $("fl-ok").onclick = close; $("fl-ok").focus(); return;
           }
           msg.textContent = { taken: "Someone in your group already uses that code. Pick a different one.", code: "Use at least 6 letters or numbers, with no spaces or symbols.",

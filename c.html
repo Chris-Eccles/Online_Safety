@@ -38,6 +38,8 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  // This tab is now a student visit: the teacher preview (which skips the locks) stays off in it until admin is opened again
+  try { sessionStorage.setItem("abity-as-student", "1"); } catch (e) {}
   var code = (location.pathname.match(/^\/c\/([a-z0-9]{8})\/?$/i) || [])[1];
   var me = Abity.me();
   var NET = "We can't reach the website. Check your internet connection and try again.";

@@ -7,11 +7,44 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/site.css">
+<style>
+/* Key Stage 4 and 5 class page */
+body.course .bar{background:#27307A}
+body.course .page-title{color:#27307A}
+body.course .board-hero{background:#FCE7F1;border-color:#B82E6E;color:#7a1f49}
+body.course .board-hero b{color:#B82E6E}
+body.course .board-hero .go{color:#B82E6E}
+body.course .board-hero .dot{background:#B82E6E}
+body.course .board-hero.live{background:#B82E6E;color:#fff}
+body.course .board-hero.live b,body.course .board-hero.live .go{color:#fff}
+body.course .board-hero.live .dot{background:#FFD447}
+.week{background:#fff;border:2px solid #27307A;border-radius:18px;padding:20px;margin:0 0 30px}
+.week h2{font-size:1.5rem;color:#27307A}
+.week-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.week-h span{font-weight:800}
+.wbar{height:14px;border-radius:999px;background:#E4E6F4;overflow:hidden;margin:10px 0 6px}
+.wbar i{display:block;height:100%;background:#FFD447;border-radius:999px;transition:width .4s}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+.tick{width:28px;height:28px;border-radius:50%;border:2px solid #cbd5e1;flex:none;display:grid;place-items:center;font-weight:800;color:#fff}
+.done .tick{background:#0B7566;border-color:#0B7566}
+.todo .what{flex:1;min-width:0}
+.todo .what b{display:block;line-height:1.3}
+.todo .what small{color:var(--muted)}
+.kind{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;margin-bottom:3px}
+.go-b{flex:none;text-decoration:none;font-weight:800;border-radius:999px;padding:9px 16px;min-height:42px;display:inline-flex;align-items:center;border:2px solid currentColor}
+.k-prep .kind,.k-prep .go-b{background:#EDE9FD;color:#5B3FD1}
+.k-ws .kind,.k-ws .go-b{background:#DCF3EE;color:#0B7566}
+.k-hw .kind,.k-hw .go-b{background:#FDEBE0;color:#B8450F}
+.go-b.shut{background:var(--lock-soft);color:var(--lock);border-color:transparent}
+@media (max-width:480px){.todo li{flex-wrap:wrap}.todo .go-b{margin-left:40px}}
+</style>
 <script src="/a11y.js" defer></script>
 </head>
 <body>
 <header class="bar"><div class="bar-in">
-  <img src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
+  <img data-home="/group" src="/brand/mgs-logo-white.png" alt="Maidstone Grammar School">
   <span class="who"><span id="who"></span><button type="button" id="signout">Sign out</button></span>
 </div></header>
 
@@ -34,42 +67,39 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
 
-  // Resume: load a worksheet saved with Finish later (on any device in this group) into this browser, then open it
-  function resumeButtons() {
-    [].forEach.call(document.querySelectorAll("[data-resume]"), function (b) {
-      b.onclick = function () {
-        var id = b.dataset.resume, f = b.nextElementSibling;
-        if (!f.hidden) { f.hidden = true; return; }
-        var had = false; try { var old = JSON.parse(localStorage.getItem("abity-gcse-ws-" + id) || "null"); had = !!(old && old.a && Object.keys(old.a).length); } catch (e) {}
-        f.innerHTML = '<label for="rc-' + esc(id) + '"><b>Type the code you picked</b></label>' +
-          '<div class="ws-rrow"><input id="rc-' + esc(id) + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"><button type="button" class="ws-rgo">Resume</button></div>' +
-          (had ? '<small>This replaces the answers already saved on this device for this worksheet.</small>' : "") + '<p class="ws-rmsg" role="status"></p>';
-        f.hidden = false;
-        var inp = f.querySelector("input"), go = f.querySelector(".ws-rgo"), msg = f.querySelector(".ws-rmsg");
-        inp.focus();
-        inp.onkeydown = function (e) { if (e.key === "Enter") go.click(); };
-        go.onclick = function () {
-          var code = inp.value.replace(/\s+/g, "").toLowerCase();
-          if (!/^[a-z0-9]{6,20}$/.test(code)) { msg.textContent = "Codes are at least 6 letters or numbers."; return; }
-          go.disabled = true; msg.textContent = "Looking…";
-          Abity.rpc("site_ws_load", { p_token: Abity.token(), p_page: id, p_code: code }).then(function (r) {
-            go.disabled = false;
-            if (r && r.ok && r.data) {
-              var S = {}; try { S = JSON.parse(localStorage.getItem("abity-gcse-ws-" + id) || "{}") || {}; } catch (e) {}
-              S.a = r.data.a || {}; S.r = r.data.r || {};
-              try { localStorage.setItem("abity-gcse-ws-" + id, JSON.stringify(S)); } catch (e) { msg.textContent = "This browser can't save work. Try another browser."; return; }
-              location.href = "/gcse/ws/" + id; return;
-            }
-            msg.textContent = { notfound: "No work saved with that code for this worksheet in your group. Check the code (it lasts 14 days).",
-              slow: "Too many tries. Wait ten minutes and try again.", signin: "Sign in with your class link first." }[r && r.reason] || "That didn't work. Try again.";
-          }).catch(function () { go.disabled = false; msg.textContent = "Can't connect. Check your internet and try again."; });
-        };
-      };
-    });
-  }
   $("signout").addEventListener("click", function () {
     if (confirm("Sign out of this device? Open your class link to come back.")) Abity.signOut();
   });
+
+  // Homework the teacher has switched on for this class; "Handed in" shows on the device that sent it
+  function store(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function hwDone(h) { try { return !!JSON.parse(store("abity-hw-" + h.code) || "{}").done; } catch (e) { return false; } }
+  // How far this device has got through a prep (75% counts as done, as for the teacher's email)
+  function prepPct(id) { try { var p = JSON.parse(store("abity-prep-" + id) || "null"); return p ? +p.pct || (Object.keys(p.awards || {}).length ? 1 : 0) : 0; } catch (e) { return 0; } }
+
+  // One line of the checklist: kind is "prep", "ws" or "hw"
+  function item(kind, title, sub, href, done, label, shut) {
+    var names = { prep: "Prep", ws: "Worksheet", hw: "Homework" };
+    return '<li class="k-' + kind + (done ? " done" : "") + '"><span class="tick" aria-hidden="true">' + (done ? "✓" : "") + '</span><span class="what"><span class="kind">' + names[kind] + '</span><b>' + esc(title) + '</b><small>' + esc(sub) + (done ? '<span class="sr"> (done)</span>' : "") + '</small></span>' +
+      (shut ? '<span class="go-b shut">Opens in class</span>' : '<a class="go-b" href="' + esc(href) + '" aria-label="' + esc(label + " " + names[kind].toLowerCase() + ": " + title) + '">' + esc(label) + '</a>') + '</li>';
+  }
+  function hwItem(h) { var d = hwDone(h); return item("hw", h.title, d ? "Handed in" : h.total + " marks", "/hw/" + h.code, d, d ? "View" : "Start"); }
+  // What was switched on in the last 8 days (so a Friday prep is still there the next Friday)
+  function recent(at) { return !!at && Date.now() - Date.parse(at) < 8 * 864e5; }
+  function week(lessons, hw) {
+    var rows = "", n = 0, done = 0;
+    var add = function (html, d) { rows += html; n++; if (d) done++; };
+    lessons.forEach(function (x) {
+      var sub = "Lesson " + x.l.lesson + " · " + x.l.topic;
+      if (x.prep) { var p = prepPct(x.id), ok = p >= 75; add(item("prep", x.l.focus, ok ? sub : p ? p + "% done" : sub, "/gcse/" + x.id, ok, ok ? "Look again" : p ? "Carry on" : "Start"), ok); }
+      if (x.ws) add(item("ws", x.l.focus, x.done ? "Score " + x.done : sub, "/gcse/ws/" + x.id, !!x.done, x.done ? "Look again" : "Start"), !!x.done);
+      else if (x.hasWs) rows += item("ws", x.l.focus, sub, "", false, "", true);
+    });
+    hw.forEach(function (h) { add(hwItem(h), hwDone(h)); });
+    return '<section class="week" aria-labelledby="week-h"><div class="week-h"><h2 id="week-h">This week</h2>' + (n ? '<span>' + (done === n ? "All done ✓" : done + " of " + n + " done") + '</span>' : "") + '</div>' +
+      (n ? '<div class="wbar" role="progressbar" aria-label="This week" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><i style="width:' + Math.round(100 * done / n) + '%"></i></div>' : "") +
+      (rows ? '<ul class="todo">' + rows + '</ul>' : '<p class="hint" style="margin:8px 0 0">Nothing new has been set this week. Earlier work is below.</p>') + '</section>';
+  }
 
   // ---------- Terms as drop-downs ----------
   // Y = { "9": { "1": { name, html, n, done } } }: what this class has in each year and term
@@ -103,6 +133,7 @@
   Abity.state().then(function (st) {
     if (!st) { location.replace("/"); return; }
     var code = st.year + st.group;
+    if (st.course ? st.course !== "ks3" : st.year >= 10) document.body.classList.add("course");
     $("who").innerHTML = "<b>" + esc(st.name || "") + "</b> · " + esc(code);
     document.title = code + " · Abity";
     $("title").textContent = code + " · Computer Science";
@@ -122,7 +153,12 @@
       course().then(function (c) {
         if (!c || !c.ok) throw new Error("course");
         boardState(c.board);
-        setInterval(function () { if (!document.hidden) course().then(function (x) { if (x && x.ok) boardState(x.board); }).catch(function () {}); }, 15000);
+        var sig = function (x) { return (x.opened || []).map(function (o) { return o.kind + o.ref; }).concat((x.homework || []).map(function (h) { return "hw" + h.code; })).sort().join(); }, first = sig(c);
+        setInterval(function () { if (!document.hidden) course().then(function (x) {
+          if (!x || !x.ok) return;
+          boardState(x.board);
+          if (sig(x) !== first) location.reload();
+        }).catch(function () {}); }, 15000);
         // A GCSE class can change between the three-year and two-year course, so look its lessons up in both
         var plans = c.course === "alevel" ? ["alevel"] : [c.course, c.course === "gcse3" ? "gcse2" : "gcse3"];
         return Promise.all(plans.map(function (p) { return fetch("/sow/" + p + ".json").then(function (r) { if (!r.ok) throw new Error("sow"); return r.json(); }); })).then(function (sows) {
@@ -141,6 +177,7 @@
             var x = by[o.ref] || (by[o.ref] = { id: o.ref, at: o.at, prep: false, ws: false });
             if (o.kind === "prep" || c.demo) x.prep = bp.indexOf(o.ref) >= 0;
             if (o.kind === "ws" || c.demo) x.ws = bw.indexOf(o.ref) >= 0;
+            x.hasWs = bw.indexOf(o.ref) >= 0;
             if (o.at && (!x.at || o.at > x.at)) x.at = o.at;
           });
           var opened = Object.keys(by).map(function (k) { return by[k]; }).filter(function (x) { return x.prep || x.ws; });
@@ -159,19 +196,16 @@
               return '<div class="les' + (x.done ? " done" : "") + '"><span class="les-n">' + x.l.lesson + '</span><span class="les-t"><b>' + esc(x.l.focus) + '</b><small>' + esc(x.l.topic) + '</small></span><span class="les-a">' +
                 (x.prep ? '<a class="les-b" href="/gcse/' + esc(x.id) + '" aria-label="Prep: ' + esc(x.l.focus) + '">Prep</a>' : "") +
                 (x.ws ? '<a class="les-b ' + (x.done ? "ok" : "main") + '" href="/gcse/ws/' + esc(x.id) + '" aria-label="Worksheet: ' + esc(x.l.focus) + '">' + (x.done ? "✓ " + esc(x.done) : "Worksheet") + '</a>'
-                  : bw.indexOf(x.id) >= 0 ? '<span class="les-b shut" title="Your teacher opens the worksheet in the lesson">Worksheet<span class="sr"> not open yet</span></span>' : "") + '</span>' +
-                (x.ws && !x.done ? '<button type="button" class="ws-resume" data-resume="' + esc(x.id) + '">↩ Resume with my code</button><div class="ws-rform" hidden></div>' : "") + '</div>';
+                  : x.hasWs ? '<span class="les-b shut" title="Your teacher opens the worksheet in the lesson">Worksheet<span class="sr"> not open yet</span></span>' : "") + '</span></div>';
             }).join("");
           }); });
-          // The newest lesson this year gets a card above the terms, and its term starts open
+          // This week's checklist, then everything by term. The demo has no dates, so it shows the latest lesson.
           var mine = opened.filter(function (x) { return x.y === String(st.year); }).sort(function (a, b) { return (b.at || "").localeCompare(a.at || "") || b.id.localeCompare(a.id); });
-          var f = mine[0], card = "", go;
-          if (f && !f.done) {
-            go = f.ws ? "Worksheet open · start →" : "Do the prep →";
-            card = '<a class="next-up" href="' + (f.ws ? "/gcse/ws/" : "/gcse/") + esc(f.id) + '"><span><span class="eyebrow">Up next · Lesson ' + f.l.lesson + '</span><b>' + esc(f.l.focus) + '</b></span><span class="go">' + go + '</span></a>';
-          }
-          $("terms").innerHTML = draw(st, Y, f ? f.l.term : 0, card);
-          resumeButtons();
+          var f = mine[0], now = c.demo ? mine.slice(0, 1) : mine.filter(function (x) { return recent(x.at); });
+          now.sort(function (a, b) { return a.id.localeCompare(b.id); });
+          var hw = c.homework || [], fresh = hw.filter(function (h) { return recent(h.at); }), older = hw.filter(function (h) { return !recent(h.at); });
+          var olderHtml = older.length ? '<h2 class="yr-h">Earlier homework</h2><ul class="todo">' + older.map(hwItem).join("") + '</ul>' : "";
+          $("terms").innerHTML = week(now, fresh) + olderHtml + draw(st, Y, f ? f.l.term : 0, "");
         });
       }).catch(function () { $("terms").innerHTML = '<p class="err">Can\'t load your work. Check your connection and refresh.</p>'; });
       return;
