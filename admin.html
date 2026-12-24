@@ -231,6 +231,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
 
   var PW = null, D = null, HWL = null, SOW = {}, TAB = "lessons", WHO = "", DECKS = null;
   // This laptop's staff key (from the first log-in) stands in for the password, here and on the class board
+  try { sessionStorage.removeItem("abity-as-student"); } catch (e) {}
   try { PW = localStorage.getItem("abity-staff") || sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; } catch (e) {}
   // What's slid open, per tab: { lessons: {ks3: {year, group}, ks4: {year, group, term}}, homework: {...} }
   var OPEN = { lessons: { ks3: {}, ks4: {}, ks5: {} }, homework: { ks3: {}, ks4: {}, ks5: {} } };

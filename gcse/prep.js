@@ -718,7 +718,7 @@ function buildFpLab(L,k){const el=document.getElementById('lab'+k),M=L.m||8,E=L.
 
 /* Worksheet and Class board buttons: both grey until the teacher opens them for this student's group
    (worksheet: its switch in admin; board: a board session started for the group). A teacher signed in to admin sees a preview. */
-function isTeacher(){try{return !!(sessionStorage.getItem('abity-admin')||localStorage.getItem('abity-staff'))}catch(e){return false}}
+function isTeacher(){try{if(sessionStorage.getItem('abity-as-student'))return false;return !!(sessionStorage.getItem('abity-admin')||localStorage.getItem('abity-staff'))}catch(e){return false}}
 function gateBtn(id,href,lbl,why){const b=document.getElementById(id);if(!b)return null;
   return{b,shut(t){b.className='wsbtn shut';b.removeAttribute('href');b.title=t||why;b.setAttribute('aria-disabled','true');b.hidden=false},
     open(t){b.className='wsbtn open';b.href=href;b.title=t||lbl;b.removeAttribute('aria-disabled');b.hidden=false}}}

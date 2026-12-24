@@ -122,7 +122,12 @@
       course().then(function (c) {
         if (!c || !c.ok) throw new Error("course");
         boardState(c.board);
-        setInterval(function () { if (!document.hidden) course().then(function (x) { if (x && x.ok) boardState(x.board); }).catch(function () {}); }, 15000);
+        var sig = function (x) { return (x.opened || []).map(function (o) { return o.kind + o.ref; }).sort().join(); }, first = sig(c);
+        setInterval(function () { if (!document.hidden) course().then(function (x) {
+          if (!x || !x.ok) return;
+          boardState(x.board);
+          if (sig(x) !== first && !document.querySelector(".ws-rform:not([hidden])")) location.reload();
+        }).catch(function () {}); }, 15000);
         // A GCSE class can change between the three-year and two-year course, so look its lessons up in both
         var plans = c.course === "alevel" ? ["alevel"] : [c.course, c.course === "gcse3" ? "gcse2" : "gcse3"];
         return Promise.all(plans.map(function (p) { return fetch("/sow/" + p + ".json").then(function (r) { if (!r.ok) throw new Error("sow"); return r.json(); }); })).then(function (sows) {

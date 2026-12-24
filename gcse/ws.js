@@ -9,9 +9,15 @@
   "use strict";
   // The worksheet opens only when the teacher has opened it for the student's group in admin (This week → Open worksheet).
   // Demo groups see everything; a teacher signed in to admin in this tab can always preview.
+  function preview() {
+    var n = document.createElement("p"); n.setAttribute("role", "note");
+    n.style.cssText = "margin:0;padding:8px 16px;text-align:center;background:#FEF3C7;color:#1F2937;font-weight:700";
+    n.textContent = "Teacher preview: you are signed in to admin, so locks are off. To test as a student, open your class link first.";
+    document.body.prepend(n);
+  }
   function gate() {
-    var admin = false; try { admin = !!(sessionStorage.getItem("abity-admin") || localStorage.getItem("abity-staff")); } catch (e) {}
-    if (admin) return Promise.resolve(true);
+    var admin = false; try { admin = !sessionStorage.getItem("abity-as-student") && !!(sessionStorage.getItem("abity-admin") || localStorage.getItem("abity-staff")); } catch (e) {}
+    if (admin) { preview(); return Promise.resolve(true); }
     var tok = window.Abity && Abity.token();
     if (!tok) return Promise.resolve("signin");
     return Abity.rpc("site_course", { p_token: tok }).then(function (r) {
@@ -30,6 +36,7 @@
       offline: ["Can't connect", "Check your internet connection, then refresh the page."] }[ok];
     main.innerHTML = '<div class="intro" style="text-align:center;padding:40px 22px"><h2 style="margin-bottom:8px">🔒 ' + msg[0] + '</h2><p>' + msg[1] + '</p><p><a href="/group">Back to my work</a></p></div>';
     var pg = document.querySelector(".prog"); if (pg) pg.style.display = "none";
+    if (ok === "closed") setInterval(function () { if (!document.hidden) gate().then(function (x) { if (x === true) location.reload(); }); }, 15000);
   });
   function start() {
   var D = window.WS, KEY = "abity-gcse-ws-" + D.slug;
