@@ -153,3 +153,26 @@ Mark scheme:
 - Easy to edit or change, e.g. notes, tempo or instruments (1)
 - No data is lost when it is edited / can be played back at any quality the synthesiser allows (1)
 - Max 2
+
+19. Write it in C#. The program reads a whole number from -128 to 127. Complete it so it prints Bits= followed by the number in 8-bit two's complement. [3]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            int n = Convert.ToInt32(Console.ReadLine());
+            // turn n into 8 bits using two's complement
+            string bits = "";
+            Console.WriteLine("Bits=" + bits);
+        }
+    }
+Test: 5 -> Bits=00000101
+Test: -5 -> Bits=11111011
+Test: -128 -> Bits=10000000
+Mark scheme:
+- Handles negative numbers correctly, e.g. by adding 256 or by inverting and adding 1 (1)
+- Converts the value to binary (1)
+- Always gives exactly 8 bits, with leading zeros where needed (1)

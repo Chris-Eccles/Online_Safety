@@ -147,3 +147,28 @@ Answer: A
 22. A bitmap image is 100 pixels wide and 50 pixels high with a colour depth of 8 bits. What is its size in bytes, ignoring metadata? [1]
 Type: quick
 Answer: 5000
+
+23. Write it in C#. The program reads a sample rate in Hz, a sample resolution in bits and a duration in seconds, on separate lines, for a mono recording. Complete it so it prints Bytes= followed by the file size, ignoring metadata. [3]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            int rate = Convert.ToInt32(Console.ReadLine());
+            int resolution = Convert.ToInt32(Console.ReadLine());
+            int seconds = Convert.ToInt32(Console.ReadLine());
+            // calculate the file size in bytes
+            int bytes = 0;
+            Console.WriteLine("Bytes=" + bytes);
+        }
+    }
+Test: 8000;8;2 -> Bytes=16000
+Test: 44100;16;10 -> Bytes=882000
+Test: 22050;8;4 -> Bytes=88200
+Mark scheme:
+- Multiplies sample rate by sample resolution and duration (1)
+- Divides by 8 to change bits into bytes (1)
+- Correct output for different inputs (1)

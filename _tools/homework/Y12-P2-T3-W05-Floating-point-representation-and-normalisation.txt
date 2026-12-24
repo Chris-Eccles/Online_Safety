@@ -155,3 +155,31 @@ Type: written
 Mark scheme:
 - It stores one bit / acts as a memory unit (1)
 - The output takes the value of the D input only when the clock changes (on the rising edge), and holds it until the next clock edge (1)
+
+23. Write it in C#. The program reads a key, then a message in capital letters that was encrypted with a Caesar cipher using that key. Complete it so it prints the original message. [3]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            int key = Convert.ToInt32(Console.ReadLine());
+            string cipher = Console.ReadLine();
+            string plain = "";
+            foreach (char c in cipher)
+            {
+                // shift c back by key places, wrapping from A to Z
+                plain += c;
+            }
+            Console.WriteLine(plain);
+        }
+    }
+Test: 4;ZIBIH -> VEXED
+Test: 3;DEF -> ABC
+Test: 5;CDEF -> XYZA
+Mark scheme:
+- Shifts each letter back by the key (1)
+- Wraps round correctly from A to Z (1)
+- Builds and prints the whole message (1)

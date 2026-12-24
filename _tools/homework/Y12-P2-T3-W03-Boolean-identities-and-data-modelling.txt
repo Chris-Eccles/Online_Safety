@@ -154,3 +154,34 @@ Mark scheme:
 19. How many bytes are in one kibibyte (KiB)? [1]
 Type: quick
 Answer: 1024 | 2^10
+
+20. Write it in C#. The program reads two bits, A and B, on separate lines. Complete it so it behaves as a half-adder, printing Sum= and Carry= on separate lines. [3]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            int a = Convert.ToInt32(Console.ReadLine());
+            int b = Convert.ToInt32(Console.ReadLine());
+            // work out the two outputs of a half-adder
+            int sum = 0;
+            int carry = 0;
+            Console.WriteLine("Sum=" + sum);
+            Console.WriteLine("Carry=" + carry);
+        }
+    }
+Test: 0;0 -> Sum=0
+Test: 0;0 -> Carry=0
+Test: 0;1 -> Sum=1
+Test: 0;1 -> Carry=0
+Test: 1;0 -> Sum=1
+Test: 1;0 -> Carry=0
+Test: 1;1 -> Sum=0
+Test: 1;1 -> Carry=1
+Mark scheme:
+- Sum is A XOR B, or equivalent (1)
+- Carry is A AND B, or equivalent (1)
+- Correct output for all four inputs (1)

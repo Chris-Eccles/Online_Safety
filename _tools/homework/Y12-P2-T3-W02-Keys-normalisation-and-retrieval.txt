@@ -156,3 +156,27 @@ Mark scheme:
 19. Convert the hexadecimal number 3C into denary. [1]
 Type: quick
 Answer: 60
+
+20. Write it in C#. The program reads a string of 7 bits. Complete it so it prints Parity= followed by the parity bit that would be added for even parity. [3]
+Type: code
+Starter:
+    using System;
+    
+    class Program
+    {
+        static void Main()
+        {
+            string data = Console.ReadLine();
+            int ones = 0;
+            // count the 1s in data, then work out the parity bit
+            int parity = 0;
+            Console.WriteLine("Parity=" + parity);
+        }
+    }
+Test: 1011001 -> Parity=0
+Test: 1110000 -> Parity=1
+Test: 0000000 -> Parity=0
+Mark scheme:
+- Loops through the bits and counts the 1s (1)
+- Uses MOD 2, or equivalent, to choose the parity bit (1)
+- Gives a bit that makes the total number of 1s even (1)

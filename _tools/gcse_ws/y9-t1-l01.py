@@ -109,7 +109,12 @@ WS = {
     "placeholder": "Inputs: ...\nProcesses: ...\nOutputs: ...\nHardware: ...",
     "scheme": "Three precise inputs, e.g. film chosen, number of tickets, seats chosen, card details (1). Two processes that use those inputs, e.g. calculate the total cost, "
               "check the seats are free, take the payment (1). Two outputs, e.g. tickets printed, total shown, confirmation / receipt (1). Hardware matched to stages, e.g. "
-              "touchscreen / card reader for input, CPU for processing, screen / ticket printer for output (1)."}]},
+              "touchscreen / card reader for input, CPU for processing, screen / ticket printer for output (1)."},
+   {"type": "code", "tag": "code", "tagText": "💻 Code it · Double it", "marks": 2,
+    "q": "This program has an input, a process and an output. Change the process line so the program outputs double the number typed in. Run it to test it.",
+    "starter": "# Input, process, output\nnumber = int(input(\"Number: \"))\nanswer = number          # change this line so the answer is double the number\nprint(answer)\n",
+    "tests": [["4", "8"], ["21", "42"], ["150", "300"]],
+    "scheme": "Changes the process line to multiply the input by 2 or add it to itself (1). The program still takes the input and outputs the answer (1)."}]},
  ],
 }
 
@@ -130,4 +135,5 @@ HELP = {
  14: ["For each answer, ask: does the user really put this in, or get this out?", "The user doesn't upload a video. The rating is typed in by the user, so it is an input, not an output.", "Input mark: ___ because ... Output mark: ___ because ... Total: ___ / 2"],
  15: ["Sort each one into input, process or output.", "Three of them are data going in.", "The odd one out is ___ because ..."],
  16: ["Imagine using the machine yourself, from walking up to it to leaving with a ticket.", "Inputs: the film chosen, number of tickets, payment. Processes: work out the price, check seats. Outputs: ticket printed, receipt.", "Inputs: ...\nProcesses: ...\nOutputs: ...\nHardware: ..."],
+ 17: ['Only the middle line needs to change.', 'Double means two lots of the number. The sign for multiply is *', 'answer = number * ___'],
 }
