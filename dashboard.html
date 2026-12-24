@@ -55,7 +55,7 @@ dialog h3{margin:0;color:var(--navy)}
 <header><div><h1>Homework dashboard</h1><small>Offline: files stay on this computer</small></div>
   <div class="bar" style="margin:0"><button type="button" id="clear" class="hidden" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.6)">Clear</button></div></header>
 <main>
-  <label class="drop" id="drop" for="files"><b>Drop the JSON files from your homework emails here</b><br><span class="muted">or click to choose them. You can add more at any time; repeats are ignored.</span>
+  <label class="drop" id="drop" for="files"><b>Drop the JSON files from your homework, worksheet and class board emails here</b><br><span class="muted">or click to choose them. You can add more at any time; repeats are ignored.</span>
     <input id="files" type="file" accept=".json,application/json" multiple class="hidden"></label>
   <p class="muted" id="loaded"></p>
 
@@ -82,6 +82,7 @@ dialog h3{margin:0;color:var(--navy)}
     <h2>Sections</h2>
     <div class="card"><table id="sections"></table></div>
   </div>
+  <div id="boards"></div>
 </main>
 <dialog id="dlg"><div class="in" id="dlg-in"></div></dialog>
 
@@ -90,7 +91,7 @@ dialog h3{margin:0;color:var(--navy)}
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
-  var R = [], seen = {}, sortKey = "name", sortDir = 1;
+  var R = [], B = [], seen = {}, sortKey = "name", sortDir = 1;
   var col = function (r) { return r >= .75 ? "#15803d" : r >= .5 ? "#d97706" : r > 0 ? "#dc2626" : "#94a3b8"; };
   var pct = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
 
@@ -98,6 +99,11 @@ dialog h3{margin:0;color:var(--navy)}
     var jobs = [].slice.call(files).map(function (f) {
       return f.text().then(function (t) {
         var j = JSON.parse(t);
+        if (j && j.kind === "board" && Array.isArray(j.students)) {
+          var bk = "board|" + j.deck + "|" + j["class"] + "|" + j.opened_at;
+          if (!seen[bk]) { seen[bk] = 1; B.push(j); }
+          return true;
+        }
         if (!j || !j.homework || !j.student || !Array.isArray(j.questions)) throw new Error("not a homework file");
         var k = j.homework.code + "|" + j.student.name + "|" + j.student.group + "|" + (j.handed_in_at || j.submitted_at);
         if (!seen[k]) { seen[k] = 1; R.push(j); }
@@ -114,7 +120,22 @@ dialog h3{margin:0;color:var(--navy)}
   ["dragenter", "dragover"].forEach(function (e) { $("drop").addEventListener(e, function (ev) { ev.preventDefault(); $("drop").classList.add("over"); }); });
   ["dragleave", "drop"].forEach(function (e) { $("drop").addEventListener(e, function (ev) { ev.preventDefault(); $("drop").classList.remove("over"); }); });
   $("drop").addEventListener("drop", function (ev) { add(ev.dataTransfer.files); });
-  $("clear").addEventListener("click", function () { if (confirm("Clear everything from this page?")) { R = []; seen = {}; $("loaded").textContent = ""; filters(); draw(); } });
+  $("clear").addEventListener("click", function () { if (confirm("Clear everything from this page?")) { R = []; B = []; seen = {}; $("loaded").textContent = ""; filters(); draw(); } });
+
+  // Class board files (kind "board"): one table per board, newest first
+  function drawBoards() {
+    var html = B.slice().sort(function (a, b) { return String(b.opened_at).localeCompare(String(a.opened_at)); }).map(function (b) {
+      var rows = b.students.slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name)); }).map(function (s) {
+        var p = s.percent_correct, mis = (s.misconceptions || []).slice(0, 2).map(function (m) { return m.misconception; }).join("; ");
+        return '<tr><td>' + esc(s.name) + '</td><td>' + s.answered + '/' + s.questions + '</td>' +
+          '<td style="color:' + col(p == null ? 0 : p / 100) + ';font-weight:700">' + (p == null ? "–" : p + "%") + '</td>' +
+          '<td>' + s.sure_but_wrong + '</td><td>' + s.voted_again + '</td><td>' + (s.checks ? s.checks_right + "/" + s.checks : "–") + '</td><td>' + esc(mis) + '</td></tr>';
+      }).join("");
+      return '<div class="card" style="margin-bottom:12px"><b>' + esc(b.deck) + '</b> · ' + esc(b["class"]) + ' · ' + esc(new Date(b.opened_at).toLocaleDateString("en-GB")) +
+        '<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><th style="text-align:left">Student</th><th>Answered</th><th>Correct</th><th>Sure but wrong</th><th>Voted again</th><th>Checks right</th><th style="text-align:left">Main misconception</th></tr>' + rows + '</table></div>';
+    }).join("");
+    $("boards").innerHTML = B.length ? '<h2>Class boards <span class="muted" style="font-size:14px;font-weight:400">Engagement and success per student</span></h2>' + html : "";
+  }
 
   function filters() {
     var hws = {}, grps = {};
@@ -125,7 +146,8 @@ dialog h3{margin:0;color:var(--navy)}
     if (hv && hws[hv]) $("f-hw").value = hv;
     $("f-grp").innerHTML = '<option value="">All groups</option>' + Object.keys(grps).sort().map(function (g) { return '<option>' + esc(g) + '</option>'; }).join("");
     if (gv && grps[gv]) $("f-grp").value = gv;
-    $("view").classList.toggle("hidden", !R.length); $("clear").classList.toggle("hidden", !R.length);
+    $("view").classList.toggle("hidden", !R.length); $("clear").classList.toggle("hidden", !(R.length || B.length));
+    drawBoards();
   }
   $("f-hw").addEventListener("change", draw); $("f-grp").addEventListener("change", draw);
   function rows() { var h = $("f-hw").value, g = $("f-grp").value; return R.filter(function (r) { return r.homework.code === h && (!g || r.student.group === g); }); }

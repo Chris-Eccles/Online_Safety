@@ -1,6 +1,7 @@
 // board-summary: when the teacher ends a class board, emails them the lesson's results before every answer and name is
 // deleted: each question's results (both rounds if the class voted again), the misconceptions with the names behind
 // them, who was confidently wrong, typed and long answers, and the prep count. The email is the only record kept.
+// It also lists each student's engagement and success, and attaches a JSON file (kind "board") for the offline dashboard.
 // The browser sends the board's teacher key (only the teacher laptop has it). Secrets: RESEND_API_KEY.
 // Deploy with verify_jwt off.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -94,8 +95,84 @@ Deno.serve(async (req) => {
     if (x.mis) { if (!follow.has(x.mis)) follow.set(x.mis, new Set()); follow.get(x.mis)!.add(name); }
     if (x.sure) { const l = confWrong.get(name) || []; l.push(`slide ${x.slide + 1}`); confWrong.set(name, l); }
   }
+  // ---- Each student's engagement and success. Their final answer per slide counts (round 2 if they voted again).
+  // Success is judged only where the slide has a right answer; long written answers are not marked.
+  const JUDGED = ["shapes", "tf", "type"];
+  const Q = S.scenes.filter((s: any) => s && JUDGED.includes(s.mode)).length;
+  const marksFor = (k: number) => (S.marks || {})[String(k)] || [];
+  type J = { ok: boolean | null; mis: string | null };
+  const judge = (sc: any, marks: string[], a: any): J => {
+    if (!sc) return { ok: null, mis: null };
+    if (sc.mode === "shapes" || sc.mode === "tf") {
+      if (a.choice == null || sc.correct == null) return { ok: null, mis: null };
+      const i = Number(a.choice), ok = Number(sc.correct) === i;
+      return { ok, mis: ok ? null : ((sc.misconceptions || [])[i] || null) };
+    }
+    if (sc.mode === "type") {
+      if (sc.long) return { ok: null, mis: null };
+      const m = match(sc, marks, a.text || "");
+      return { ok: m.kind === "ok", mis: m.kind === "wrong" ? (m.w?.misconception || null) : null };
+    }
+    return { ok: null, mis: null };
+  };
+  const finals = new Map<string, { name: string; slide: number; k: number; a: any; again: boolean }>();
+  for (const a of S.answers) {
+    if (a.k >= 10000) continue;   // check questions are counted below
+    const slide = a.k >= 1000 ? a.k - 1000 : a.k, key = who(a) + "|" + slide, prev = finals.get(key);
+    if (!prev || a.k >= 1000) finals.set(key, { name: who(a), slide, k: a.k, a, again: a.k >= 1000 });
+  }
+  type Stu = { name: string; answered: number; judged: number; right: number; sureWrong: number; votedAgain: number; typed: number; mis: Map<string, number>; checks: number; checksRight: number };
+  const stu = new Map<string, Stu>();
+  const row = (n: string): Stu => {
+    if (!stu.has(n)) stu.set(n, { name: n, answered: 0, judged: 0, right: 0, sureWrong: 0, votedAgain: 0, typed: 0, mis: new Map(), checks: 0, checksRight: 0 });
+    return stu.get(n)!;
+  };
+  for (const f of finals.values()) {
+    const s = row(f.name), sc = S.scenes[f.slide];
+    s.answered++;
+    if (f.again) s.votedAgain++;
+    if (sc?.mode === "type" && f.a.text) s.typed++;
+    const j = judge(sc, marksFor(f.k), f.a);
+    if (j.ok !== null) {
+      s.judged++;
+      if (j.ok) s.right++;
+      else { if (f.a.conf === 0) s.sureWrong++; if (j.mis) s.mis.set(j.mis, (s.mis.get(j.mis) || 0) + 1); }
+    }
+  }
+  for (const a of S.answers) {
+    if (a.k < 10000) continue;
+    const slide = Math.floor((a.k - 10000) / 100), route = S.scenes[slide]?.routes?.[(a.k - 10000) % 100];
+    const j = judge(route?.check, marksFor(a.k), a);
+    if (j.ok === null) continue;
+    const s = row(who(a));
+    s.checks++;
+    if (j.ok) s.checksRight++;
+  }
+  const studentsSorted = [...stu.values()].sort((x, y) => x.name.localeCompare(y.name, "en-GB"));
+  const pctOf = (a: number, b: number) => b ? Math.round(100 * a / b) + "%" : "–";
+  const topMis = (s: Stu) => [...s.mis.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2).map(([m]) => esc(m)).join("; ");
+  const engageHtml = studentsSorted.length ? `<h3 style="color:#1E3A5F;margin:18px 0 6px">Engagement and success</h3>
+    <p style="margin:0 0 6px;font-size:13px;color:#475569">Answered: slides answered out of ${Q} questions on the board. Correct: right answers out of judged answers.</p>
+    <table style="border-collapse:collapse;width:100%;font-size:14px" cellpadding="4">
+    <tr style="text-align:left;border-bottom:1px solid #cbd5e1"><th>Student</th><th>Answered</th><th>Correct</th><th>Sure but wrong</th><th>Voted again</th><th>Checks right</th><th>Main misconception</th></tr>` +
+    studentsSorted.map(s => `<tr><td>${esc(s.name)}</td><td>${s.answered}/${Q}</td><td>${s.judged ? `${s.right}/${s.judged} (${pctOf(s.right, s.judged)})` : "–"}</td><td>${s.sureWrong}</td><td>${s.votedAgain}</td><td>${s.checks ? `${s.checksRight}/${s.checks}` : "–"}</td><td>${topMis(s)}</td></tr>`).join("") + `</table>` : "";
+  const boardJson = {
+    kind: "board", version: 1, deck: S.deck, class: classOf(Number(S.year), String(S.group)), opened_at: S.opened_at,
+    questions: Q, devices: S.devices ?? null, prep: S.prep ?? null,
+    students: studentsSorted.map(s => ({ name: s.name, answered: s.answered, questions: Q, judged: s.judged, right: s.right,
+      percent_correct: s.judged ? Math.round(100 * s.right / s.judged) : null, sure_but_wrong: s.sureWrong, voted_again: s.votedAgain,
+      typed_answers: s.typed, checks: s.checks, checks_right: s.checksRight,
+      misconceptions: [...s.mis.entries()].sort((x, y) => y[1] - x[1]).map(([m, n]) => ({ misconception: m, count: n })) })),
+    answers: [...finals.values()].map(f => ({ student: f.name, slide: f.slide + 1, round: f.k >= 1000 ? 2 : 1,
+      correct: judge(S.scenes[f.slide], marksFor(f.k), f.a).ok, choice: f.a.choice ?? null, text: f.a.text ?? null,
+      confidence: f.a.conf == null ? null : CONF[f.a.conf] ?? null })),
+  };
+  const b64 = (s: string) => { let bin = ""; for (const x of new TextEncoder().encode(s)) bin += String.fromCharCode(x); return btoa(bin); };
+  const fileDate = (Number.isNaN(Date.parse(S.opened_at)) ? new Date() : new Date(S.opened_at)).toISOString().slice(0, 10);
+  const attachments = [{ filename: `board-${S.deck}-${boardJson.class}-${fileDate}.json`.replace(/[^A-Za-z0-9._-]/g, "-"), content: b64(JSON.stringify(boardJson, null, 1)) }];
+
   const cls = classOf(Number(S.year), String(S.group));
-  const date = new Date(S.opened_at).toLocaleDateString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short" });
+  const date =new Date(S.opened_at).toLocaleDateString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short" });
   const prep = S.prep ? `<p style="margin:0 0 6px">Prep: ${S.prep.p75} of ${S.devices} devices reached 75%, ${S.prep.p100} finished.</p>` : "";
   const followHtml = follow.size ? `<h3 style="color:#1E3A5F;margin:18px 0 6px">Follow up next lesson</h3><ul style="margin:0;padding-left:18px">` +
     [...follow.entries()].sort((x, y) => y[1].size - x[1].size).map(([m, n]) => `<li><b>${esc(m)}</b> (${n.size}): ${[...n].map(esc).join(", ")}</li>`).join("") + `</ul>` : "";
@@ -104,11 +181,12 @@ Deno.serve(async (req) => {
   const html = `<div style="font-family:Arial,sans-serif;max-width:680px">
     <h2 style="color:#1E3A5F;margin:0 0 4px">Class board summary</h2>
     <p style="margin:0 0 6px"><b>${esc(cls)}</b> · ${esc(S.deck)} · ${esc(date)}</p>${prep}
-    ${followHtml}${sureHtml}<h3 style="color:#1E3A5F;margin:18px 0 0">Every question</h3>${blocks.join("")}
+    ${engageHtml}${followHtml}${sureHtml}<h3 style="color:#1E3A5F;margin:18px 0 0">Every question</h3>${blocks.join("")}
+    <p style="color:#475569;font-size:13px;margin-top:12px">The attached JSON file has the same figures for every student and answer. Drop it into the offline dashboard.</p>
     <p style="color:#64748b;font-size:12px;margin-top:16px">Sent when the board ended. The website has now deleted every answer and name from this board.</p></div>`;
   const send = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Abity Board <board@abity.co.uk>", to: [S.email], subject: `Board · ${S.deck}: ${cls} ${date}${S.demo ? " · demo" : ""}`, html }),
+    body: JSON.stringify({ from: "Abity Board <board@abity.co.uk>", to: [S.email], subject: `Board · ${S.deck}: ${cls} ${date}${S.demo ? " · demo" : ""}`, html, attachments }),
   });
   if (!send.ok) { console.error("email", send.status, (await send.text()).slice(0, 300)); return reply(req, { error: "The summary email couldn't be sent." }, 502); }
   return reply(req, { ok: true, sent: true });
