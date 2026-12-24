@@ -597,8 +597,6 @@ async function handle(req: Request, box: any): Promise<Response> {
 
   // A student queries a mark after handing in: a short note goes to the teacher. Only for someone who has handed in.
   if (b.action === "query") {
-    // Mark queries are switched off: the teacher gets only four emails (prep start, class board, worksheet and homework hand-in)
-    return reply(req, { error: "Mark queries are not available yet. Ask your teacher." }, 400);
     const note = clip(b.note, 600).trim(), qn = clip(b.question, 12);
     if (note.length < 5) return reply(req, { error: "Say why you think the mark should change." }, 400);
     const { data: fresh } = await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: true });
