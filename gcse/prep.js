@@ -784,3 +784,6 @@ drawNameBar();milestone();
 (function(){const d=document.createElement('p');d.style.cssText='text-align:center;margin:28px 16px';
   d.innerHTML='<a href="/group" style="display:inline-block;background:#27307A;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 26px">← Back to this week</a>';
   (document.querySelector('main')||document.body).appendChild(d);})();
+
+/* Cognitive load: on a phone the sticky header shrinks once you start reading (css: .top.compact). */
+(function(){var h=document.querySelector('.top');if(!h)return;addEventListener('scroll',function(){var y=scrollY,m=h.classList.contains('compact');if(!m&&y>260)h.classList.add('compact');else if(m&&y<40)h.classList.remove('compact')},{passive:true})})();

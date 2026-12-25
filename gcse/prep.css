@@ -287,3 +287,5 @@ table.spec td.mono,table.spec th.mono{font-family:"JetBrains Mono"}
 .namebar{max-width:1140px;margin:14px auto 0}
 .ov{text-decoration:overline;text-decoration-thickness:2px}
 .fbx{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;background:#EDF2F8;border:1px solid #cbd5e1;border-radius:6px;padding:1px 6px;white-space:nowrap;font-weight:700}
+
+@media (max-width:560px){.top.compact .brand small,.top.compact .brand .wsbtn{display:none}}

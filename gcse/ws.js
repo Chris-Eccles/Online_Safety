@@ -107,6 +107,64 @@
   });
   if (D.exemplars) html = exemplarsHTML(D.exemplars) + html;
   $("ws").innerHTML = html;
+  // Four pages, one per stage, with a "show all on one page" choice (progressive disclosure)
+  var pager = (function () {
+    var box = $("ws"), heads = box.querySelectorAll(":scope > .stage");
+    if (heads.length < 2) return null;
+    var pages = [], lead = [], now = 0, one = false;
+    [].slice.call(box.children).forEach(function (el) {
+      if (el.classList.contains("stage")) { var p = document.createElement("section"); p.className = "page"; box.appendChild(p); pages.push(p); if (pages.length === 1) lead.forEach(function (x) { p.appendChild(x); }); }
+      if (el.classList.contains("page")) return;
+      if (pages.length) pages[pages.length - 1].appendChild(el); else lead.push(el);
+    });
+    var names = [].map.call(heads, function (h) { return h.querySelector(".badge").textContent; });
+    var qsOn = pages.map(function (p) { return all.filter(function (q) { return p.querySelector("#box-" + q.id); }); });
+    var finished = function (i) { return qsOn[i].every(function (q) { return S.r[q.id] && S.r[q.id].final; }); };
+    try { one = localStorage.getItem("abity-ws-onepage") === "1"; now = Math.min(+localStorage.getItem(KEY + "-page") || 0, pages.length - 1); } catch (e) {}
+    var nav = document.createElement("nav"); nav.className = "pager"; nav.setAttribute("aria-label", "Worksheet pages");
+    nav.innerHTML = '<ol>' + names.map(function (n, i) { return '<li><button type="button" data-page="' + i + '"><span aria-hidden="true">' + (i + 1) + '</span>' + esc(n) + '</button></li>'; }).join("") + '</ol><button type="button" class="onepage"></button>';
+    box.before(nav);
+    pages.forEach(function (p, i) {
+      var foot = document.createElement("div"); foot.className = "page-foot";
+      foot.innerHTML = (i ? '<button type="button" class="btn ghost" data-page="' + (i - 1) + '">← Back</button>' : '<span></span>') +
+        (i < pages.length - 1 ? '<button type="button" class="btn" data-page="' + (i + 1) + '">Next: ' + esc(names[i + 1]) + ' →</button>' : '');
+      p.appendChild(foot);
+    });
+    var todo = document.createElement("div"); todo.className = "todo"; box.after(todo);
+    function ticks() {
+      nav.querySelectorAll("li button").forEach(function (b, i) {
+        var d = finished(i); b.classList.toggle("done", d); b.querySelector("span").textContent = d ? "✓" : i + 1;
+        b.setAttribute("aria-label", names[i] + (d ? ", finished" : ""));
+      });
+      // on the last page, say what is still unanswered on the earlier ones
+      var left = pages.slice(0, -1).map(function (p, i) { var n = qsOn[i].filter(function (q) { return !(S.r[q.id] && S.r[q.id].final); }).length;
+        return n ? '<button type="button" class="btn ghost" data-page="' + i + '">' + esc(names[i]) + ': ' + n + ' to do</button>' : ""; }).join("");
+      todo.innerHTML = !one && now === pages.length - 1 && left ? '<p><b>Still to finish before you can hand in</b></p>' + left : "";
+    }
+    function show(i, scroll) {
+      now = i; try { localStorage.setItem(KEY + "-page", String(i)); localStorage.setItem("abity-ws-onepage", one ? "1" : "0"); } catch (e) {}
+      pages.forEach(function (p, j) { p.hidden = !one && j !== i; });
+      nav.querySelectorAll("li button").forEach(function (b, j) { if (!one && j === i) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+      box.parentNode.classList.toggle("paged", !one); box.parentNode.classList.toggle("notlast", !one && i < pages.length - 1);
+      nav.querySelector(".onepage").textContent = one ? "Show one page at a time" : "Show all on one page";
+      ticks(); window.dispatchEvent(new Event("resize"));
+      if (scroll) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-page]"); if (b) { if (one) pages[+b.dataset.page].scrollIntoView({ behavior: "smooth" }); else show(+b.dataset.page, true); }
+    });
+    nav.querySelector(".onepage").onclick = function () { one = !one; show(now, false); };
+    show(now, false);
+    return { ticks: ticks, open: function (id) { var i = pages.indexOf($("box-" + id).closest(".page")); if (i >= 0 && !one) show(i, false); } };
+  })();
+  // Zeigarnik: coming back to a part-done sheet, one tap goes to the first unfinished question
+  (function () {
+    var next = all.filter(function (q) { return !(S.r[q.id] && S.r[q.id].final); })[0];
+    if (!next || !all.some(function (q) { return S.r[q.id]; })) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn carryon"; b.textContent = "Carry on at question " + next.num + " ↓";
+    b.onclick = function () { if (pager) pager.open(next.id); $("box-" + next.id).scrollIntoView({ behavior: "smooth", block: "center" }); b.remove(); };
+    $("ws").before(b);
+  })();
   function exemplarsHTML(ex) {
     var KIND = { k: ["Knowledge and explanation", "hk"], e: ["Evaluation", "he"], l: ["Link to another topic", "hl"], w: ["Loses marks", "hw"] };
     var key = '<div class="exkey">' + Object.keys(KIND).map(function (k) { return '<span class="' + KIND[k][1] + '">' + KIND[k][0] + '</span>'; }).join("") + '</div>';
@@ -613,13 +671,15 @@
   function progress() {
     objMail();
     var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
-    $("pg-t").textContent = done + " of " + all.length + " done";
+    var left = all.length - done;   // goal gradient: count down near the finish
+    $("pg-t").textContent = done && left && left <= 3 ? "Only " + left + " to go" : done + " of " + all.length + " done";
     if (DIFF) {
       objStatus().forEach(function (st, k) { var el = $("obs-" + (k + 1)); if (el) { el.textContent = st === 2 ? "✓ Done" : st === 1 ? "✓ With help" : ""; el.className = "ob-s s" + st; } });
       live(true);
     }
     $("pg").style.width = (100 * done / all.length) + "%";
     $("pg").parentNode.classList.toggle("full", done === all.length);
+    if (pager) pager.ticks();
     summary();
   }
   function summary() {
@@ -629,8 +689,10 @@
     var done = all.every(function (q) { return S.r[q.id] && S.r[q.id].final; });
     if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. You can improve a written or code answer and check it again, up to ' + CHECKS + ' times.</p>'; return; }
     try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
+    var best = Object.keys(by).sort(function (a, b) { return by[b][0] / by[b][1] - by[a][0] / by[a][1]; })[0];   // peak-end: finish on a strength
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
+      (by[best][0] * 2 >= by[best][1] ? '<p><b>Your strongest section: ' + esc((STAGES[best] || [best])[0]) + '.</b></p>' : "") +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
     handin();
   }
