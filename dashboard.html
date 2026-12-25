@@ -96,7 +96,7 @@ function build(){
    pct:num(h.percent),score:num(h.score),total:num(h.homework.total_marks),mins:h.minutes_taken==null?null:num(h.minutes_taken),away:num(h.left_page_count),
    assist:!!h.accessibility_tools_used,pastes:num(h.pastes_total),mod:!!h.needs_moderation,check:!!h.needs_checking,
    sections:Object.entries(h.sections||{}).map(([k,v])=>({k,got:num(v.got),of:num(v.of)})),
-   summary:h.summary||{},follow:h.follow_up||null,lesson:h.lesson||null,
+   refl:h.reflection||null,summary:h.summary||{},follow:h.follow_up||null,lesson:h.lesson||null,
    qs:arr(h.questions).map(q=>({type:str(q.type),by:str(q.marked_by),id:str(q.id||q.number),n:str(q.number),section:str(q.section),text:str(q.question),max:num(q.max_marks),got:num(q.awarded),
      ans:str(q.student_answer),exp:str(q.expected),fb:str(q.feedback),pastes:num(q.pastes),secs:num(q.seconds_on_question)}))}
  }).sort((a,b)=>a.date.localeCompare(b.date));
@@ -254,6 +254,21 @@ function sankey(p){const bands=[['Secure',h=>h.pct>=70,'#22d3a0'],['Developing',
  right.forEach((h,i)=>out+=`<g class="node" data-topic="${esc(h.code)}"><rect x="800" y="${ry(i)}" width="270" height="64" rx="14" fill="url(#vio2)"/>${T(816,ry(i)+27,short(h.title,26),13,{a:'start',c:'onfill'})}${T(816,ry(i)+50,`${R(h.pct)} · grade ${gradeOf(h.pct,p.group)}`,16,{a:'start',c:'onfill'})}</g>`);
  return svg(1090,H,`<defs><linearGradient id="vio2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a233d6"/><stop offset="1" stop-color="#1b3cff"/></linearGradient></defs>${out}`,'style="min-width:700px"')}
 
+/* One page per class for a quick read: who needs help, who to watch, who is on track */
+V.glance=()=>{if(!M.pupils.length)return head('Class at a glance','No pupils in view.');
+ const state=p=>{const done=p.set?p.hs.length/p.set:1;
+  const v=Math.round(p.now);if(v<40||done<.5)return[0,v<40?'low scores':'missing work'];
+  if(v<60||p.change<=-10||done<.75)return[1,p.change<=-10?'score dropped':done<.75?'missing work':'scores under 60%'];
+  return[2,'']};
+ const BANDS=[['Needs help','#ff4d6d'],['Keep an eye on','#fbbf24'],['On track','#22d3a0']];
+ const card=([p,[band,why]])=>`<div class="go" data-pupil="${esc(p.key)}" style="border:1px solid #8884;border-left:6px solid ${BANDS[band][1]};border-radius:10px;padding:8px 10px;text-align:left"><b>${esc(p.label)}</b><div style="font-size:1.3em">${R(p.now)} <span title="change since recent work">${p.change>5?'▲':p.change<-5?'▼':'▶'}</span></div><small>${p.hs.length} of ${p.set} handed in${why?' · '+why:''}</small></div>`;
+ return head('Class at a glance','Colour shows who may need you. Press a name for the full report.','At a glance')+M.groups.filter(g=>ui.group==='All'||g===ui.group).map(g=>{
+  const P=M.pupils.filter(p=>p.group===g);if(!P.length)return'';
+  const list=P.map(p=>[p,state(p)]).sort((a,b)=>a[1][0]-b[1][0]||a[0].now-b[0].now);
+  const T=M.topics.map(t=>({t:t.title||t.code,v:avg(t.hs.filter(h=>h.group===g).map(h=>h.pct))})).filter(t=>t.v!=null).sort((a,b)=>a.v-b.v);
+  const got=sum(P.map(p=>p.hs.length)),set=sum(P.map(p=>p.set));
+  const conf=tally(P.map(p=>[...p.hs].reverse().find(h=>h.refl?.confidence)?.refl.confidence));
+  return `<div class="grid">${box(12,'Class '+g,`<p style="font-size:1.15em">Average <b>${R(avg(P.map(p=>p.now)))}</b> · Handed in <b>${R(pc(got,set))}</b> · ${BANDS.map(([n,c],i)=>`<span style="color:${c}">${n}: <b>${list.filter(x=>x[1][0]===i).length}</b></span>`).join(' · ')}</p>${T.length>1?`<p>Strongest: <b>${esc(T[T.length-1].t)}</b> (${R(T[T.length-1].v)}). Go over again: <b>${esc(T[0].t)}</b> (${R(T[0].v)}).</p>`:''}${conf.length?`<p class="sub">Latest confidence: ${conf.map(([k,n])=>`${esc(k)} ${n}`).join(', ')}</p>`:''}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px">${list.map(card).join('')}</div>`)}</div>`}).join('')};
 V.pupil=()=>{if(!M.by.has(ui.pupil))ui.pupil=[...M.pupils].sort((a,b)=>a.now-b.now)[0]?.key;const p=M.by.get(ui.pupil);if(!p)return head('Pupil report','No pupils in view.');
  const s=swotPupil(p),cls=p.hs.map(h=>M.topics.find(t=>t.code===h.code)?.v??h.pct),nx=nextUp(p.now,p.group),last=p.hs[p.hs.length-1];
  const sec={};p.hs.forEach(h=>h.sections.forEach(z=>{sec[z.k]=sec[z.k]||[0,0];sec[z.k][0]+=z.got;sec[z.k][1]+=z.of}));
@@ -362,7 +377,7 @@ async function scanFolder(ask){if(!folder)return;
 async function linkFolder(){try{folder=await showDirectoryPicker({id:'abity-results'})}catch(e){return}
  await kv('readwrite',s=>s.put(folder,'folder'));await scanFolder(true)}
 async function unlinkFolder(){folder=null;await kv('readwrite',s=>s.delete('folder'));msg='Folder unlinked.';render()}
-const PAGES=[['overview','Overview'],['pupils','Pupils'],['pupil','Pupil report'],['topics','Topics'],['questions','Questions'],['objectives','Objectives'],['attitude','Attitude'],['effort','Hand-ins'],['boards','Boards'],['actions','Needs you'],['marking','Marking check'],['report','SLT report'],['settings','Settings']];
+const PAGES=[['glance','At a glance'],['overview','Overview'],['pupils','Pupils'],['pupil','Pupil report'],['topics','Topics'],['questions','Questions'],['objectives','Objectives'],['attitude','Attitude'],['effort','Hand-ins'],['boards','Boards'],['actions','Needs you'],['marking','Marking check'],['report','SLT report'],['settings','Settings']];
 const $=id=>document.getElementById(id);let msg='';
 function render(top){
  build();
