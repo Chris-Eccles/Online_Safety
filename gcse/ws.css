@@ -209,3 +209,27 @@ main pre:not(.out):not(.code pre){font-family:"JetBrains Mono",ui-monospace,mono
 .plab .b{color:#7A5230}.plab .s{color:#4A5568}.plab .g{color:#8A6A00}
 .btn[hidden]{display:none}
 @media (max-width:560px){.prog.pts-wrap{flex-basis:100%}}
+
+/* ---- phone polish ---- */
+@media (max-width:600px){
+  /* the floating buttons sit together in one slim bar, so they no longer cover questions */
+  body:has(#fl-btn,#ask-btn){padding-bottom:64px}
+  body:has(#fl-btn,#ask-btn)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:60px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);z-index:9990;pointer-events:none}
+  body:has(#fl-btn,#ask-btn) #ask-btn{left:10px!important;right:auto!important;bottom:9px!important;height:42px;padding:0 14px!important;font-size:.85rem!important;box-shadow:none!important;white-space:nowrap}
+  body:has(#fl-btn,#ask-btn) #fl-btn{right:64px!important;bottom:9px!important;height:42px;padding:0 14px!important;font-size:.85rem!important;box-shadow:none!important;white-space:nowrap}
+  body:has(#fl-btn,#ask-btn) #a11y-btn{right:10px;bottom:9px;width:42px;height:42px;box-shadow:none}
+  body:has(#fl-btn,#ask-btn) .totop{bottom:70px}
+  /* ordering questions: more room for the words */
+  .q{padding:16px 14px}
+  .rank li{gap:6px;padding:8px 6px;line-height:1.4;font-size:15.5px}
+  .rank li button{width:32px;height:40px;flex:none}
+}
+/* progress bar gives a small bounce when everything is done */
+.prog .bar.full{animation:full .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes full{35%{transform:scaleY(1.9)}65%{transform:scaleY(.85)}}
+/* faint cards while the worksheet opens, in place of a blank screen */
+main[style*="hidden"]::before{content:"";visibility:visible;display:block;height:320px;width:100%;border-radius:var(--r);
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.8) 50%,transparent 70%) 0 0/200% 100%,repeating-linear-gradient(#e8eef6 0 90px,transparent 90px 110px);animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0,0 0}}
+@media (prefers-reduced-motion:reduce){.prog .bar.full,main::before{animation:none}}
+html.a11y-still .prog .bar.full,html.a11y-still main::before{animation:none}

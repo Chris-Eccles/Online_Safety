@@ -46,8 +46,8 @@ svg{display:block;max-width:100%}svg text{fill:#fff;font-family:inherit}
 <input id="files" type="file" accept=".json,application/json" multiple hidden>
 <script>
 /* ---------- storage: IndexedDB so a year of hand-ins fits ---------- */
-let store={hand:{},boards:{},alias:{},targets:{},judge:{},atl:{},bounds:null},demo=null,db=null;
-const MAPS=['alias','targets','judge','atl'];
+let store={hand:{},boards:{},alias:{},targets:{},judge:{},atl:{},check:{},bounds:null},demo=null,db=null;
+const MAPS=['alias','targets','judge','atl','check'];
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('classintel',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 async function load(){db=await openDB();
  const got=db&&await new Promise(res=>{const q=db.transaction('s').objectStore('s').get('all');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)});
@@ -97,7 +97,7 @@ function build(){
    assist:!!h.accessibility_tools_used,pastes:num(h.pastes_total),mod:!!h.needs_moderation,check:!!h.needs_checking,
    sections:Object.entries(h.sections||{}).map(([k,v])=>({k,got:num(v.got),of:num(v.of)})),
    summary:h.summary||{},follow:h.follow_up||null,lesson:h.lesson||null,
-   qs:arr(h.questions).map(q=>({id:str(q.id||q.number),n:str(q.number),section:str(q.section),text:str(q.question),max:num(q.max_marks),got:num(q.awarded),
+   qs:arr(h.questions).map(q=>({type:str(q.type),by:str(q.marked_by),id:str(q.id||q.number),n:str(q.number),section:str(q.section),text:str(q.question),max:num(q.max_marks),got:num(q.awarded),
      ans:str(q.student_answer),exp:str(q.expected),fb:str(q.feedback),pastes:num(q.pastes),secs:num(q.seconds_on_question)}))}
  }).sort((a,b)=>a.date.localeCompare(b.date));
  const latest=new Map();all.forEach(h=>latest.set(h.key+'|'+h.code,h));
@@ -330,6 +330,16 @@ V.report=()=>{const groups=M.groups.filter(g=>ui.group==='All'||g===ui.group);
  ${box(12,'Strengths, weaknesses, opportunities, threats',swotHTML(swotClass()))}
  ${box(12,'Topic performance',table(['Topic','Average','Under 40%'],M.topics.map(t=>`<tr><td>${esc(t.title)}</td><td>${R(t.v)}${bar(t.v)}</td><td>${t.hs.filter(h=>h.pct<40).length}</td></tr>`)))}</div>`};
 
+/* Spot check of the AI marker: 10 written answers per piece of work, the same ones each time, marked blind by the teacher */
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+V.marking=()=>{const mine=(demo?demo.check:store.check)||{};
+ const rows=M.hs.flatMap(h=>h.qs.filter(q=>q.ans.trim()&&q.max>0&&!/mcq|tfn|match|sort|order|rank|quick|cloze|odd/.test(q.type)&&(q.fb||q.max>1)).map(q=>({h,q,k:[h.code,h.key,q.id,q.ans.length].join('|')})));
+ const codes=new Map();rows.forEach(r=>{if(!codes.has(r.h.code))codes.set(r.h.code,[]);codes.get(r.h.code).push(r)});
+ const done=rows.filter(r=>mine[r.k]!=null),same=done.filter(r=>mine[r.k]===r.q.got).length,near=done.filter(r=>Math.abs(mine[r.k]-r.q.got)<=1).length,gap=sum(done.map(r=>r.q.got-mine[r.k]));
+ const summary=done.length?`<p><b>${done.length}</b> checked. Same mark: <b>${Math.round(pc(same,done.length))}%</b>. Within one mark: <b>${Math.round(pc(near,done.length))}%</b>. Over all of these the AI gave <b>${gap>0?'+':''}${gap}</b> marks compared with you.</p>`:'<p class="sub">Give your mark for an answer to see the AI mark and the agreement figures.</p>';
+ return head('Marking check','Ten answers from each piece of work. Mark them yourself first; the AI mark appears afterwards.','Spot check')+`<div class="grid">${box(12,'Agreement',summary)}${[...codes].reverse().map(([c,list])=>box(12,esc(list[0].h.title||c),[...list].sort((a,b)=>hash(a.k)-hash(b.k)).slice(0,10).map(r=>`<div style="border-top:1px solid #8884;padding:10px 0;text-align:left"><p>${esc(r.q.text)}</p><p><b>Answer:</b> ${esc(r.q.ans)}</p>${r.q.exp?`<p class="sub">Expected: ${esc(r.q.exp)}</p>`:''}<label>Your mark <select data-check="${esc(r.k)}"><option value="">–</option>${Array.from({length:r.q.max+1},(_,i)=>`<option ${mine[r.k]===i?'selected':''}>${i}</option>`).join('')}</select> out of ${r.q.max}</label>${mine[r.k]!=null?` <b>AI: ${r.q.got}</b> <span class="sub">${esc(r.q.fb)}</span>`:''}</div>`).join(''))).join('')||box(12,'Nothing to check','<p class="sub">No written answers in the files loaded.</p>')}</div>`};
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.check;if(k==null)return;const m=demo?(demo.check=demo.check||{}):(store.check=store.check||{});
+ if(e.target.value==='')delete m[k];else m[k]=+e.target.value;if(!demo)persist();const y=scrollY;render();scrollTo(0,y)});
 V.settings=()=>{const b=store.bounds||DEFAULT_BOUNDS;
  return head('Settings','Grade boundaries are starting points. Change them to match your own past-paper boundaries.','Settings')+`<div class="grid">${[['gcse','GCSE (9 to 1)'],['alevel','A level (A* to E)']].map(([k,l])=>box(6,l,table(['Grade','Lowest %'],Object.entries(b[k]).sort((a,c)=>c[1]-a[1]).map(([g,v])=>`<tr><td>${esc(g)}</td><td><input type="number" min="0" max="100" data-bound="${k}|${esc(g)}" value="${num(v)}"></td></tr>`)))).join('')}
  ${box(12,'Your data',`<p>Everything stays in this browser. Nothing is sent anywhere.</p><button data-do="csv">Export pupil summary (CSV)</button> <button data-do="wipe">Clear all data (end of year)</button>`)}</div>`};
@@ -352,7 +362,7 @@ async function scanFolder(ask){if(!folder)return;
 async function linkFolder(){try{folder=await showDirectoryPicker({id:'abity-results'})}catch(e){return}
  await kv('readwrite',s=>s.put(folder,'folder'));await scanFolder(true)}
 async function unlinkFolder(){folder=null;await kv('readwrite',s=>s.delete('folder'));msg='Folder unlinked.';render()}
-const PAGES=[['overview','Overview'],['pupils','Pupils'],['pupil','Pupil report'],['topics','Topics'],['questions','Questions'],['objectives','Objectives'],['attitude','Attitude'],['effort','Hand-ins'],['boards','Boards'],['actions','Needs you'],['report','SLT report'],['settings','Settings']];
+const PAGES=[['overview','Overview'],['pupils','Pupils'],['pupil','Pupil report'],['topics','Topics'],['questions','Questions'],['objectives','Objectives'],['attitude','Attitude'],['effort','Hand-ins'],['boards','Boards'],['actions','Needs you'],['marking','Marking check'],['report','SLT report'],['settings','Settings']];
 const $=id=>document.getElementById(id);let msg='';
 function render(top){
  build();
