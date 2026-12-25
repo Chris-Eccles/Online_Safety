@@ -129,7 +129,7 @@ def build(lid):
 <main>
   <div class="intro">
     <p>{ws.get("intro", "")}</p>
-    <p class="note">{marks} marks · about {getattr(M, "MINUTES", 45)} minutes. Core questions show what you need to be able to do today; stretch questions push you further and top up your points. Quick questions are checked straight away. Written and code answers get up to three checks from an AI examiner, which tells you what to improve each time. Stuck? Some questions have a "This is too hard" button, and every question has "Ask the teacher". Your answers save in this browser.</p>
+    <p class="note">{marks} marks · about {getattr(M, "MINUTES", 45)} minutes. Quick questions are checked straight away.</p>
   </div>
   <div id="ws"></div>
   <div class="summary" id="summary"></div>
