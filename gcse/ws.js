@@ -299,6 +299,13 @@
     }
     if (t.dataset.go) check(q, t);
   });
+  // dragging an item (fx.js) saves the new order, the same as the arrows
+  document.addEventListener("abity:reorder", function (e) {
+    var ol = e.target, box = ol.closest('[id^="box-"]'); if (!box) return;
+    var id = box.id.slice(4), q = byId(id); if (!q || locked(q, S.r[id])) return;
+    [].forEach.call(ol.children, function (x, k) { x.querySelector("b").textContent = k + 1; });
+    S.a[id] = S.a[id] || {}; S.a[id].order = [].map.call(ol.children, function (x) { return Number(x.dataset.i); }); save();
+  });
   function byId(id) { for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; }
 
   // Matching: tap a term then a description; a right pair locks in, a wrong one costs a mark

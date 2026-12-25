@@ -217,3 +217,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
 })();
+
+// Motion effects for every page that has the accessibility panel
+(function () { var s = document.createElement("script"); s.src = "/fx.js"; document.body ? document.body.appendChild(s) : document.head.appendChild(s); })();
