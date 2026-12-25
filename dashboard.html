@@ -1,310 +1,383 @@
 <!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abity homework dashboard (offline)</title>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<!-- Offline dashboard for the JSON files attached to Abity homework emails.
-     Save this page to your computer and open it there. Files you drop in are read by your browser only:
-     nothing is uploaded or sent anywhere, and nothing is kept after you close the tab. -->
+<title>Class Intelligence</title>
 <style>
-:root{--navy:#1E3A5F;--navy-soft:#EDF2F8;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--ok:#15803d;--amber:#d97706;--bad:#dc2626}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f8fafc}
-header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:1.25rem;margin:0}
-header small{opacity:.8}
-main{max-width:1280px;margin:0 auto;padding:24px}
-.drop{display:block;border:3px dashed #94a3b8;border-radius:14px;padding:28px;text-align:center;background:#fff;cursor:pointer}
-.drop.over{border-color:var(--navy);background:var(--navy-soft)}
-.drop b{color:var(--navy)}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
-select,button{font:inherit;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
-button{cursor:pointer;font-weight:600}
-button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:0 0 18px}
-.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.tile .l{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
-.tile .v{font-size:1.6rem;font-weight:700;color:var(--navy)}
-h2{font-size:1.1rem;color:var(--navy);margin:26px 0 10px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{background:var(--navy-soft);position:sticky;top:0;cursor:pointer;white-space:nowrap}
-tr.st:hover td{background:#f1f5f9;cursor:pointer}
-table.heat{width:auto}
-.heat td.c{width:34px;min-width:34px;text-align:center;font-size:12px;font-weight:700;color:#fff;border:2px solid #fff;border-radius:6px}
-.heat th.c{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;padding:6px 2px;cursor:default}
-.flag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin:0 4px 2px 0}
-.flag.mod{background:#fef3c7;color:#92400e}.flag.chk{background:#fee2e2;color:#991b1b}.flag.ast{background:#e0e7ff;color:#3730a3}
-.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;min-width:120px}
-.meter i{display:block;height:100%}
-.weak li{margin:0 0 8px}
-.muted{color:var(--muted)}
-dialog{max-width:900px;width:calc(100% - 32px);border:0;border-radius:14px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-dialog .in{padding:22px 24px}
-dialog h3{margin:0;color:var(--navy)}
-.qa{border-top:1px solid var(--line);padding:10px 0}
-.qa pre{white-space:pre-wrap;font:inherit;background:#f8fafc;border-radius:8px;padding:8px 10px;margin:6px 0}
-.hidden{display:none!important}
-@media print{header,.drop,.bar{display:none}}
-</style>
-</head>
-<body>
-<header><div><h1>Homework dashboard</h1><small>Offline: files stay on this computer</small></div>
-  <div class="bar" style="margin:0"><button type="button" id="clear" class="hidden" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.6)">Clear</button></div></header>
-<main>
-  <label class="drop" id="drop" for="files"><b>Drop the JSON files from your homework, worksheet and class board emails here</b><br><span class="muted">or click to choose them. You can add more at any time; repeats are ignored.</span>
-    <input id="files" type="file" accept=".json,application/json" multiple class="hidden"></label>
-  <p class="muted" id="loaded"></p>
-
-  <div id="view" class="hidden">
-    <div class="bar">
-      <label>Homework <select id="f-hw"></select></label>
-      <label>Group <select id="f-grp"></select></label>
-      <button type="button" id="csv">Download class summary (CSV)</button>
-      <button type="button" onclick="print()">Print</button>
-    </div>
-    <div class="tiles" id="tiles"></div>
-
-    <div id="attn-wrap"><h2>Needs you</h2><div class="card"><ul id="attn" style="margin:0;padding-left:18px"></ul></div></div>
-
-    <h2>Students <span class="muted" style="font-size:14px;font-weight:400">Click a column to sort, a row to open the student card</span></h2>
-    <div class="card"><table id="students"></table></div>
-
-    <h2>Question heat map <span class="muted" style="font-size:14px;font-weight:400">Each square is one student's mark on one question</span></h2>
-    <div class="card"><table class="heat" id="heat"></table></div>
-
-    <h2>Where the class is weakest</h2>
-    <div class="card"><ol class="weak" id="weak"></ol></div>
-
-    <h2>Sections</h2>
-    <div class="card"><table id="sections"></table></div>
-  </div>
-  <div id="boards"></div>
-  <div id="objectives"></div>
-</main>
-<dialog id="dlg"><div class="in" id="dlg-in"></div></dialog>
-
+body{margin:0;background:#000;color:#fff;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,Arial,sans-serif;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:#1b1c33;display:flex;flex-wrap:wrap;align-items:center;padding:0 18px}
+nav .brand{font-weight:700;margin-right:18px;padding:12px 0}
+nav a{padding:13px 11px 10px;cursor:pointer;border-bottom:3px solid transparent;opacity:.85}
+nav a.on{border-color:#2f6bff;opacity:1}
+#tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px;background:#0b0c17;align-items:center}
+button,select,input{font:inherit;color:#fff;background:#0d1330;border:1px solid #26305e;border-radius:8px;padding:5px 11px}
+button{cursor:pointer}button.on{background:#fff;color:#000}button.blue{background:#1740ff;border-color:#1740ff;border-radius:20px}
+main{max-width:1500px;margin:0 auto;padding:18px}
+h1{font-size:clamp(28px,4vw,46px);font-weight:400;margin:4px 0 2px}h2{font-weight:500;font-size:19px;margin:0 0 10px}
+.sub{color:#9aa3c7}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr);margin-top:14px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c9{grid-column:span 9}.c12{grid-column:span 12}
+@media(max-width:900px){.c3,.c4,.c6,.c8,.c9{grid-column:span 12}}
+.box{background:#090b16;border:1px solid #171b33;border-radius:18px;padding:16px;min-width:0;overflow-x:auto}
+.kpi{border-radius:18px;padding:16px;min-width:0;background:linear-gradient(215deg,#1740ff,#b136c8);box-shadow:0 0 30px #5b3bff44}
+.pink{background:linear-gradient(150deg,#f472d0,#ff5f7e);box-shadow:0 0 34px #ff5f8e55}
+.teal{background:linear-gradient(140deg,#0e7490,#22d3ee);box-shadow:0 0 30px #22d3ee33}
+.white{background:#fff;color:#111}
+.kpi b{display:block;font-size:32px;font-weight:500}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #1a1f3a;vertical-align:top}
+th{color:#9aa3c7;font-weight:500;font-size:12px}
+.go{cursor:pointer}.go:hover{background:#111634}
+.tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;background:#1b2147;margin:2px}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.swot{grid-template-columns:1fr}}
+.swot div{border-radius:14px;padding:12px;border:1px solid}
+.swot h3{margin:0 0 6px;font-size:15px}.swot ul{margin:0;padding-left:18px}
+details{border-bottom:1px solid #1a1f3a;padding:7px 0}summary{cursor:pointer}
+.ans{background:#0f1328;border-radius:10px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+svg{display:block;max-width:100%}svg text{fill:#fff;font-family:inherit}
+.node{cursor:pointer}.node:hover{filter:brightness(1.45)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1) backwards;transform-box:fill-box;transform-origin:center}@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.spin{animation:spin 90s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes spin{to{transform:rotate(360deg)}}
+@media print{body,.box{background:#fff;color:#000;border-color:#ccc}nav,#tools,.noprint{display:none!important}svg text{fill:#000}svg .onfill{fill:#fff}.box{break-inside:avoid}.sub,th{color:#444}.ans{background:#f3f4f6}}
+</style></head><body>
+<nav id="nav"></nav>
+<div id="tools"></div>
+<main id="main"></main>
+<input id="files" type="file" accept=".json,application/json" multiple hidden>
 <script>
-(function () {
-  "use strict";
-  var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
-  var R = [], B = [], seen = {}, sortKey = "name", sortDir = 1;
-  var col = function (r) { return r >= .75 ? "#15803d" : r >= .5 ? "#d97706" : r > 0 ? "#dc2626" : "#94a3b8"; };
-  var pct = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
+/* ---------- storage: IndexedDB so a year of hand-ins fits ---------- */
+let store={hand:{},boards:{},alias:{},targets:{},judge:{},atl:{},bounds:null},demo=null,db=null;
+const MAPS=['alias','targets','judge','atl'];
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('classintel',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function load(){db=await openDB();
+ const got=db&&await new Promise(res=>{const q=db.transaction('s').objectStore('s').get('all');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)});
+ if(got)Object.assign(store,got);
+ else try{const old=JSON.parse(localStorage.getItem('class3d-v1'));if(old){Object.assign(store.hand,old.hand);Object.assign(store.boards,old.boards)}}catch(e){}}
+function persist(){if(demo)return;if(!db){alert('This browser cannot keep the data. Press Save class file before closing.');return}
+ const t=db.transaction('s','readwrite');t.objectStore('s').put(store,'all');t.onerror=()=>alert('Saving failed. Press Save class file now.')}
+function ingest(j){
+ if(j?.kind==='board'&&Array.isArray(j.students)){const k='board|'+j.deck+'|'+j.class+'|'+j.opened_at;if(store.boards[k])return'dup';store.boards[k]=j;return'ok'}
+ if(j?.homework&&j.student&&Array.isArray(j.questions)){const k=j.homework.code+'|'+j.student.name+'|'+j.student.group+'|'+(j.handed_in_at||j.submitted_at);if(store.hand[k])return'dup';store.hand[k]=j;return'ok'}
+ return'bad'}
+function ingestAny(j,n){if(j?.format==='abity-class-file-v1'){(j.hand||[]).forEach(x=>n[ingest(x)]++);(j.boards||[]).forEach(x=>n[ingest(x)]++);for(const k of MAPS)Object.assign(store[k],j[k]);if(j.bounds)store.bounds=j.bounds}else n[ingest(j)]++}
 
-  function add(files) {
-    var jobs = [].slice.call(files).map(function (f) {
-      return f.text().then(function (t) {
-        var j = JSON.parse(t);
-        if (j && j.kind === "board" && Array.isArray(j.students)) {
-          var bk = "board|" + j.deck + "|" + j["class"] + "|" + j.opened_at;
-          if (!seen[bk]) { seen[bk] = 1; B.push(j); }
-          return true;
-        }
-        if (!j || !j.homework || !j.student || !Array.isArray(j.questions)) throw new Error("not a homework file");
-        var k = j.homework.code + "|" + j.student.name + "|" + j.student.group + "|" + (j.handed_in_at || j.submitted_at);
-        if (!seen[k]) { seen[k] = 1; R.push(j); }
-        return true;
-      }).catch(function () { return f.name; });
-    });
-    Promise.all(jobs).then(function (res) {
-      var bad = res.filter(function (x) { return x !== true; });
-      $("loaded").textContent = R.length + " hand-in" + (R.length === 1 ? "" : "s") + " loaded." + (bad.length ? " Skipped (not homework files): " + bad.join(", ") : "");
-      filters(); draw();
-    });
-  }
-  $("files").addEventListener("change", function () { add(this.files); this.value = ""; });
-  ["dragenter", "dragover"].forEach(function (e) { $("drop").addEventListener(e, function (ev) { ev.preventDefault(); $("drop").classList.add("over"); }); });
-  ["dragleave", "drop"].forEach(function (e) { $("drop").addEventListener(e, function (ev) { ev.preventDefault(); $("drop").classList.remove("over"); }); });
-  $("drop").addEventListener("drop", function (ev) { add(ev.dataTransfer.files); });
-  $("clear").addEventListener("click", function () { if (confirm("Clear everything from this page?")) { R = []; B = []; seen = {}; $("loaded").textContent = ""; filters(); draw(); } });
+/* ---------- model ---------- */
+const num=v=>Number.isFinite(+v)?+v:0, arr=v=>Array.isArray(v)?v:[], str=v=>v==null?'':String(v);
+const esc=s=>str(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((t,v)=>t+v,0), avg=a=>a.length?sum(a)/a.length:null, pc=(g,o)=>o?100*g/o:null;
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const colour=v=>v==null?'#475569':v>=70?'#22d3a0':v>=40?'#fbbf24':'#ff4d6d';
+const isA=g=>/^1[23]/.test(g);
+const DEFAULT_BOUNDS={gcse:{9:85,8:77,7:68,6:59,5:50,4:40,3:30,2:20,1:10},alevel:{'A*':80,A:70,B:60,C:50,D:40,E:30}};
+const bounds=g=>(store.bounds||DEFAULT_BOUNDS)[isA(g)?'alevel':'gcse'];
+const ladder=g=>Object.entries(bounds(g)).sort((a,b)=>b[1]-a[1]);
+const gradeOf=(v,g)=>v==null?'–':(ladder(g).find(([,m])=>v>=m)||['U'])[0];
+const nextUp=(v,g)=>[...ladder(g)].reverse().find(([,m])=>m>v);
+const rank=(grade,g)=>ladder(g).map(x=>x[0]).reverse().indexOf(String(grade))+1;
+/* Attitude to learning, 1 best to 4. Placeholder rules until the full descriptors arrive. */
+const ATL={1:['Above and beyond','#22d3a0'],2:['Doing the work well enough','#38bdf8'],3:['Rushing, not really involved','#fbbf24'],4:['Not doing the work','#ff4d6d']};
+function attitude(p,set,classMins){
+ const done=p.hs.length/Math.max(1,set),qs=p.hs.flatMap(h=>h.qs),blank=qs.length?qs.filter(q=>!q.ans.trim()).length/qs.length:0;
+ const stretch=qs.filter(q=>/stretch|challenge/i.test(q.section)),tried=stretch.length?stretch.filter(q=>q.ans.trim()).length/stretch.length:0;
+ const speed=p.mins!=null&&classMins?p.mins/classMins:1,pct=x=>Math.round(100*x)+'%';
+ if(done<.5)return[4,`handed in ${p.hs.length} of ${set}`];
+ const why=[];if(done<.75)why.push(`handed in ${p.hs.length} of ${set}`);if(speed<.65)why.push('much quicker than the class');if(blank>.2)why.push(`${pct(blank)} of answers blank`);if(p.pastes>2)why.push(`${p.pastes} paste attempts`);
+ if(why.length)return[3,why.join(', ')];
+ if(done===1&&tried>=.9&&speed>=1.05&&!p.pastes)return[1,'everything in, stretch attempted, more time than most'];
+ return[2,`handed in ${p.hs.length} of ${set}, ${pct(tried)} of stretch attempted`]}
+let ui={page:'overview',group:'All',range:'All',hide:false,pupil:null,topic:null,q:null,board:null,qsort:'hard',find:''};
+const rawName=h=>str(h.student.name).trim();
+const canon=(n,g)=>(!demo&&store.alias[n+'|'+g])||n;
+let M;
+function build(){
+ const src=demo||store;
+ const all=Object.values(src.hand).map(h=>{const g=str(h.student.group),name=canon(rawName(h),g);
+  return{name,raw:rawName(h),group:g,key:name+'|'+g,code:str(h.homework.code),title:str(h.homework.title),date:str(h.handed_in_at||h.submitted_at),
+   pct:num(h.percent),score:num(h.score),total:num(h.homework.total_marks),mins:h.minutes_taken==null?null:num(h.minutes_taken),away:num(h.left_page_count),
+   assist:!!h.accessibility_tools_used,pastes:num(h.pastes_total),mod:!!h.needs_moderation,check:!!h.needs_checking,
+   sections:Object.entries(h.sections||{}).map(([k,v])=>({k,got:num(v.got),of:num(v.of)})),
+   summary:h.summary||{},follow:h.follow_up||null,lesson:h.lesson||null,
+   qs:arr(h.questions).map(q=>({id:str(q.id||q.number),n:str(q.number),section:str(q.section),text:str(q.question),max:num(q.max_marks),got:num(q.awarded),
+     ans:str(q.student_answer),exp:str(q.expected),fb:str(q.feedback),pastes:num(q.pastes),secs:num(q.seconds_on_question)}))}
+ }).sort((a,b)=>a.date.localeCompare(b.date));
+ const latest=new Map();all.forEach(h=>latest.set(h.key+'|'+h.code,h));
+ const groups=[...new Set(all.map(h=>h.group))].sort();if(ui.group!=='All'&&!groups.includes(ui.group))ui.group='All';
+ let hs=[...latest.values()].sort((a,b)=>a.date.localeCompare(b.date)).filter(h=>ui.group==='All'||h.group===ui.group);
+ const tmap=new Map();hs.forEach(h=>{if(!tmap.has(h.code))tmap.set(h.code,{code:h.code,title:h.title,date:h.date})});
+ let topics=[...tmap.values()];if(ui.range!=='All')topics=topics.slice(ui.range==='Latest'?-1:-4);
+ const keep=new Set(topics.map(t=>t.code));hs=hs.filter(h=>keep.has(h.code));
+ topics.forEach(t=>{t.hs=hs.filter(h=>h.code===t.code);t.v=avg(t.hs.map(h=>h.pct));t.groups=new Set(t.hs.map(h=>h.group));t.mins=median(t.hs.map(h=>h.mins).filter(v=>v!=null))});
+ const boards=Object.values(src.boards).filter(b=>ui.group==='All'||str(b.class)===ui.group).sort((a,b)=>str(b.opened_at).localeCompare(str(a.opened_at)));
+ const pm=new Map();hs.forEach(h=>{if(!pm.has(h.key))pm.set(h.key,{key:h.key,name:h.name,group:h.group,hs:[]});pm.get(h.key).hs.push(h)});
+ let i=0;const pupils=[...pm.values()].sort((a,b)=>a.key.localeCompare(b.key));
+ const classMins=median(hs.map(h=>h.mins).filter(v=>v!=null));
+ pupils.forEach(p=>{p.label=ui.hide?'Pupil '+(++i):p.name;
+  const w=p.hs.map((_,j)=>Math.pow(1.35,j)),x=p.hs.map(h=>h.pct);
+  p.v=avg(x);p.now=sum(x.map((v,j)=>v*w[j]))/sum(w);
+  const prev=x.slice(-4,-1);p.change=prev.length?x[x.length-1]-avg(prev):0;
+  p.spread=x.length>1?Math.sqrt(avg(x.map(v=>(v-p.v)**2))):15;
+  p.grade=gradeOf(p.now,p.group);const half=Math.max(5,p.spread/Math.sqrt(Math.min(x.length,4)));p.lo=gradeOf(p.now-half,p.group);p.hi=gradeOf(Math.min(100,p.now+half),p.group);
+  p.conf=x.length>=6&&p.spread<12?'fairly firm':x.length>=3?'tentative':'very early';
+  p.judge=demo?str(demo.judge[p.key]):str(store.judge[p.key]);p.target=demo?str(demo.targets[p.key]||gradeOf(Math.min(100,p.v+6),p.group)):str(store.targets[p.key]);
+  const set=topics.filter(t=>t.groups.has(p.group));p.set=set.length;
+  p.missing=set.filter(t=>!p.hs.some(h=>h.code===t.code));
+  p.pastes=sum(p.hs.map(h=>h.pastes));p.away=sum(p.hs.map(h=>h.away));p.mins=avg(p.hs.map(h=>h.mins).filter(v=>v!=null));
+  p.boards=boards.filter(b=>str(b.class)===p.group).map(b=>({b,s:b.students.find(s=>canon(str(s.name).trim(),p.group)===p.name)})).filter(z=>z.s);
+  p.sure=sum(p.boards.map(z=>num(z.s.sure_but_wrong)));
+  [p.atlAuto,p.atlWhy]=attitude(p,p.set,classMins);const own=demo?demo.atl[p.key]:store.atl[p.key];p.atl=ATL[own]?+own:p.atlAuto;p.atlOwn=!!ATL[own];
+ });
+ const by=new Map(pupils.map(p=>[p.key,p]));
+ const qm=new Map();hs.forEach(h=>h.qs.forEach(q=>{const k=h.code+'|'+q.id;if(!qm.has(k))qm.set(k,{k,code:h.code,title:h.title,n:q.n,text:q.text,section:q.section,exp:q.exp,max:q.max,a:[]});qm.get(k).a.push({...q,p:by.get(h.key)})}));
+ const questions=[...qm.values()];questions.forEach(q=>{q.v=pc(sum(q.a.map(a=>a.got)),sum(q.a.map(a=>a.max)));q.blank=q.a.filter(a=>!a.ans.trim()).length;q.secs=avg(q.a.map(a=>a.secs).filter(Boolean));q.pastes=sum(q.a.map(a=>a.pastes))});
+ const om=new Map();hs.forEach(h=>arr(h.lesson?.objectives).forEach(o=>{const t=str(o.objective).replace(/^Students can /,'');const k=h.code+'|'+t;if(!om.has(k))om.set(k,{k,code:h.code,title:h.title,text:t,by:new Map()});om.get(k).by.set(h.key,{s:str(o.status),m:num(o.marks),of:num(o.of)})}));
+ M={all,hs,topics,pupils,by,groups,boards,questions,objectives:[...om.values()],classMins};
+}
+const tally=list=>{const m=new Map();list.filter(Boolean).forEach(x=>m.set(str(x),(m.get(str(x))||0)+1));return[...m].sort((a,b)=>b[1]-a[1])};
+function swotPupil(p){const S=[],W=[],O=[],T=[];
+ const diff=p.hs.map(h=>({h,d:h.pct-(M.topics.find(t=>t.code===h.code)?.v??h.pct)}));
+ p.hs.filter(h=>h.pct>=70).slice(-4).forEach(h=>S.push(`${h.title}: ${Math.round(h.pct)}%`));
+ diff.filter(x=>x.d>=10&&x.h.pct<70).forEach(x=>S.push(`${x.h.title}: ${Math.round(x.d)} points above the class`));
+ tally(p.hs.flatMap(h=>arr(h.summary.strengths))).slice(0,3).forEach(([t,n])=>S.push(t+(n>1?` (${n} times)`:'')));
+ p.hs.filter(h=>h.pct<50).slice(-4).forEach(h=>W.push(`${h.title}: ${Math.round(h.pct)}%`));
+ tally(p.hs.flatMap(h=>arr(h.summary.weaknesses))).slice(0,3).forEach(([t,n])=>W.push(t+(n>1?` (${n} times)`:'')));
+ tally(p.boards.flatMap(z=>arr(z.s.misconceptions).map(m=>m.misconception))).slice(0,3).forEach(([t])=>W.push('Board: '+t));
+ const nx=nextUp(p.now,p.group);if(nx)O.push(`${Math.ceil(nx[1]-p.now)} points from grade ${nx[0]}`);
+ p.hs.flatMap(h=>h.qs.filter(q=>q.got<q.max).map(q=>({t:h.title,q,l:q.max-q.got}))).sort((a,b)=>b.l-a.l).slice(0,2).forEach(x=>O.push(`Revisit ${x.t} Q${x.q.n}: ${x.l} marks dropped`));
+ const closed=p.hs.filter(h=>h.follow?.gap_closed==='yes').length;if(closed)O.push(`Closed ${closed} gap${closed>1?'s':''} on follow-up tasks, so feedback is working`);
+ if(p.change>=8)O.push(`Latest score is ${Math.round(p.change)} points above recent average`);
+ if(p.change<=-8)T.push(`Slipping: ${Math.round(-p.change)} points below recent average`);
+ if(p.missing.length)T.push(`Not handed in: ${p.missing.map(t=>t.title).join(', ')}`);
+ if(p.sure)T.push(`Sure but wrong ${p.sure} time${p.sure>1?'s':''} on class boards`);
+ if(p.pastes)T.push(`${p.pastes} paste attempt${p.pastes>1?'s':''}`);
+ if(p.away>p.hs.length*3)T.push(`Left the page often (${p.away} times)`);
+ if(p.target&&rank(p.grade,p.group)<rank(p.target,p.group))T.push(`Estimate ${p.grade} is below target ${p.target}`);
+ return{S,W,O,T}}
+function swotClass(){const S=[],W=[],O=[],T=[],t=[...M.topics].sort((a,b)=>b.v-a.v),P=M.pupils;
+ t.slice(0,3).filter(x=>x.v>=55).forEach(x=>S.push(`${x.title}: class average ${Math.round(x.v)}%`));
+ const up=P.filter(p=>p.change>=8).length;if(up)S.push(`${up} pupils improving`);
+ S.push(`${P.filter(p=>!p.missing.length).length} of ${P.length} pupils have handed in everything`);
+ [...t].reverse().slice(0,3).filter(x=>x.v<60).forEach(x=>W.push(`${x.title}: class average ${Math.round(x.v)}%`));
+ [...M.questions].sort((a,b)=>a.v-b.v).slice(0,3).forEach(q=>W.push(`${q.title} Q${q.n}: ${Math.round(q.v)}% of marks gained`));
+ const near=P.filter(p=>{const n=nextUp(p.now,p.group);return n&&n[1]-p.now<=4});if(near.length)O.push(`${near.length} pupils within 4 points of the next grade`);
+ tally(M.hs.flatMap(h=>arr(h.summary.weaknesses))).slice(0,3).forEach(([x,n])=>O.push(`Reteach: ${x} (${n} hand-ins)`));
+ const slip=P.filter(p=>p.change<=-8).length;if(slip)T.push(`${slip} pupils slipping`);
+ const miss=P.filter(p=>p.missing.length>1).length;if(miss)T.push(`${miss} pupils have missed two or more`);
+ const below=P.filter(p=>p.target&&rank(p.grade,p.group)<rank(p.target,p.group)).length;if(below)T.push(`${below} pupils currently below target`);
+ const sure=sum(P.map(p=>p.sure));if(sure)T.push(`${sure} confident wrong answers on boards`);
+ return{S,W,O,T}}
+function makeDemo(){let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,pick=a=>a[Math.floor(r()*a.length)];
+ const T=[['Binary and denary',8,['Convert a number to denary','Add two binary numbers','Explain overflow'],'place values','carrying in addition'],
+ ['Hexadecimal',0,['Convert hex to binary','Say why hex is used','Convert denary to hex'],'nibble conversion','explaining why hex is used'],
+ ['Logic gates',5,['Complete a truth table','Draw the circuit','Write the expression'],'truth tables','combining gates'],
+ ['Networks',-17,['Compare LAN and WAN','Explain a star topology','Describe the role of a switch'],'naming hardware','comparing topologies'],
+ ['Protocols',-9,['State what HTTPS does','Explain layering','Match protocols to uses'],'matching protocols','explaining layering'],
+ ['Cyber threats',3,['Describe phishing','Explain a brute force attack','Suggest two defences'],'describing attacks','linking defences to threats']];
+ const data={hand:{},boards:{},alias:{},targets:{},judge:{},atl:{}};
+ const names='Ayo Bea Cal Dev Eli Fern Gus Hana Ivo Jay Kit Lena Mo Nia Oz Pia Quin Rae Sam Tess Uma Vic Wren Zed Abe Bo Cy Dot Ed Fay Gil Hal Ida Jed Kai Lou'.split(' ');
+ names.forEach((n,i)=>{const group=i<22?'10M':'11A',base=32+r()*52,drift=r()*8-3,style=i%9===4?'rush':i%11===6?'absent':i%7===1?'keen':'';
+  T.forEach(([title,hard,qs,strong,weak],w)=>{if(r()<(style==='absent'?.65:style==='keen'?0:.07))return;const target=Math.max(5,Math.min(97,base+hard+drift*w+r()*22-11));
+   const questions=qs.concat(qs.map(q=>q+' (apply it)')).map((q,j)=>{const max=j<3?2:4,core=j<3,p=Math.max(0,Math.min(1,target/100+(core?.14:-.14)+r()*.4-.2)),got=Math.round(max*p);
+    return{number:j+1,id:'q'+j,section:core?'Core':'Stretch',question:q,max_marks:max,awarded:got,expected:'Demo mark scheme point.',student_answer:got?'Demo answer for '+q.toLowerCase()+'.':(style!=='keen'&&r()<.6?'':'Not sure.'),feedback:got===max?'Clear and accurate.':'Add the missing step and name the key term.',pastes:r()<.012?1:0,seconds_on_question:Math.round(30+r()*200)}});
+   const sec=k=>({got:questions.filter(q=>q.section===k).reduce((a,q)=>a+q.awarded,0),of:questions.filter(q=>q.section===k).reduce((a,q)=>a+q.max_marks,0)});
+   const core=sec('Core'),st=sec('Stretch'),score=core.got+st.got,pct=Math.round(100*score/18);
+   const obj=(t,x)=>({objective:'Students can '+t,marks:x.got,of:x.of,status:x.got/x.of>=.7?'met':x.got/x.of>=.45?'met with help':'not yet met'});
+   const day=new Date(Date.UTC(2026,8,8+w*7,16,Math.round(r()*200))).toISOString();
+   data.hand[group+n+w]={homework:{code:'D'+w,title,total_marks:18},student:{name:'Demo '+n,group},handed_in_at:day,score,percent:pct,minutes_taken:style==='rush'?Math.round(5+r()*6):style==='keen'?Math.round(34+r()*14):Math.round(14+r()*24),left_page_count:r()<.2?Math.round(r()*8):0,pastes_total:questions.reduce((a,q)=>a+q.pastes,0),accessibility_tools_used:i%13===0,
+    needs_moderation:r()<.015,needs_checking:r()<.015,sections:{Core:core,Stretch:st},questions,
+    summary:{summary:pct>=60?'A secure piece with room to sharpen explanations.':'Recall is patchy; method needs practice.',strengths:pct>=45?[strong]:[],weaknesses:pct<75?[weak]:[],next_step:'Redo the lowest-scoring question, naming each step.'},
+    follow_up:pct<85?{task:'Explain '+weak+' in two sentences.',awarded:r()<.6?2:0,max_marks:2,gap_closed:r()<.6?'yes':'no',student_answer:'Demo follow-up answer.'}:null,
+    lesson:{objectives:[obj('recall the key facts of '+title.toLowerCase(),core),obj('apply '+title.toLowerCase()+' to a new problem',st)],asked_teacher:r()<.03?[{q:4,text:'I do not understand what the question wants.'}]:[]}}})});
+ ['10M','11A'].forEach(g=>{[2,3].forEach(w=>{const studs=names.filter((_,i)=>(i<22?'10M':'11A')===g).map(n=>{const right=Math.round(r()*6),m=pick(['Mixes up bits and bytes','Thinks a hub and a switch are the same','Confuses LAN with the internet']);
+   return{name:'Demo '+n,answered:6,right,percent_correct:Math.round(right/6*100),sure_but_wrong:right<4&&r()<.5?1+Math.round(r()):0,voted_again:Math.round(r()*3),checks:2,checks_right:Math.round(r()*2),misconceptions:right<4&&r()<.7?[{misconception:m,count:1}]:[]}});
+  const answers=studs.flatMap(x=>Array.from({length:6},(_,j)=>({student:x.name,slide:j+1,round:1,correct:j<x.right,confidence:pick(['Sure','Think so','Guessing'])})));
+  data.boards[g+w]={kind:'board',deck:T[w][0]+' board',class:g,opened_at:new Date(Date.UTC(2026,8,9+w*7,9)).toISOString(),questions:6,students:studs,answers}})});
+ return data}
+/* ---------- drawing helpers ---------- */
+const R=v=>v==null?'–':Math.round(v)+'%';
+const svg=(w,h,body,extra='')=>`<svg viewBox="0 0 ${w} ${h}" width="100%" ${extra}>${body}</svg>`;
+const T=(x,y,t,size=14,o={})=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="${o.a||'middle'}" ${o.w?`font-weight="${o.w}"`:''} ${o.f?`style="fill:${o.f}"`:''} ${o.c?`class="${o.c}"`:''}>${esc(t)}</text>`;
+const short=(s,n=22)=>str(s).length>n?str(s).slice(0,n-1)+'…':str(s);
+function donut(v,size,label,col){const c=col||colour(v),x=v||0;return svg(120,120,`<circle cx="60" cy="60" r="48" fill="none" stroke="#1c2040" stroke-width="12"/><circle class="draw" pathLength="1" cx="60" cy="60" r="48" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" style="stroke-dasharray:${x/100} 1;stroke-dashoffset:${x/100};filter:drop-shadow(0 0 5px ${c})"/>${T(60,label?62:68,R(v),24)}${label?T(60,82,label,11,{f:'#9aa3c7'}):''}`,`style="max-width:${size}px"`)}
+function area(series,h=150,extra){const s=series.filter(p=>p.v!=null);if(!s.length)return'<p class="sub">No data yet.</p>';const W=600,x=i=>s.length<2?W/2:48+i*(W-96)/(s.length-1),y=v=>h-22-(h-36)*v/100;
+ const line=(vals,c,dash)=>`<polyline fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="6 6"':''} points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+ return svg(W,h,`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bff" stop-opacity=".6"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></linearGradient></defs><path d="M${x(0)} ${h-22} ${s.map((p,i)=>'L'+x(i)+' '+y(p.v)).join(' ')} L${x(s.length-1)} ${h-22}Z" fill="url(#ag)"/>${line(s.map(p=>p.v),'#2f6bff')}${extra&&extra.length===s.length?line(extra,'#9aa3c7',1):''}${s.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="${colour(p.v)}"><title>${esc(p.t)}: ${R(p.v)}</title></circle>${s.length<=10?T(x(i),h-6,short(p.t,Math.max(6,Math.floor(80/s.length))),11,{f:'#9aa3c7'}):''}`).join('')}`)}
+const bar=(v,c)=>`<div style="background:#1c2040;border-radius:8px;height:9px;min-width:80px"><div style="width:${v||0}%;height:9px;border-radius:8px;background:${c||colour(v)}"></div></div>`;
+const kpi=(label,value,sub,cls='')=>`<div class="kpi c3 ${cls}">${esc(label)}<b>${value}</b><small>${esc(sub||'')}</small></div>`;
+const box=(cols,title,body)=>`<section class="box c${cols}">${title?`<h2>${esc(title)}</h2>`:''}${body}</section>`;
+const swotHTML=s=>`<div class="swot">${[['Strengths',s.S,'#22d3a0'],['Weaknesses',s.W,'#ff4d6d'],['Opportunities',s.O,'#2f6bff'],['Threats',s.T,'#fbbf24']].map(([t,l,c])=>`<div style="border-color:${c};background:${c}18"><h3 style="color:${c}">${t}</h3>${l.length?`<ul>${l.map(x=>`<li>${esc(ui.hide?hideNames(x):x)}</li>`).join('')}</ul>`:'<span class="sub">Nothing stands out yet.</span>'}</div>`).join('')}</div>`;
+const hideNames=t=>M.pupils.reduce((s,p)=>s.split(p.name).join(p.label),t);
+const atlTag=p=>`<span class="tag" style="background:${ATL[p.atl][1]};color:#000" title="${esc(ATL[p.atl][0])}">${p.atl}</span>`;
+const who=p=>`<a class="go" data-pupil="${esc(p.key)}">${esc(p.label)}</a>`;
+const arrow=c=>c>=8?'<span style="color:#22d3a0">▲</span>':c<=-8?'<span style="color:#ff4d6d">▼</span>':'<span class="sub">▬</span>';
+const head=(title,sub,pill)=>`${pill?`<button class="blue">${esc(pill)}</button>`:''}<h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div>`;
+const table=(cols,rows)=>`<table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${rows.join('')}</table>`;
 
-  // Learning objectives from the hand-in files (the emails you keep): one table per worksheet or homework,
-  // each student against each objective, with how many met it. Nothing is stored on the website.
-  function drawObjectives() {
-    var groups = {};
-    R.forEach(function (r) {
-      if (!r.lesson || !r.lesson.objectives || !r.lesson.objectives.length) return;
-      var k = r.homework.code;
-      (groups[k] = groups[k] || { title: r.homework.title, rows: [] }).rows.push(r);
-    });
-    var html = Object.keys(groups).sort().map(function (k) {
-      var g = groups[k], objs = g.rows[0].lesson.objectives;
-      var head = '<tr><th style="text-align:left">Student</th>' + objs.map(function (o) { return '<th style="text-align:left">' + esc(o.objective) + '</th>'; }).join("") + '</tr>';
-      var body = g.rows.slice().sort(function (a, b) { return String(a.student.name).localeCompare(String(b.student.name)); }).map(function (r) {
-        return '<tr><td>' + esc(r.student.name) + '</td>' + (r.lesson.objectives || []).map(function (o) {
-          var c = o.status === "met" ? "#15803d" : o.status === "met with help" ? "#d97706" : "#dc2626";
-          return '<td style="color:' + c + ';font-weight:700">' + esc(o.status) + '</td>';
-        }).join("") + '</tr>';
-      }).join("");
-      var totals = '<tr style="border-top:2px solid #cbd5e1"><td><b>Met</b></td>' + objs.map(function (o, i) {
-        var n = g.rows.filter(function (r) { return r.lesson.objectives[i] && r.lesson.objectives[i].status === "met"; }).length;
-        return '<td><b>' + n + '/' + g.rows.length + '</b></td>';
-      }).join("") + '</tr>';
-      return '<div class="card" style="margin-bottom:12px"><b>' + esc(g.title) + '</b>' +
-        '<table style="width:100%;border-collapse:collapse;margin-top:8px">' + head + body + totals + '</table></div>';
-    }).join("");
-    $("objectives").innerHTML = html ? '<h2>Learning objectives <span class="muted" style="font-size:14px;font-weight:400">From your hand-in emails. Met with help is shown in amber.</span></h2>' + html : "";
-  }
+/* orbit: topic bubbles around the class score, weakest pupils as satellites */
+function orbit(){
+ const ts=[...M.topics].sort((a,b)=>a.v-b.v).slice(0,6),cx=700,cy=430,cls=avg(M.hs.map(h=>h.pct)),n=ts.length;
+ let out=`<circle cx="${cx}" cy="${cy}" r="245" fill="none" stroke="#1d2142"/><circle cx="${cx}" cy="${cy}" r="385" fill="none" stroke="#14172e"/><g class="spin">${Array.from({length:56},(_,i)=>{const a=i/56*2*Math.PI;return`<line x1="${cx+120*Math.cos(a)}" y1="${cy+120*Math.sin(a)}" x2="${cx+142*Math.cos(a)}" y2="${cy+142*Math.sin(a)}" stroke="#7c3aed" stroke-width="4" opacity="${.25+.75*i/56}"/>`}).join('')}</g>`;
+ ts.forEach((t,i)=>{const a=(-90+360/n*(i+.5))*Math.PI/180,x=cx+300*Math.cos(a),y=cy+225*Math.sin(a),sx=cx+440*Math.cos(a),sy=cy+318*Math.sin(a),rad=46+(100-t.v)*.34,hot=i===0;
+  const low=t.hs.filter(h=>h.pct<40).sort((p,q)=>p.pct-q.pct);
+  out+=`<path class="draw" pathLength="1" d="M${cx} ${cy}L${x} ${y}" stroke="${hot?'#ff2d8f':'#b026ff'}" stroke-width="2"/><path class="draw" pathLength="1" d="M${x} ${y}L${sx} ${sy}" stroke="#2f6bff" stroke-width="2"/>`;
+  low.slice(0,3).forEach((h,j)=>{const p=M.by.get(h.key),b=a+(j-(Math.min(low.length,3)-1)/2)*.95,px=sx+72*Math.cos(b),py=sy+62*Math.sin(b),end=Math.cos(b)>=0;
+   out+=`<path d="M${sx} ${sy}L${px} ${py}" stroke="#39405f"/><g class="node" data-pupil="${esc(p.key)}"><circle cx="${px}" cy="${py}" r="17" fill="#1b1f33"/>${T(px,py+4,Math.round(h.pct)+'%',10)}${T(px+(end?23:-23),py+4,short(p.label,12),12,{a:end?'start':'end'})}</g>`});
+  out+=`<g class="node" data-topic="${esc(t.code)}"><circle class="pop" style="animation-delay:${i*.09}s;filter:drop-shadow(0 0 ${hot?26:12}px ${hot?'#ff2d6f':'#4338ff'})" cx="${x}" cy="${y}" r="${rad}" fill="url(#${hot?'hot':'vio'})"/>${T(x,y,R(t.v),24,{c:'onfill'})}${T(x,y+19,short(t.title,16),11,{c:'onfill'})}</g><g class="node" data-topic="${esc(t.code)}"><circle cx="${sx}" cy="${sy}" r="25" fill="#000" stroke="#7ff5e6" stroke-width="3"/>${T(sx,sy+5,low.length,15)}</g>`});
+ out+=`<circle cx="${cx}" cy="${cy}" r="94" fill="#000" stroke="url(#vio)" stroke-width="22" style="filter:drop-shadow(0 0 14px #a21cff)"/>${T(cx,cy+8,R(cls),46)}${T(cx,cy+34,'Class average',13,{f:'#9aa3c7'})}`;
+ return svg(1400,860,`<defs><linearGradient id="vio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b19c9"/><stop offset="1" stop-color="#1b137a"/></linearGradient><linearGradient id="hot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff1d5e"/><stop offset="1" stop-color="#14167a"/></linearGradient></defs>${out}`,'style="min-width:760px"')}
 
-  // Class board files (kind "board"): one table per board, newest first
-  function drawBoards() {
-    var html = B.slice().sort(function (a, b) { return String(b.opened_at).localeCompare(String(a.opened_at)); }).map(function (b) {
-      var rows = b.students.slice().sort(function (x, y) { return String(x.name).localeCompare(String(y.name)); }).map(function (s) {
-        var p = s.percent_correct, mis = (s.misconceptions || []).slice(0, 2).map(function (m) { return m.misconception; }).join("; ");
-        return '<tr><td>' + esc(s.name) + '</td><td>' + s.answered + '/' + s.questions + '</td>' +
-          '<td style="color:' + col(p == null ? 0 : p / 100) + ';font-weight:700">' + (p == null ? "–" : p + "%") + '</td>' +
-          '<td>' + s.sure_but_wrong + '</td><td>' + s.voted_again + '</td><td>' + (s.checks ? s.checks_right + "/" + s.checks : "–") + '</td><td>' + esc(mis) + '</td></tr>';
-      }).join("");
-      return '<div class="card" style="margin-bottom:12px"><b>' + esc(b.deck) + '</b> · ' + esc(b["class"]) + ' · ' + esc(new Date(b.opened_at).toLocaleDateString("en-GB")) +
-        '<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><th style="text-align:left">Student</th><th>Answered</th><th>Correct</th><th>Sure but wrong</th><th>Voted again</th><th>Checks right</th><th style="text-align:left">Main misconception</th></tr>' + rows + '</table></div>';
-    }).join("");
-    $("boards").innerHTML = B.length ? '<h2>Class boards <span class="muted" style="font-size:14px;font-weight:400">Engagement and success per student</span></h2>' + html : "";
-  }
+const V={};
+V.overview=()=>{const P=M.pupils,expected=sum(M.topics.map(t=>P.filter(p=>t.groups.has(p.group)).length)),got=M.hs.length;
+ return head('Class Intelligence',`${P.length} pupils · ${M.topics.length} pieces of work · ${M.hs.length} hand-ins · ${M.boards.length} class boards`,'Overview')+
+ `<div class="grid">${kpi('Average score',R(avg(M.hs.map(h=>h.pct))),'all work in view','pink')}${kpi('Handed in',R(pc(got,expected)),`${got} of ${expected}`)}${kpi('Need help',P.filter(p=>p.now<40).length,'recent work under 40%','pink')}${kpi('Improving',P.filter(p=>p.change>=8).length,`${P.filter(p=>p.change<=-8).length} slipping`,'teal')}
+ ${box(12,'Weakest topics, with the pupils finding each one hardest (tap anything)',orbit())}
+ ${box(6,'Class average over time',area(M.topics.map(t=>({v:t.v,t:t.title}))))}
+ ${box(3,'Where pupils are',(()=>{const n=P.length||1;return[['Secure',p=>p.now>=70,'#22d3a0'],['Developing',p=>p.now>=40&&p.now<70,'#fbbf24'],['Needs help',p=>p.now<40,'#ff4d6d']].map(([l,f,c])=>{const k=P.filter(f).length;return`<p>${l}: <b>${k}</b></p>${bar(100*k/n,c)}`}).join('')})())}
+ ${box(3,'Attitude to learning',[1,2,3,4].map(k=>{const n=P.filter(p=>p.atl===k).length;return`<p class="go" data-page="attitude"><span class="tag" style="background:${ATL[k][1]};color:#000">${k}</span> ${esc(ATL[k][0])}: <b>${n}</b></p>${bar(100*n/(P.length||1),ATL[k][1])}`}).join(''))}
+ ${box(12,'Class SWOT',swotHTML(swotClass()))}</div>`};
 
-  function filters() {
-    var hws = {}, grps = {};
-    R.forEach(function (r) { hws[r.homework.code] = r.homework.title; grps[r.student.group] = 1; });
-    var hv = $("f-hw").value, gv = $("f-grp").value;
-    var codes = Object.keys(hws);
-    $("f-hw").innerHTML = codes.map(function (c) { return '<option value="' + esc(c) + '">' + esc(hws[c]) + '</option>'; }).join("");
-    if (hv && hws[hv]) $("f-hw").value = hv;
-    $("f-grp").innerHTML = '<option value="">All groups</option>' + Object.keys(grps).sort().map(function (g) { return '<option>' + esc(g) + '</option>'; }).join("");
-    if (gv && grps[gv]) $("f-grp").value = gv;
-    $("view").classList.toggle("hidden", !R.length); $("clear").classList.toggle("hidden", !(R.length || B.length));
-    drawBoards();
-    drawObjectives();
-  }
-  $("f-hw").addEventListener("change", draw); $("f-grp").addEventListener("change", draw);
-  function rows() { var h = $("f-hw").value, g = $("f-grp").value; return R.filter(function (r) { return r.homework.code === h && (!g || r.student.group === g); }); }
+V.pupils=()=>{const P=M.pupils,W=1100,H=560,x=v=>60+v*(W-90)/100,y=c=>H/2-Math.max(-35,Math.min(35,c))*(H/2-40)/35;
+ let dots='';for(let i=30;i<W;i+=26)for(let j=20;j<H;j+=26)dots+=`<circle cx="${i}" cy="${j}" r="2" fill="#1c1f44"/>`;
+ const used=P.map(p=>({x:x(p.now)-9,y:y(p.change)-9,w:18,h:18}));
+ const place=(p,t)=>{const cx=x(p.now),cy=y(p.change),w=t.length*6.3+4;const spots=[[0,-14,'middle'],[0,23,'middle'],[13,4,'start'],[-13,4,'end'],[0,-28,'middle'],[0,37,'middle'],[13,-11,'start'],[-13,-11,'end'],[13,19,'start'],[-13,19,'end'],[0,-42,'middle'],[0,51,'middle']];
+  for(const [dx,dy,a] of spots){const b={x:cx+dx-(a==='middle'?w/2:a==='end'?w:0),y:cy+dy-10,w,h:13};if(!used.some(u=>b.x<u.x+u.w&&u.x<b.x+b.w&&b.y<u.y+u.h&&u.y<b.y+b.h)){used.push(b);return T(cx+dx,cy+dy,t,11,{a})}}return''};
+ const map=svg(W,H,dots+`<path d="M60 ${H/2}H${W-20}M${x(40)} 10V${H-10}M${x(70)} 10V${H-10}" stroke="#333a66" stroke-dasharray="5 7" fill="none"/>`+T(x(20),24,'Needs help',15,{f:'#ff4d6d'})+T(x(55),24,'Developing',15,{f:'#fbbf24'})+T(x(85),24,'Secure',15,{f:'#22d3a0'})+T(W-30,H/2-8,'▲ improving',12,{a:'end',f:'#9aa3c7'})+T(W-30,H/2+18,'▼ slipping',12,{a:'end',f:'#9aa3c7'})+
+  P.map((p,i)=>`<g class="node" data-pupil="${esc(p.key)}"><circle class="pop" style="animation-delay:${i*.02}s;filter:drop-shadow(0 0 7px ${colour(p.now)})" cx="${x(p.now)}" cy="${y(p.change)}" r="9" fill="${colour(p.now)}"/><title>${esc(p.label)}</title>${place(p,short(p.label,11))}</g>`).join(''),'style="min-width:760px"');
+ const q=ui.find.toLowerCase(),list=P.filter(p=>p.label.toLowerCase().includes(q)).sort((a,b)=>a.now-b.now);
+ return head('Pupils','Across: recent score. Up and down: change against their last three pieces.','Pupil map')+`<div class="grid">${box(12,'',map)}${box(12,'Every pupil',`<input id="find" class="noprint" placeholder="Search a name" value="${esc(ui.find)}">`+table(['Pupil','Class','Recent','','Estimate','Target','Your grade','Attitude','Handed in','Avg min'],list.map(p=>`<tr class="go" data-pupil="${esc(p.key)}"><td>${esc(p.label)}</td><td>${esc(p.group)}</td><td>${R(p.now)}${bar(p.now)}</td><td>${arrow(p.change)}</td><td>${p.grade}</td><td>${esc(p.target||'–')}</td><td>${esc(p.judge||'–')}</td><td>${atlTag(p)}</td><td>${p.hs.length}/${p.set}</td><td>${p.mins==null?'–':Math.round(p.mins)}</td></tr>`)))}</div>`};
 
-  function needs(r) {
-    var mod = r.questions.filter(function (q) { return q.marked_by === "needs moderation"; });
-    if (r.follow_up && r.follow_up.marked_by === "needs moderation") mod.push({ number: "F", question: r.follow_up.task, student_answer: r.follow_up.student_answer, awarded: r.follow_up.awarded, max_marks: r.follow_up.max_marks, markers: r.follow_up.markers });
-    var chk = r.questions.filter(function (q) { return q.marked_by === "needs checking"; });
-    return { mod: mod, chk: chk };
-  }
+function sankey(p){const bands=[['Secure',h=>h.pct>=70,'#22d3a0'],['Developing',h=>h.pct>=40&&h.pct<70,'#fbbf24'],['Needs help',h=>h.pct<40,'#ff4d6d']].map(([l,f,c],i)=>({l,c,y:40+i*150,hs:p.hs.filter(f)}));
+ const right=p.hs.slice(-6),H=Math.max(480,right.length*76+30),ry=i=>20+i*76,flow=(x1,y1,x2,y2,w,c)=>`<path d="M${x1} ${y1}C${(x1+x2)/2} ${y1},${(x1+x2)/2} ${y2},${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w}" opacity=".45"/>`;
+ let out='';bands.forEach(b=>{if(b.hs.length)out+=flow(230,235,420,b.y+55,8+b.hs.length/p.hs.length*46,b.c)});
+ right.forEach((h,i)=>{const b=bands.find(b=>b.hs.includes(h));out+=flow(600,b.y+55,800,ry(i)+32,14,b.c)});
+ out+=`<rect x="30" y="160" width="200" height="150" rx="20" fill="#fff"/>${T(130,230,short(p.label,18),19,{f:'#111'})}${T(130,258,`recent ${R(p.now)}`,13,{f:'#555',c:'onfill'})}`;
+ bands.forEach(b=>out+=`<g style="filter:drop-shadow(0 0 14px ${b.c}88)"><rect x="420" y="${b.y}" width="180" height="110" rx="18" fill="${b.c}"/></g>${T(510,b.y+45,b.l,15,{f:'#06121f',w:700})}${T(510,b.y+80,b.hs.length+(b.hs.length===1?' piece':' pieces'),18,{f:'#06121f'})}`);
+ right.forEach((h,i)=>out+=`<g class="node" data-topic="${esc(h.code)}"><rect x="800" y="${ry(i)}" width="270" height="64" rx="14" fill="url(#vio2)"/>${T(816,ry(i)+27,short(h.title,26),13,{a:'start',c:'onfill'})}${T(816,ry(i)+50,`${R(h.pct)} · grade ${gradeOf(h.pct,p.group)}`,16,{a:'start',c:'onfill'})}</g>`);
+ return svg(1090,H,`<defs><linearGradient id="vio2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a233d6"/><stop offset="1" stop-color="#1b3cff"/></linearGradient></defs>${out}`,'style="min-width:700px"')}
 
-  function draw() {
-    if (!R.length) return;
-    var rs = rows(); if (!rs.length) return;
-    var tot = rs[0].homework.total_marks, avg = rs.reduce(function (t, r) { return t + r.percent; }, 0) / rs.length;
-    var fus = rs.filter(function (r) { return r.follow_up && r.follow_up.kind !== "stretch"; });
-    var closed = fus.filter(function (r) { return r.follow_up.gap_closed === "yes"; }).length;
-    var mins = rs.map(function (r) { return r.minutes_taken; }).filter(function (m) { return m != null; }).sort(function (a, b) { return a - b; });
-    var att = []; rs.forEach(function (r) { var n = needs(r); n.mod.forEach(function (q) { att.push([r, q, "mod"]); }); n.chk.forEach(function (q) { att.push([r, q, "chk"]); }); });
-    $("tiles").innerHTML = [
-      ["Hand-ins", rs.length], ["Average", Math.round(avg) + "%"], ["Median time", mins.length ? mins[Math.floor(mins.length / 2)] + " min" : "–"],
-      ["Gaps closed", fus.length ? closed + " of " + fus.length : "–"], ["To moderate", att.filter(function (a) { return a[2] === "mod"; }).length],
-      ["Assistive tools", rs.filter(function (r) { return r.accessibility_tools_used; }).length]
-    ].map(function (t) { return '<div class="tile"><div class="l">' + t[0] + '</div><div class="v">' + t[1] + '</div></div>'; }).join("");
+V.pupil=()=>{if(!M.by.has(ui.pupil))ui.pupil=[...M.pupils].sort((a,b)=>a.now-b.now)[0]?.key;const p=M.by.get(ui.pupil);if(!p)return head('Pupil report','No pupils in view.');
+ const s=swotPupil(p),cls=p.hs.map(h=>M.topics.find(t=>t.code===h.code)?.v??h.pct),nx=nextUp(p.now,p.group),last=p.hs[p.hs.length-1];
+ const sec={};p.hs.forEach(h=>h.sections.forEach(z=>{sec[z.k]=sec[z.k]||[0,0];sec[z.k][0]+=z.got;sec[z.k][1]+=z.of}));
+ const obj=M.objectives.filter(o=>o.by.has(p.key)),stat=c=>c==='met'?'#22d3a0':c==='met with help'?'#fbbf24':'#ff4d6d';
+ const names=[...new Set(M.all.filter(h=>h.group===p.group&&h.name!==p.name).map(h=>h.name))].sort();
+ return `<div class="noprint"><select id="pick">${M.pupils.map(x=>`<option value="${esc(x.key)}" ${x.key===p.key?'selected':''}>${esc(x.label)} (${esc(x.group)})</option>`).join('')}</select> <button data-do="print">Print this report</button></div>`+
+ head(p.label,`${p.group} · ${p.hs.length} of ${p.set} handed in`,'Pupil report')+
+ `<div class="grid">${kpi('Estimated grade',p.grade,`likely range ${p.lo} to ${p.hi} · ${p.conf}`,'pink')}${kpi('Recent score',R(p.now),nx?`${Math.ceil(nx[1]-p.now)} points to grade ${nx[0]}`:'top band','')}${kpi('Change',(p.change>0?'+':'')+Math.round(p.change),'against last three','teal')}<div class="kpi c3 white">Attitude to learning<b>${p.atl} · ${esc(ATL[p.atl][0])}</b><small>${p.atlOwn?'your grade':'suggested: '+esc(p.atlWhy)}</small></div>
+ ${box(12,'Your judgement',`<div class="noprint">Target grade <select data-set="targets">${opts(p,p.target)}</select> &nbsp; Your predicted grade <select data-set="judge">${opts(p,p.judge)}</select> &nbsp; Attitude <select data-set="atl"><option value="">Use suggestion (${p.atlAuto})</option>${[1,2,3,4].map(k=>`<option value="${k}" ${p.atlOwn&&p.atl===k?'selected':''}>${k} · ${esc(ATL[k][0])}</option>`).join('')}</select></div><p>Target: <b>${esc(p.target||'not set')}</b> · Your prediction: <b>${esc(p.judge||'not set')}</b></p><p class="sub">The estimate is worked out from homework scores, with recent work counting more. It is a guide for you, not an exam prediction.</p>`)}
+ ${box(12,'SWOT',swotHTML(s))}
+ ${box(12,'How their work flows',sankey(p))}
+ ${box(8,'Score over time (dashed line is the class)',area(p.hs.map(h=>({v:h.pct,t:h.title})),190,cls))}
+ ${box(4,'Core, stretch and more',`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Object.entries(sec).map(([k,[g,o]])=>`<div style="width:120px">${donut(pc(g,o),120,k)}</div>`).join('')}</div>`)}
+ ${box(6,'Lesson objectives',obj.length?table(['Objective','Result'],obj.map(o=>{const x=o.by.get(p.key);return`<tr><td>${esc(o.text)}</td><td style="color:${stat(x.s)}">${esc(x.s)} (${x.m}/${x.of})</td></tr>`})):'<p class="sub">None recorded in these files.</p>')}
+ ${box(6,'Effort and behaviour',table(['Measure','Value'],[['Average minutes',p.mins==null?'–':Math.round(p.mins)+' (class '+Math.round(M.classMins||0)+')'],['Times left the page',p.away],['Paste attempts',p.pastes],['Follow-up gaps closed',p.hs.filter(h=>h.follow?.gap_closed==='yes').length+' of '+p.hs.filter(h=>h.follow).length],['Assistive tools used',p.hs.some(h=>h.assist)?'yes':'no'],['Sure but wrong on boards',p.sure],['Questions asked to you',sum(p.hs.map(h=>arr(h.lesson?.asked_teacher).length))]].map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`)))}
+ ${box(12,'Every piece of work, every answer',[...p.hs].reverse().map(h=>`<details><summary>${esc(h.title)} · <b style="color:${colour(h.pct)}">${R(h.pct)}</b> · ${esc(h.date.slice(0,10))} · ${h.mins??'?'} min</summary>${h.summary.summary?`<p>${esc(h.summary.summary)}</p>`:''}${h.summary.next_step?`<p><b>Next step:</b> ${esc(h.summary.next_step)}</p>`:''}${h.qs.map(q=>`<div class="ans"><b>Q${esc(q.n)}</b> ${esc(q.text)} <span class="tag">${q.got}/${q.max}</span>\n${esc(q.ans||'(left blank)')}${q.fb?`\n<span class="sub">${esc(q.fb)}</span>`:''}</div>`).join('')}${h.follow?`<div class="ans"><b>Follow-up:</b> ${esc(h.follow.task)}\n${esc(h.follow.student_answer)}\n<span class="sub">Gap closed: ${esc(h.follow.gap_closed)}</span></div>`:''}</details>`).join(''))}
+ ${names.length&&!demo&&!ui.hide?box(12,'Same pupil under another name?',`<div class="noprint">If they typed their name differently, merge <b>${esc(p.label)}</b> into <select id="alias"><option value="">choose…</option>${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div>`):''}</div>`};
+const opts=(p,v)=>`<option value="">–</option>${ladder(p.group).map(([g])=>`<option ${String(v)===g?'selected':''}>${g}</option>`).join('')}<option ${v==='U'?'selected':''}>U</option>`;
 
-    $("attn-wrap").classList.toggle("hidden", !att.length);
-    $("attn").innerHTML = att.map(function (a) {
-      var r = a[0], q = a[1];
-      return '<li><b>' + esc(r.student.name) + '</b> (' + esc(r.student.group) + ') · ' + (a[2] === "mod" ? '<span class="flag mod">Moderate</span>Q' + esc(q.number) + ': markers gave ' + esc((q.markers || []).map(function (m) { return m.marks; }).join(", ")) : '<span class="flag chk">Check</span>Q' + esc(q.number) + ': not marked automatically') +
-        '<br><span class="muted">' + esc(String(q.question).slice(0, 200)) + '</span><pre style="white-space:pre-wrap;font:inherit;margin:4px 0">' + esc(q.student_answer) + '</pre></li>';
-    }).join("");
+V.topics=()=>{if(!M.topics.some(t=>t.code===ui.topic))ui.topic=[...M.topics].sort((a,b)=>a.v-b.v)[0]?.code;const t=M.topics.find(x=>x.code===ui.topic);if(!t)return head('Topics','No work in view.');
+ const qs=M.questions.filter(q=>q.code===t.code).sort((a,b)=>a.v-b.v),hs=[...t.hs].sort((a,b)=>a.pct-b.pct),obj=M.objectives.filter(o=>o.code===t.code);
+ const bins=[0,0,0,0,0,0,0,0,0,0];hs.forEach(h=>bins[Math.min(9,Math.floor(h.pct/10))]++);const mx=Math.max(1,...bins);
+ return head('Topics','Pick a topic to see who has it and who does not.','Topic report')+`<div class="grid">${box(12,'',[...M.topics].sort((a,b)=>a.v-b.v).map(x=>`<button data-topic="${esc(x.code)}" class="${x.code===t.code?'on':''}" style="margin:3px">${esc(x.title)} · ${R(x.v)}</button>`).join(''))}
+ ${box(3,t.title,donut(t.v,220,'average'))}${box(9,'Spread of scores',svg(600,200,bins.map((n,i)=>`<rect class="pop" x="${i*60+6}" y="${170-n/mx*150}" width="48" height="${n/mx*150}" rx="8" fill="${colour(i*10+5)}"/>${T(i*60+30,190,i*10+'%',12,{f:'#9aa3c7'})}${n?T(i*60+30,162-n/mx*150,n,13):''}`).join('')))}
+ ${box(12,'Questions, hardest first',table(['Question','Section','Marks gained','Blank','Avg seconds'],qs.map(q=>`<tr class="go" data-q="${esc(q.k)}"><td>Q${esc(q.n)} ${esc(q.text)}</td><td>${esc(q.section)}</td><td>${R(q.v)}${bar(q.v)}</td><td>${q.blank}</td><td>${q.secs?Math.round(q.secs):'–'}</td></tr>`)))}
+ ${box(6,'Pupils on this topic',table(['Pupil','Score','Minutes'],hs.map(h=>`<tr class="go" data-pupil="${esc(h.key)}"><td>${esc(M.by.get(h.key).label)}</td><td>${R(h.pct)}${bar(h.pct)}</td><td>${h.mins??'–'}</td></tr>`)))}
+ ${box(6,'Objectives and common gaps',(obj.length?obj.map(o=>{const v=[...o.by.values()],m=v.filter(x=>x.s==='met').length;return`<p>${esc(o.text)}: <b>${m} of ${v.length}</b> met</p>${bar(pc(m,v.length))}`}).join(''):'')+'<h2 style="margin-top:14px">What the marker flagged</h2>'+tally(t.hs.flatMap(h=>arr(h.summary.weaknesses))).slice(0,6).map(([w,n])=>`<span class="tag">${esc(w)} × ${n}</span>`).join(''))}</div>`};
 
-    // Students table
-    var cols = [["name", "Name"], ["group", "Group"], ["percent", "Score"], ["fu", "Follow-up"], ["minutes", "Time"], ["pastes", "Paste tries"], ["away", "Left page"], ["review", "Review"], ["flags", "Flags"]];
-    var data = rs.map(function (r) {
-      var n = needs(r);
-      return { r: r, name: r.student.name, group: r.student.group, percent: r.percent, score: r.score,
-        fu: r.follow_up ? r.follow_up.awarded / (r.follow_up.max_marks || 1) : -1, minutes: r.minutes_taken == null ? 1e9 : r.minutes_taken,
-        pastes: r.pastes_total || 0, away: r.left_page_count || 0, review: r.personal_review ? r.personal_review.remembered / (r.personal_review.of || 1) : -1,
-        flags: n.mod.length * 10 + n.chk.length + (r.accessibility_tools_used ? .5 : 0), n: n };
-    });
-    data.sort(function (a, b) { var x = a[sortKey], y = b[sortKey]; return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
-    $("students").innerHTML = '<tr>' + cols.map(function (c) { return '<th data-k="' + c[0] + '">' + c[1] + (sortKey === c[0] ? (sortDir > 0 ? " ▲" : " ▼") : "") + '</th>'; }).join("") + '</tr>' +
-      data.map(function (d, i) {
-        var r = d.r;
-        return '<tr class="st" data-i="' + R.indexOf(r) + '"><td><b>' + esc(d.name) + '</b></td><td>' + esc(d.group) + '</td>' +
-          '<td style="white-space:nowrap">' + r.score + '/' + tot + ' <span style="color:' + col(r.percent / 100) + ';font-weight:700">' + r.percent + '%</span></td>' +
-          '<td>' + (r.follow_up ? (r.follow_up.kind === "stretch" ? "Stretch " : "") + r.follow_up.awarded + '/' + r.follow_up.max_marks + (r.follow_up.kind !== "stretch" ? ' <span class="muted">(' + esc(r.follow_up.gap_closed) + ')</span>' : '') : '<span class="muted">none</span>') + '</td>' +
-          '<td>' + (r.minutes_taken == null ? "?" : r.minutes_taken + " min") + '</td><td>' + d.pastes + '</td><td>' + d.away + '×</td>' +
-          '<td>' + (r.personal_review ? r.personal_review.remembered + '/' + r.personal_review.of : '<span class="muted">–</span>') + '</td>' +
-          '<td>' + (d.n.mod.length ? '<span class="flag mod">Moderate ' + d.n.mod.length + '</span>' : '') + (d.n.chk.length ? '<span class="flag chk">Check ' + d.n.chk.length + '</span>' : '') + (r.accessibility_tools_used ? '<span class="flag ast">Assistive</span>' : '') + '</td></tr>';
-      }).join("");
+V.questions=()=>{const list=[...M.questions].sort(ui.qsort==='blank'?(a,b)=>b.blank-a.blank:ui.qsort==='time'?(a,b)=>b.secs-a.secs:(a,b)=>a.v-b.v),q=M.questions.find(x=>x.k===ui.q)||list[0];if(!q)return head('Questions','No answers in view.');
+ return head('Questions','Every question set, with every answer behind it.','Question bank')+`<div class="grid">${box(12,'Chosen question',`<p class="sub">${esc(q.title)} · Q${esc(q.n)} · ${esc(q.section)} · ${q.max} marks · ${R(q.v)} of marks gained</p><h2>${esc(q.text)}</h2>${q.exp?`<p><b>Mark scheme:</b> ${esc(q.exp)}</p>`:''}${[...q.a].sort((a,b)=>a.got-b.got).map(a=>`<div class="ans"><a class="go" data-pupil="${esc(a.p.key)}"><b>${esc(a.p.label)}</b></a> <span class="tag">${a.got}/${a.max}</span>\n${esc(ui.hide?hideNames(a.ans||'(left blank)'):a.ans||'(left blank)')}${a.fb?`\n<span class="sub">${esc(a.fb)}</span>`:''}</div>`).join('')}`)}
+ ${box(12,'All questions',`<div class="noprint">${[['hard','Hardest'],['blank','Most left blank'],['time','Longest']].map(([k,l])=>`<button data-qsort="${k}" class="${ui.qsort===k?'on':''}">${l}</button> `).join('')}</div>`+table(['Work','Question','Marks gained','Blank','Secs','Pastes'],list.slice(0,80).map(x=>`<tr class="go" data-q="${esc(x.k)}"><td>${esc(x.title)}</td><td>Q${esc(x.n)} ${esc(short(x.text,80))}</td><td>${R(x.v)}${bar(x.v)}</td><td>${x.blank}</td><td>${x.secs?Math.round(x.secs):'–'}</td><td>${x.pastes||''}</td></tr>`)))}</div>`};
 
-    // Heat map
-    var qs = rs[0].questions.map(function (q) { return { id: q.id, number: q.number, question: q.question, max: q.max_marks, section: q.section }; });
-    $("heat").innerHTML = '<tr><th style="cursor:default">Student</th>' + qs.map(function (q) { return '<th class="c" title="' + esc(q.question) + '">Q' + esc(q.number) + '</th>'; }).join("") + '<th class="c">Follow-up</th></tr>' +
-      data.map(function (d) {
-        var by = {}; d.r.questions.forEach(function (q) { by[q.id] = q; });
-        return '<tr><td style="white-space:nowrap">' + esc(d.name) + '</td>' + qs.map(function (q) {
-          var x = by[q.id]; if (!x) return '<td></td>';
-          var rr = x.max_marks ? x.awarded / x.max_marks : 0, blank = !String(x.student_answer || "").trim();
-          return '<td class="c" style="background:' + (blank ? "#cbd5e1" : col(rr)) + '" title="' + esc(d.name + " · Q" + x.number + ": " + x.awarded + "/" + x.max_marks + (blank ? " (blank)" : "") + (x.marked_by === "needs moderation" ? " · to moderate" : "")) + '">' + x.awarded + (x.marked_by === "needs moderation" ? "?" : "") + '</td>';
-        }).join("") + (function () { var f = d.r.follow_up; return f ? '<td class="c" style="background:' + col(f.awarded / (f.max_marks || 1)) + '" title="' + esc(f.task) + '">' + f.awarded + '</td>' : '<td></td>'; })() + '</tr>';
-      }).join("") +
-      '<tr><td><b>Class</b></td>' + qs.map(function (q) {
-        var got = 0, of = 0; rs.forEach(function (r) { r.questions.forEach(function (x) { if (x.id === q.id) { got += x.awarded; of += x.max_marks; } }); });
-        return '<td class="c" style="background:' + col(of ? got / of : 0) + '">' + pct(got, of) + '</td>';
-      }).join("") + '<td></td></tr>';
+V.objectives=()=>{const P=[...M.pupils],col=s=>s==='met'?'#22d3a0':s==='met with help'?'#fbbf24':'#ff4d6d';if(!M.objectives.length)return head('Learning objectives','No lesson objectives in these files yet.');
+ const rows=M.objectives.map(o=>{const v=[...o.by.values()];return{o,met:v.filter(x=>x.s==='met').length,help:v.filter(x=>x.s==='met with help').length,n:v.length}});
+ const tot=k=>sum(rows.map(r=>r[k]));
+ return head('Learning objectives','Evidence of what was taught, how it was measured and who met it.','Evidence')+`<div class="grid">${kpi('Met',R(pc(tot('met'),tot('n'))),`${tot('met')} of ${tot('n')} checks`,'teal')}${kpi('Met with help',R(pc(tot('help'),tot('n'))),'used a hint or partial marks','')}${kpi('Not yet',R(pc(tot('n')-tot('met')-tot('help'),tot('n'))),'follow up','pink')}${kpi('Objectives',rows.length,'measured','')}
+ ${box(12,'Each objective',table(['Work','Objective','Met','With help','Not yet'],rows.map(r=>`<tr><td>${esc(r.o.title)}</td><td>${esc(r.o.text)}</td><td style="color:#22d3a0">${r.met}${bar(pc(r.met,r.n),'#22d3a0')}</td><td style="color:#fbbf24">${r.help}</td><td style="color:#ff4d6d">${r.n-r.met-r.help}</td></tr>`)))}
+ ${box(12,'Who met what (green met, amber with help, red not yet, grey not handed in)',`<table><tr><th>Pupil</th>${M.objectives.map((o,i)=>`<th title="${esc(o.title+': '+o.text)}">${i+1}</th>`).join('')}</tr>${P.map(p=>`<tr class="go" data-pupil="${esc(p.key)}"><td style="white-space:nowrap">${esc(p.label)}</td>${M.objectives.map(o=>{const x=o.by.get(p.key);return`<td title="${esc(o.text)}"><span style="display:block;width:16px;height:16px;border-radius:50%;background:${x?col(x.s):'#242848'}"></span></td>`}).join('')}</tr>`).join('')}</table><p class="sub">${M.objectives.map((o,i)=>`${i+1}. ${esc(o.text)}`).join(' · ')}</p>`)}</div>`};
 
-    // Weakest questions
-    var weak = qs.map(function (q) {
-      var got = 0, of = 0, blank = 0, fb = {};
-      rs.forEach(function (r) { r.questions.forEach(function (x) { if (x.id === q.id) { got += x.awarded; of += x.max_marks; if (!String(x.student_answer || "").trim()) blank++; } }); });
-      return { q: q, r: of ? got / of : 0, blank: blank };
-    }).sort(function (a, b) { return a.r - b.r; }).slice(0, 5);
-    $("weak").innerHTML = weak.map(function (w) {
-      return '<li><b>Q' + esc(w.q.number) + '</b> · ' + Math.round(100 * w.r) + '% of marks' + (w.blank ? ' · ' + w.blank + ' left it blank' : '') + (w.q.section ? ' · <span class="muted">' + esc(w.q.section) + '</span>' : '') + '<br>' + esc(String(w.q.question).slice(0, 220)) + '</li>';
-    }).join("");
+V.attitude=()=>head('Attitude to learning','Suggested from the data. Open a pupil to override it with your own grade.','1 to 4')+`<div class="grid">${[1,2,3,4].map(k=>{const l=M.pupils.filter(p=>p.atl===k);return`<section class="box c3" style="border-color:${ATL[k][1]};box-shadow:0 0 24px ${ATL[k][1]}33"><div style="font-size:56px;color:${ATL[k][1]}">${k}</div><h2>${esc(ATL[k][0])}</h2><p class="sub">${l.length} pupils</p>${l.map(p=>`<p>${who(p)}<br><span class="sub">${esc(p.atlOwn?'your grade':p.atlWhy)}</span></p>`).join('')}</section>`}).join('')}
+ ${box(12,'How the suggestion works',`<p><b>4</b>: handed in under half. <b>3</b>: handed in under three quarters, or much quicker than the class, or over a fifth of answers blank, or more than two paste attempts. <b>1</b>: everything handed in, nearly all stretch questions attempted, more time than most and no pasting. <b>2</b>: everyone else.</p><p class="sub">These are placeholder rules until your full descriptors are added. Scores are not used, so a pupil who finds the work hard can still earn a 1.</p>`)}</div>`;
 
-    // Sections
-    var secs = {};
-    rs.forEach(function (r) { Object.keys(r.sections || {}).forEach(function (k) { secs[k] = secs[k] || { got: 0, of: 0, s: 0 }; secs[k].got += r.sections[k].got; secs[k].of += r.sections[k].of; secs[k].s += r.sections[k].seconds || 0; }); });
-    $("sections").innerHTML = '<tr><th>Section</th><th>Class average</th><th></th><th>Average time</th></tr>' + Object.keys(secs).map(function (k) {
-      var v = secs[k], rr = v.of ? v.got / v.of : 0;
-      return '<tr><td>' + esc(k) + '</td><td style="width:50%"><div class="meter"><i style="width:' + Math.round(100 * rr) + '%;background:' + col(rr) + '"></i></div></td><td>' + Math.round(100 * rr) + '%</td><td>' + (v.s ? Math.round(v.s / rs.length / 60) + " min" : "–") + '</td></tr>';
-    }).join("");
-  }
+V.effort=()=>{const P=M.pupils,exp=sum(M.topics.map(t=>P.filter(p=>t.groups.has(p.group)).length)),n=M.hs.length,sec=M.hs.filter(h=>h.pct>=70).length,mid=M.hs.filter(h=>h.pct>=40&&h.pct<70).length,low=n-sec-mid;
+ const node=(x,y,v,l,c)=>`<g class="pop"><circle cx="${x}" cy="${y}" r="48" fill="#000" stroke="${c}" stroke-width="9" style="filter:drop-shadow(0 0 12px ${c})"/>${T(x,y+8,v,22)}${T(x,y+76,l,14)}</g>`,ln=(a,b,c,d,col)=>`<path class="draw" pathLength="1" d="M${a} ${b}L${c} ${d}" stroke="${col}" stroke-width="3"/>`;
+ const flow=svg(1000,500,ln(110,250,370,130,'#fff')+ln(110,250,370,390,'#555')+ln(370,130,720,80,'#22d3a0')+ln(370,130,720,240,'#fbbf24')+ln(370,130,720,400,'#ff4d6d')+node(110,250,exp,'Pieces expected','#fff')+node(370,130,n,'Handed in','#2f6bff')+node(370,390,exp-n,'Missing','#8b8fa8')+node(720,80,sec,'Secure','#22d3a0')+node(720,240,mid,'Developing','#fbbf24')+node(720,400,low,'Under 40%','#ff4d6d')+T(900,250,R(pc(n,exp)),52)+T(900,280,'hand-in rate',13,{f:'#9aa3c7'}),'style="min-width:640px"');
+ const mx=Math.max(30,...M.hs.map(h=>h.mins||0)),scatter=svg(1000,340,`<path d="M50 10V300H990" stroke="#333a66" fill="none"/>${T(520,335,'Minutes spent',13,{f:'#9aa3c7'})}${T(30,20,'100%',11)}${T(30,300,'0%',11)}${T(990,318,Math.round(mx),11,{a:'end'})}`+M.hs.filter(h=>h.mins!=null).map(h=>`<circle class="node" data-pupil="${esc(h.key)}" cx="${50+h.mins/mx*930}" cy="${300-h.pct*2.9}" r="6" fill="${colour(h.pct)}" opacity=".8"><title>${esc(M.by.get(h.key).label)}: ${esc(h.title)} ${R(h.pct)} in ${h.mins} min</title></circle>`).join(''),'style="min-width:640px"');
+ return head('Hand-ins and effort','Who is doing the work, how long it takes them and what that gets.','Engagement')+`<div class="grid">${box(12,'From set to secure',flow)}${box(12,'Time against score (tap a dot)',scatter)}${box(12,'Missing work',table(['Pupil','Missing'],P.filter(p=>p.missing.length).sort((a,b)=>b.missing.length-a.missing.length).map(p=>`<tr class="go" data-pupil="${esc(p.key)}"><td>${esc(p.label)}</td><td>${p.missing.map(t=>`<span class="tag">${esc(t.title)}</span>`).join('')}</td></tr>`)))}</div>`};
 
-  $("students").addEventListener("click", function (e) {
-    var th = e.target.closest("th[data-k]");
-    if (th) { var k = th.dataset.k; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; draw(); return; }
-    var tr = e.target.closest("tr[data-i]"); if (tr) open(R[Number(tr.dataset.i)]);
-  });
+V.boards=()=>{const b=M.boards[ui.board??0]||M.boards[0];if(!b)return head('Class boards','No board files added yet.');
+ const S=arr(b.students),ans=arr(b.answers),conf=['Sure','Think so','Guessing'].map(c=>{const a=ans.filter(x=>x.confidence===c);return{c,n:a.length,v:pc(a.filter(x=>x.correct).length,a.length)}}),mis=tally(S.flatMap(s=>arr(s.misconceptions).flatMap(m=>Array(num(m.count)||1).fill(m.misconception)))),slides=[...new Set(ans.map(a=>num(a.slide)))].sort((a,c)=>a-c);
+ const label=n=>{const p=M.pupils.find(p=>p.name===canon(str(n).trim(),str(b.class)));return ui.hide?(p?p.label:'Pupil'):str(n)};
+ return head('Class boards','Live lesson answers, confidence and misconceptions.','Boards')+`<div class="grid">${box(12,'',M.boards.map((x,i)=>`<button data-board="${i}" class="${x===b?'on':''}" style="margin:3px">${esc(x.deck)} · ${esc(x.class)} · ${esc(str(x.opened_at).slice(0,10))}</button>`).join(''))}
+ ${box(3,'Correct',donut(avg(S.filter(s=>s.percent_correct!=null).map(s=>num(s.percent_correct))),200))}
+ ${box(9,'Misconceptions (bigger means more often)',mis.length?`<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">${mis.map(([m,n],i)=>{const d=Math.min(190,95+n*12);return`<div class="pop" style="width:${d}px;height:${d}px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:12px;background:linear-gradient(140deg,${i?'#8b19c9,#1b137a':'#ff1d5e,#14167a'});box-shadow:0 0 20px ${i?'#4338ff':'#ff2d6f'}88"><b style="font-size:24px">${n}</b>${esc(m)}</div>`}).join('')}</div>`:'<p class="sub">None recorded.</p>')}
+ ${box(6,'Confidence against being right',conf.map(c=>`<p>${c.c}: <b>${R(c.v)}</b> right <span class="sub">(${c.n} answers)</span></p>${bar(c.v)}`).join(''))}
+ ${box(6,'By question',slides.map(sl=>{const a=ans.filter(x=>num(x.slide)===sl),v=pc(a.filter(x=>x.correct).length,a.length);return`<p>Question ${sl}: <b>${R(v)}</b></p>${bar(v)}`}).join('')||'<p class="sub">No answer detail in this file.</p>')}
+ ${box(12,'Every pupil on this board',table(['Pupil','Correct','Sure but wrong','Voted again','Checks right','Misconceptions'],[...S].sort((a,c)=>num(a.percent_correct)-num(c.percent_correct)).map(s=>`<tr><td>${esc(label(s.name))}</td><td>${s.percent_correct==null?'–':R(num(s.percent_correct))}${bar(num(s.percent_correct))}</td><td>${num(s.sure_but_wrong)}</td><td>${num(s.voted_again)}</td><td>${num(s.checks_right)}/${num(s.checks)}</td><td>${arr(s.misconceptions).map(m=>esc(m.misconception)).join('; ')}</td></tr>`)))}</div>`};
 
-  // Student card: everything about one hand-in
-  function open(r) {
-    var s = r.summary || {}, f = r.follow_up, rv = r.personal_review;
-    var li = function (xs) { return xs && xs.length ? '<ul>' + xs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '<p class="muted">None stood out.</p>'; };
-    $("dlg-in").innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><h3>' + esc(r.student.name) + ' · ' + esc(r.student.group) + '</h3><p class="muted" style="margin:2px 0 0">' + esc(r.homework.title) + ' · ' + esc(new Date(r.completed_at || r.submitted_at).toLocaleString("en-GB")) + '</p></div><button type="button" id="dlg-x">Close</button></div>' +
-      '<div class="tiles" style="margin-top:14px">' + [["Score", r.score + "/" + r.homework.total_marks + " (" + r.percent + "%)"], ["Follow-up", f ? f.awarded + "/" + f.max_marks + (f.kind !== "stretch" ? " · " + f.gap_closed : " · stretch") : "none"], ["Time", r.minutes_taken == null ? "?" : r.minutes_taken + " min"], ["Review", rv ? rv.remembered + "/" + rv.of : "–"]]
-        .map(function (t) { return '<div class="tile"><div class="l">' + t[0] + '</div><div class="v" style="font-size:1.2rem">' + esc(t[1]) + '</div></div>'; }).join("") + '</div>' +
-      (s.summary ? '<p><b>' + esc(s.summary) + '</b></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><b style="color:var(--ok)">Strengths</b>' + li(s.strengths) + '</div><div><b style="color:#b45309">To work on</b>' + li(s.weaknesses) + '</div></div><p><b>Next step:</b> ' + esc(s.next_step) + '</p>' : '') +
-      '<p class="muted">Left the page ' + (r.left_page_count || 0) + '× · paste tries ' + (r.pastes_total || 0) + ' · assistive tools ' + (r.accessibility_tools_used ? "used" : "not used") + '</p>' +
-      r.questions.map(function (q) {
-        return '<div class="qa"><b>Q' + esc(q.number) + '</b> <span style="color:' + col(q.max_marks ? q.awarded / q.max_marks : 0) + ';font-weight:700">' + q.awarded + '/' + q.max_marks + '</span> <span class="muted">' + esc(q.marked_by) + (q.markers && q.markers.length ? ' · markers ' + esc(q.markers.map(function (m) { return m.marks; }).join(", ")) : '') + ' · ' + Math.round((q.seconds_on_question || 0) / 60) + ' min' + (q.pastes ? ' · tried to paste ' + q.pastes + '×' : '') + '</span>' +
-          '<div>' + esc(q.question) + '</div><pre>' + (esc(q.student_answer) || '<i>blank</i>') + '</pre><div class="muted">' + esc(q.feedback) + '</div></div>';
-      }).join("") +
-      (f ? '<div class="qa"><b>' + (f.kind === "stretch" ? "Stretch" : "Follow-up on Q" + esc(f.question_number)) + '</b> ' + f.awarded + '/' + f.max_marks + ' <span class="muted">set by ' + esc(f.set_by) + '</span><div>' + esc(f.task) + '</div><pre>' + esc(f.student_answer) + '</pre><div class="muted">' + esc(f.feedback) + '</div></div>' : '') +
-      (rv ? '<div class="qa"><b>Personal review</b> ' + rv.remembered + '/' + rv.of + rv.questions.map(function (q) { return '<div>' + esc(q.question) + ' · ' + q.awarded + '/' + q.max_marks + '</div>'; }).join("") + '</div>' : '');
-    $("dlg").showModal();
-    $("dlg-x").addEventListener("click", function () { $("dlg").close(); });
-  }
-  $("dlg").addEventListener("click", function (e) { if (e.target === $("dlg")) $("dlg").close(); });
+V.actions=()=>{const P=M.pupils,list=(title,items,c)=>box(6,title,items.length?items.map(x=>`<p>${x}</p>`).join(''):'<p class="sub">Nothing to do.</p>'),n=h=>who(M.by.get(h.key));
+ const priority=[...P].map(p=>({p,score:(p.now<40?3:p.now<55?1:0)+(p.change<=-8?2:0)+Math.min(3,p.missing.length)+(p.atl>2?1:0)+(p.target&&rank(p.grade,p.group)<rank(p.target,p.group)?1:0)})).filter(x=>x.score>=3).sort((a,b)=>b.score-a.score);
+ const reteach=[...M.questions].sort((a,b)=>a.v-b.v).slice(0,5);
+ return head('Needs you','What to do this week, in order.','Action list')+`<div class="grid">
+ ${list('Speak to these pupils first',priority.map(({p})=>`${who(p)} <span class="sub">${[p.now<55?R(p.now):'',p.change<=-8?'slipping':'',p.missing.length?p.missing.length+' missing':'',p.atl>2?'attitude '+p.atl:''].filter(Boolean).join(' · ')}</span>`))}
+ ${list('Reteach these',reteach.map(q=>`<a class="go" data-q="${esc(q.k)}">${esc(q.title)} Q${esc(q.n)}</a> <span class="sub">${R(q.v)} · ${esc(short(q.text,70))}</span>`))}
+ ${list('Asked you a question',M.hs.flatMap(h=>arr(h.lesson?.asked_teacher).map(a=>`${n(h)}, ${esc(h.title)} Q${num(a.q)}: ${esc(ui.hide?hideNames(str(a.text)):a.text)}${a.reply?` <span class="sub">replied</span>`:''}`)))}
+ ${list('Marking to check',M.hs.filter(h=>h.mod||h.check).map(h=>`${n(h)} <span class="sub">${esc(h.title)}: ${h.mod?'moderate':'not marked automatically'}</span>`))}
+ ${list('Gap still open after follow-up',M.hs.filter(h=>h.follow?.gap_closed==='no').slice(-12).map(h=>`${n(h)} <span class="sub">${esc(h.title)}: ${esc(h.follow.task)}</span>`))}
+ ${list('Worth praising',P.filter(p=>p.change>=8||p.atl===1).map(p=>`${who(p)} <span class="sub">${p.atl===1?'going above and beyond':'up '+Math.round(p.change)+' points'}</span>`))}</div>`};
 
-  $("csv").addEventListener("click", function () {
-    var rs = rows(), cell = function (v) { var s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    var head = ["Name", "Group", "Score", "Out of", "Percent", "Follow-up", "Follow-up out of", "Gap closed", "Minutes", "Paste tries", "Left page", "Review remembered", "Review of", "Assistive tools", "To moderate", "Summary", "Strengths", "To work on", "Next step"];
-    var lines = [head.map(cell).join(",")].concat(rs.map(function (r) {
-      var f = r.follow_up, rv = r.personal_review, s = r.summary || {};
-      return [r.student.name, r.student.group, r.score, r.homework.total_marks, r.percent, f ? f.awarded : "", f ? f.max_marks : "", f ? f.gap_closed : "", r.minutes_taken, r.pastes_total || 0, r.left_page_count || 0,
-        rv ? rv.remembered : "", rv ? rv.of : "", r.accessibility_tools_used ? "yes" : "no", needs(r).mod.length, s.summary, (s.strengths || []).join("; "), (s.weaknesses || []).join("; "), s.next_step].map(cell).join(",");
-    }));
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }));
-    a.download = (rs[0] ? rs[0].homework.title.replace(/[^\w-]+/g, "_") : "homework") + "_class_summary.csv"; a.click();
-  });
-})();
-</script>
-</body>
-</html>
+V.report=()=>{const groups=M.groups.filter(g=>ui.group==='All'||g===ui.group);
+ return `<div class="noprint"><button data-do="print">Print or save as PDF</button> <button data-do="hide">${ui.hide?'Show names':'Hide names'}</button></div>`+head('Department report',`${new Date().toLocaleDateString('en-GB',{dateStyle:'long'})} · ${M.pupils.length} pupils · ${M.hs.length} hand-ins`,'For SLT')+
+ `<div class="grid">${box(12,'Classes side by side',table(['Class','Pupils','Average','Hand-in rate','Secure','Need help','Objectives met','Avg attitude'],groups.map(g=>{const P=M.pupils.filter(p=>p.group===g),hs=M.hs.filter(h=>h.group===g),o=hs.flatMap(h=>arr(h.lesson?.objectives));return`<tr><td>${esc(g)}</td><td>${P.length}</td><td>${R(avg(hs.map(h=>h.pct)))}${bar(avg(hs.map(h=>h.pct)))}</td><td>${R(pc(hs.length,sum(P.map(p=>p.set))))}</td><td>${P.filter(p=>p.now>=70).length}</td><td>${P.filter(p=>p.now<40).length}</td><td>${R(pc(o.filter(x=>x.status==='met').length,o.length))}</td><td>${P.length?avg(P.map(p=>p.atl)).toFixed(1):'–'}</td></tr>`})))}
+ ${groups.map(g=>{const P=M.pupils.filter(p=>p.group===g),gs=[...ladder(g).map(x=>x[0]),'U'],c=gs.map(x=>P.filter(p=>(p.judge||p.grade)===x).length),mx=Math.max(1,...c);return box(6,`${g} predicted grades`,svg(600,200,gs.map((x,i)=>{const w=600/gs.length;return`<rect class="pop" x="${i*w+6}" y="${170-c[i]/mx*140}" width="${w-12}" height="${c[i]/mx*140}" rx="8" fill="#7c3aed"/>${T(i*w+w/2,190,x,14)}${c[i]?T(i*w+w/2,162-c[i]/mx*140,c[i],13):''}`}).join(''))+'<p class="sub">Your grade where you have set one, otherwise the estimate from homework.</p>')}).join('')}
+ ${box(12,'Strengths, weaknesses, opportunities, threats',swotHTML(swotClass()))}
+ ${box(12,'Topic performance',table(['Topic','Average','Under 40%'],M.topics.map(t=>`<tr><td>${esc(t.title)}</td><td>${R(t.v)}${bar(t.v)}</td><td>${t.hs.filter(h=>h.pct<40).length}</td></tr>`)))}</div>`};
+
+V.settings=()=>{const b=store.bounds||DEFAULT_BOUNDS;
+ return head('Settings','Grade boundaries are starting points. Change them to match your own past-paper boundaries.','Settings')+`<div class="grid">${[['gcse','GCSE (9 to 1)'],['alevel','A level (A* to E)']].map(([k,l])=>box(6,l,table(['Grade','Lowest %'],Object.entries(b[k]).sort((a,c)=>c[1]-a[1]).map(([g,v])=>`<tr><td>${esc(g)}</td><td><input type="number" min="0" max="100" data-bound="${k}|${esc(g)}" value="${num(v)}"></td></tr>`)))).join('')}
+ ${box(12,'Your data',`<p>Everything stays in this browser. Nothing is sent anywhere.</p><button data-do="csv">Export pupil summary (CSV)</button> <button data-do="wipe">Clear all data (end of year)</button>`)}</div>`};
+/* ---------- linked folder (Chrome and Edge on a computer): read new JSON files from e.g. a OneDrive folder ---------- */
+let folder=null;
+const canLink=!!window.showDirectoryPicker;
+const kv=(mode,fn)=>new Promise(res=>{if(!db)return res(null);const q=fn(db.transaction('s',mode).objectStore('s'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)});
+async function readDir(dir,n,depth=0){for await(const h of dir.values()){
+ if(h.kind==='directory'){if(depth<3)await readDir(h,n,depth+1)}
+ else if(/\.json$/i.test(h.name)){try{const j=JSON.parse(await(await h.getFile()).text());
+   if(j?.format==='abity-class-file-v1')continue; /* a saved backup must not overwrite newer grades */
+   ingestAny(j,n)}catch(_){n.bad++}}}}
+async function scanFolder(ask){if(!folder)return;
+ try{let ok=await folder.queryPermission({mode:'read'});if(ok!=='granted'&&ask)ok=await folder.requestPermission({mode:'read'});
+  if(ok!=='granted'){msg=`Press Read folder to check "${folder.name}" for new files.`;return render()}
+  const n={ok:0,dup:0,bad:0};await readDir(folder,n);if(n.ok){demo=null;persist()}
+  msg=`"${folder.name}": ${n.ok} new`+(n.bad?`, ${n.bad} not recognised`:'')}
+ catch(e){msg='Could not read the folder. Press Link folder and choose it again.'}
+ render()}
+async function linkFolder(){try{folder=await showDirectoryPicker({id:'abity-results'})}catch(e){return}
+ await kv('readwrite',s=>s.put(folder,'folder'));await scanFolder(true)}
+async function unlinkFolder(){folder=null;await kv('readwrite',s=>s.delete('folder'));msg='Folder unlinked.';render()}
+const PAGES=[['overview','Overview'],['pupils','Pupils'],['pupil','Pupil report'],['topics','Topics'],['questions','Questions'],['objectives','Objectives'],['attitude','Attitude'],['effort','Hand-ins'],['boards','Boards'],['actions','Needs you'],['report','SLT report'],['settings','Settings']];
+const $=id=>document.getElementById(id);let msg='';
+function render(top){
+ build();
+ $('nav').innerHTML=`<span class="brand">Class Intelligence</span>`+PAGES.map(([k,l])=>`<a data-page="${k}" class="${ui.page===k?'on':''}">${l}</a>`).join('');
+ $('tools').innerHTML=`<select id="group"><option value="All">All classes</option>${M.groups.map(g=>`<option ${g===ui.group?'selected':''}>${esc(g)}</option>`).join('')}</select>${[['All','All time'],['Last4','Last 4'],['Latest','Latest']].map(([k,l])=>`<button data-range="${k}" class="${ui.range===k?'on':''}">${l}</button>`).join('')}<button class="blue" data-do="add">Add this week's files</button>${canLink?(folder?`<button data-do="scan" title="${esc(folder.name)}">Read folder</button><button data-do="unlink">Unlink</button>`:'<button data-do="link">Link folder</button>'):''}<button data-do="save">Save class file</button><button data-do="hide">${ui.hide?'Show names':'Hide names'}</button><button data-do="demo">${demo?'Close demo':'Demo'}</button><span style="color:#fbbf24">${demo?'DEMO: made-up pupils':''}</span><span class="sub">${esc(msg)}</span>`;
+ $('main').innerHTML=!M.all.length&&ui.page!=='settings'?head('Nothing loaded yet',"Press Add this week's files, or Demo to look around."):V[ui.page]();
+ if(top)scrollTo(0,0)}
+const go=page=>{ui.page=page;render(true)};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
+const ACTIONS={link:linkFolder,scan:()=>scanFolder(true),unlink:unlinkFolder,add:()=>$('files').click(),print:()=>{document.querySelectorAll('details').forEach(d=>d.open=false);print()},hide:()=>{ui.hide=!ui.hide;render()},
+ demo:()=>{demo=demo?null:makeDemo();ui.group='All';ui.pupil=ui.topic=ui.q=ui.board=null;msg='';render(true)},
+ save:()=>download('class-file-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'abity-class-file-v1',hand:Object.values(store.hand),boards:Object.values(store.boards),...Object.fromEntries(MAPS.map(k=>[k,store[k]])),bounds:store.bounds})),
+ csv:()=>{const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};download('pupil-summary.csv','\ufeff'+[['Pupil','Class','Recent %','Change','Estimate','Target','Teacher grade','Attitude','Handed in','Set'],...M.pupils.map(p=>[p.label,p.group,Math.round(p.now),Math.round(p.change),p.grade,p.target,p.judge,p.atl,p.hs.length,p.set])].map(r=>r.map(cell).join(',')).join('\r\n'))},
+ wipe:()=>{if(demo){msg='Close the demo first.';return render()}if(confirm('Delete every hand-in, board, grade and name merge from this browser? Save a class file first if you want a copy.')){store={hand:{},boards:{},alias:{},targets:{},judge:{},atl:{},bounds:store.bounds};persist();unlinkFolder();msg='Cleared.';render(true)}}};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pupil],[data-topic],[data-q],[data-page],[data-do],[data-range],[data-qsort],[data-board]');if(!el)return;const d=el.dataset;
+ if(d.do)return ACTIONS[d.do]();if(d.range){ui.range=d.range;return render()}if(d.qsort){ui.qsort=d.qsort;return render()}if(d.board){ui.board=+d.board;return render()}
+ if(d.pupil){ui.pupil=d.pupil;return go('pupil')}if(d.topic){ui.topic=d.topic;return go('topics')}if(d.q){ui.q=d.q;return go('questions')}if(d.page)go(d.page)});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='group'){ui.group=t.value;ui.board=null;render()}
+ else if(t.id==='pick'){ui.pupil=t.value;render(true)}
+ else if(t.dataset.set){const m=demo||store;if(t.value)m[t.dataset.set][ui.pupil]=t.value;else delete m[t.dataset.set][ui.pupil];persist();render()}
+ else if(t.id==='alias'&&t.value){const p=M.by.get(ui.pupil);if(!confirm(`Treat "${p.name}" as "${t.value}" from now on?`))return;
+   const to=t.value;M.all.filter(h=>h.group===p.group&&h.name===p.name).forEach(h=>store.alias[h.raw+'|'+p.group]=to);for(const k in store.alias)if(k.endsWith('|'+p.group)&&store.alias[k]===p.name)store.alias[k]=to;persist();ui.pupil=to+'|'+p.group;render()}
+ else if(t.dataset.bound){const[k,g]=t.dataset.bound.split('|');store.bounds=store.bounds||JSON.parse(JSON.stringify(DEFAULT_BOUNDS));store.bounds[k][g]=Math.max(0,Math.min(100,num(t.value)));persist();render()}
+ else if(t.id==='files'){const n={ok:0,dup:0,bad:0};for(const f of t.files){try{ingestAny(JSON.parse(await f.text()),n)}catch(_){n.bad++}}t.value='';demo=null;persist();msg=`Added ${n.ok}`+(n.dup?`, ${n.dup} already held`:'')+(n.bad?`, ${n.bad} not recognised`:'');render()}});
+document.addEventListener('input',e=>{if(e.target.id==='find'){ui.find=e.target.value;const at=e.target.selectionStart;render();const f=$('find');f.focus();f.setSelectionRange(at,at)}});
+load().then(async()=>{folder=canLink?await kv('readonly',s=>s.get('folder')):null;if(!folder&&!Object.keys(store.hand).length)demo=makeDemo();render();await scanFolder(false)});
+</script></body></html>

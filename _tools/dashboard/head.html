@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class Intelligence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,Arial,sans-serif;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:#1b1c33;display:flex;flex-wrap:wrap;align-items:center;padding:0 18px}
+nav .brand{font-weight:700;margin-right:18px;padding:12px 0}
+nav a{padding:13px 11px 10px;cursor:pointer;border-bottom:3px solid transparent;opacity:.85}
+nav a.on{border-color:#2f6bff;opacity:1}
+#tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px;background:#0b0c17;align-items:center}
+button,select,input{font:inherit;color:#fff;background:#0d1330;border:1px solid #26305e;border-radius:8px;padding:5px 11px}
+button{cursor:pointer}button.on{background:#fff;color:#000}button.blue{background:#1740ff;border-color:#1740ff;border-radius:20px}
+main{max-width:1500px;margin:0 auto;padding:18px}
+h1{font-size:clamp(28px,4vw,46px);font-weight:400;margin:4px 0 2px}h2{font-weight:500;font-size:19px;margin:0 0 10px}
+.sub{color:#9aa3c7}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr);margin-top:14px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c9{grid-column:span 9}.c12{grid-column:span 12}
+@media(max-width:900px){.c3,.c4,.c6,.c8,.c9{grid-column:span 12}}
+.box{background:#090b16;border:1px solid #171b33;border-radius:18px;padding:16px;min-width:0;overflow-x:auto}
+.kpi{border-radius:18px;padding:16px;min-width:0;background:linear-gradient(215deg,#1740ff,#b136c8);box-shadow:0 0 30px #5b3bff44}
+.pink{background:linear-gradient(150deg,#f472d0,#ff5f7e);box-shadow:0 0 34px #ff5f8e55}
+.teal{background:linear-gradient(140deg,#0e7490,#22d3ee);box-shadow:0 0 30px #22d3ee33}
+.white{background:#fff;color:#111}
+.kpi b{display:block;font-size:32px;font-weight:500}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #1a1f3a;vertical-align:top}
+th{color:#9aa3c7;font-weight:500;font-size:12px}
+.go{cursor:pointer}.go:hover{background:#111634}
+.tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;background:#1b2147;margin:2px}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.swot{grid-template-columns:1fr}}
+.swot div{border-radius:14px;padding:12px;border:1px solid}
+.swot h3{margin:0 0 6px;font-size:15px}.swot ul{margin:0;padding-left:18px}
+details{border-bottom:1px solid #1a1f3a;padding:7px 0}summary{cursor:pointer}
+.ans{background:#0f1328;border-radius:10px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+svg{display:block;max-width:100%}svg text{fill:#fff;font-family:inherit}
+.node{cursor:pointer}.node:hover{filter:brightness(1.45)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1) backwards;transform-box:fill-box;transform-origin:center}@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.spin{animation:spin 90s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes spin{to{transform:rotate(360deg)}}
+@media print{body,.box{background:#fff;color:#000;border-color:#ccc}nav,#tools,.noprint{display:none!important}svg text{fill:#000}svg .onfill{fill:#fff}.box{break-inside:avoid}.sub,th{color:#444}.ans{background:#f3f4f6}}
+</style></head><body>
+<nav id="nav"></nav>
+<div id="tools"></div>
+<main id="main"></main>
