@@ -287,7 +287,8 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
     if (!HW) return;
     var all = [].concat.apply([], HW.hw.sections.map(function (s) { return s.questions; }));
     var n = all.filter(function (x) { return String(S.answers[x.id] || "").trim(); }).length;
-    $("prog-txt").textContent = n + " of " + all.length + " answered";
+    var left = all.length - n;
+    $("prog-txt").textContent = n && left && left <= 3 ? "Only " + left + " to go" : n + " of " + all.length + " answered";
     $("prog-bar").style.width = (all.length ? 100 * n / all.length : 0) + "%";
   }
   $("to-submit").addEventListener("click", function () { $("submit-box").scrollIntoView({ behavior: "smooth", block: "center" }); });

@@ -233,3 +233,5 @@ main[style*="hidden"]::before{content:"";visibility:visible;display:block;height
 @keyframes shimmer{to{background-position:-200% 0,0 0}}
 @media (prefers-reduced-motion:reduce){.prog .bar.full,main::before{animation:none}}
 html.a11y-still .prog .bar.full,html.a11y-still main::before{animation:none}
+
+.carryon{display:block;margin:0 0 16px}

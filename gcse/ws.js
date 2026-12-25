@@ -107,6 +107,14 @@
   });
   if (D.exemplars) html = exemplarsHTML(D.exemplars) + html;
   $("ws").innerHTML = html;
+  // Zeigarnik: coming back to a part-done sheet, one tap goes to the first unfinished question
+  (function () {
+    var next = all.filter(function (q) { return !(S.r[q.id] && S.r[q.id].final); })[0];
+    if (!next || !all.some(function (q) { return S.r[q.id]; })) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn carryon"; b.textContent = "Carry on at question " + next.num + " ↓";
+    b.onclick = function () { $("box-" + next.id).scrollIntoView({ behavior: "smooth", block: "center" }); b.remove(); };
+    $("ws").before(b);
+  })();
   function exemplarsHTML(ex) {
     var KIND = { k: ["Knowledge and explanation", "hk"], e: ["Evaluation", "he"], l: ["Link to another topic", "hl"], w: ["Loses marks", "hw"] };
     var key = '<div class="exkey">' + Object.keys(KIND).map(function (k) { return '<span class="' + KIND[k][1] + '">' + KIND[k][0] + '</span>'; }).join("") + '</div>';
@@ -613,7 +621,8 @@
   function progress() {
     objMail();
     var done = all.filter(function (q) { return S.r[q.id] && S.r[q.id].final; }).length;
-    $("pg-t").textContent = done + " of " + all.length + " done";
+    var left = all.length - done;   // goal gradient: count down near the finish
+    $("pg-t").textContent = done && left && left <= 3 ? "Only " + left + " to go" : done + " of " + all.length + " done";
     if (DIFF) {
       objStatus().forEach(function (st, k) { var el = $("obs-" + (k + 1)); if (el) { el.textContent = st === 2 ? "✓ Done" : st === 1 ? "✓ With help" : ""; el.className = "ob-s s" + st; } });
       live(true);
@@ -629,8 +638,10 @@
     var done = all.every(function (q) { return S.r[q.id] && S.r[q.id].final; });
     if (!done) { el.innerHTML = '<p class="note" style="margin:0">Your score appears here when every question is checked. You can improve a written or code answer and check it again, up to ' + CHECKS + ' times.</p>'; return; }
     try { localStorage.setItem("abity-gcse-done-" + D.slug, String(got) + "/" + tot); } catch (e) {}
+    var best = Object.keys(by).sort(function (a, b) { return by[b][0] / by[b][1] - by[a][0] / by[a][1]; })[0];   // peak-end: finish on a strength
     el.innerHTML = '<h2 style="margin-bottom:8px">Worksheet complete</h2><div class="big">' + got + ' / ' + tot + '</div>' +
       '<div class="grid">' + Object.keys(by).map(function (k) { return '<div><small>' + esc((STAGES[k] || [k])[0]) + '</small><b>' + by[k][0] + ' / ' + by[k][1] + '</b></div>'; }).join("") + '</div>' +
+      (by[best][0] * 2 >= by[best][1] ? '<p><b>Your strongest section: ' + esc((STAGES[best] || [best])[0]) + '.</b></p>' : "") +
       '<p class="note">Your teacher sees your work when you hand it in.</p>';
     handin();
   }

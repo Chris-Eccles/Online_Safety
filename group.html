@@ -83,6 +83,7 @@ body.course .board-hero.live .dot{background:#FFD447}
     return '<li class="k-' + kind + (done ? " done" : "") + '"><span class="tick" aria-hidden="true">' + (done ? "✓" : "") + '</span><span class="what"><span class="kind">' + names[kind] + '</span><b>' + esc(title) + '</b><small>' + esc(sub) + (done ? '<span class="sr"> (done)</span>' : "") + '</small></span>' +
       (shut ? '<span class="go-b shut">Opens in class</span>' : '<a class="go-b" href="' + esc(href) + '" aria-label="' + esc(label + " " + names[kind].toLowerCase() + ": " + title) + '">' + esc(label) + '</a>') + '</li>';
   }
+  function wsBegun(id) { try { return Object.keys(JSON.parse(store("abity-gcse-ws-" + id) || "{}").r || {}).length > 0; } catch (e) { return false; } }
   function hwItem(h) { var d = hwDone(h); return item("hw", h.title, d ? "Handed in" : h.total + " marks", "/hw/" + h.code, d, d ? "View" : "Start"); }
   // What was switched on in the last 8 days (so a Friday prep is still there the next Friday)
   function recent(at) { return !!at && Date.now() - Date.parse(at) < 8 * 864e5; }
@@ -92,7 +93,7 @@ body.course .board-hero.live .dot{background:#FFD447}
     lessons.forEach(function (x) {
       var sub = "Lesson " + x.l.lesson + " · " + x.l.topic;
       if (x.prep) { var p = prepPct(x.id), ok = p >= 75; add(item("prep", x.l.focus, ok ? sub : p ? p + "% done" : sub, "/gcse/" + x.id, ok, ok ? "Look again" : p ? "Carry on" : "Start"), ok); }
-      if (x.ws) add(item("ws", x.l.focus, x.done ? "Score " + x.done : sub, "/gcse/ws/" + x.id, !!x.done, x.done ? "Look again" : "Start"), !!x.done);
+      if (x.ws) add(item("ws", x.l.focus, x.done ? "Score " + x.done : sub, "/gcse/ws/" + x.id, !!x.done, x.done ? "Look again" : wsBegun(x.id) ? "Carry on" : "Start"), !!x.done);
       else if (x.hasWs) rows += item("ws", x.l.focus, sub, "", false, "", true);
     });
     hw.forEach(function (h) { add(hwItem(h), hwDone(h)); });
