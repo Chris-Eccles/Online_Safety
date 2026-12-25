@@ -619,6 +619,7 @@
       live(true);
     }
     $("pg").style.width = (100 * done / all.length) + "%";
+    $("pg").parentNode.classList.toggle("full", done === all.length);
     summary();
   }
   function summary() {
