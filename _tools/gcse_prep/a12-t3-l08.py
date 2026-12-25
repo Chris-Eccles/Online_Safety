@@ -7,6 +7,7 @@
 # complement and fixed point; L7 representation. Every value is worked out by labcheck.fp_is.
 from labcheck import fp_is
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l08.mp4?v=1"
 SPEC = "AQA 7517 4.5.4.8 Normalisation of floating point form"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 8"
 MINUTES = 10

@@ -6,6 +6,7 @@
 # but not swapping the operator; missing a last De Morgan step at the end, ¬A·¬C to ¬(A + C) (June 2025 13 report).
 # Interleaving (SoW): NAND and NOR gates from Term 1. Notation: ¬ for NOT, · for AND.
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l05.mp4?v=1"
 SPEC = "AQA 7517 4.6.5.1 Using Boolean algebra"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 5"
 MINUTES = 9

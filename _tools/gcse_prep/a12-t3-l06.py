@@ -6,6 +6,7 @@
 # NOTs over different parts cancelled (2023); missing the final De Morgan step or the XOR (2024, 2025); jumps too big to
 # earn method marks (2025). Interleaving (SoW): truth tables and gate circuits from Term 1. Notation: ¬ NOT, · AND, ⊕ XOR.
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l06.mp4?v=1"
 SPEC = "AQA 7517 4.6.5.1 Using Boolean algebra"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 6"
 MINUTES = 10
