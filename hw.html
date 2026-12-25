@@ -356,7 +356,7 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
     var stop = marking("handin");
     fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY },
       body: JSON.stringify({ code: code, token: tok(), name: name, group: group, answers: mainAnswers(), review: reviewPayload(),
-        meta: { started: S.started, pastes: S.pastes, seconds: S.seconds, away: S.away, assist: !!(S.assist || window.hwAssist), code: codeChecks() } }) })
+        meta: { started: S.started, pastes: S.pastes, seconds: S.seconds, away: S.away, assist: !!(S.assist || window.hwAssist), code: codeChecks(), reflection: window.abityReflect && abityReflect() } }) })
       .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }); })
       .then(function (x) {
         stop();
@@ -458,7 +458,7 @@ html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(
       var stop = marking("followup");
       fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY },
         body: JSON.stringify({ action: "followup", code: code, token: tok(), name: Abity.nameCase(S.name || ""), group: S.group, pending: r.pending, secret: r.secret,
-          answer: ans, meta: { seconds: S.fuSeconds || 0, pastes: S.fuPastes || 0 } }) })
+          answer: ans, meta: { seconds: S.fuSeconds || 0, pastes: S.fuPastes || 0, reflection: window.abityReflect && abityReflect() } }) })
         .then(function (res) { return res.json().then(function (b) { return { status: res.status, body: b }; }); })
         .then(function (x) {
           stop();

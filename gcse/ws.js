@@ -655,7 +655,7 @@
         '<p><button class="btn" id="fu-go"' + (h.busy ? " disabled" : "") + '>' + (h.busy ? "Sending…" : "Send it and hand in") + '</button></p><p class="note" id="hi-note">Your work is handed in when you send this.</p>';
       $("fu-ans").oninput = function () { h.fuAns = this.value; save(); };
       $("fu-go").onclick = function () { if (!String(h.fuAns || "").trim()) return ($("hi-note").textContent = "Answer the task first.");
-        send({ action: "followup", pending: h.pending, secret: h.secret, answer: h.fuAns, meta: { pastes: 0, seconds: 0 } }); };
+        send({ action: "followup", pending: h.pending, secret: h.secret, answer: h.fuAns, meta: { pastes: 0, seconds: 0, reflection: window.abityReflect && abityReflect() } }); };
       return;
     }
     var again = h.stage === "done";
@@ -671,7 +671,7 @@
       var diff = DIFF ? { help: liveState().help,
         obj: D.objectives.map(function (o, k) { return { t: o, qs: all.filter(function (q) { return q.core === k + 1; }).map(function (q) { return q.num; }) }; }),
         asks: ASKS.map(function (a) { return { q: a.q, text: a.text, reply: a.reply || (a.status === "coming" ? "(came over)" : "") }; }) } : null;
-      send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, pastes: S.meta.pastes || {}, assist: document.documentElement.classList.contains("a11y-assist"), code: code, diff: diff } });
+      send({ answers: answers, matches: matches, meta: { started: S.meta.started, away: S.meta.away, pastes: S.meta.pastes || {}, assist: document.documentElement.classList.contains("a11y-assist"), code: code, diff: diff, reflection: window.abityReflect && abityReflect() } });
     };
   }
   function send(extra) {

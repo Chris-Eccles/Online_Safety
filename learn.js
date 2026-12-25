@@ -2,7 +2,7 @@
    1. Three quick questions from earlier lessons (worksheets and preps).
    2. A worked answer before the first written question (worksheets).
    3. A confidence rating and "next time I will" line at the end, shown again on the next piece of work.
-   None of it is marked or sent anywhere, so mark banks and hand-ins are unchanged. */
+   None of it is marked. The reflection on a worksheet or homework goes to the teacher with the hand-in. */
 (function () {
   "use strict";
   var p = location.pathname.replace(/\.html$/, "");
@@ -52,6 +52,8 @@
   function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var KEY = "abity-learn-" + kind + "-" + slug, S = get(KEY) || { r: {} };
+
+  window.abityReflect = function () { return { confidence: S.conf, next: S.next || "" }; };
 
   var css = el("style", "", ".lrn{border:1.5px solid rgba(100,116,139,.35);border-radius:14px;padding:14px 16px;margin:16px 0;text-align:left}.lrn h3{margin:0 0 4px;font-size:1.05em}.lrn p{margin:6px 0}.lrn ol{margin:8px 0;padding-left:22px}.lrn li{margin:8px 0}.lrn button{font:inherit;cursor:pointer;border:1.5px solid rgba(100,116,139,.45);background:none;color:inherit;border-radius:999px;padding:5px 14px;margin:4px 6px 0 0;min-height:36px}.lrn button[aria-pressed=true]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.lrn textarea,.lrn input{font:inherit;width:100%;box-sizing:border-box;border:1.5px solid rgba(100,116,139,.45);border-radius:10px;padding:9px;background:none;color:inherit}.lrn .ans{display:block;margin-top:4px}.lrn .ans b{display:block}.lrn .why{opacity:.8;font-size:.93em}");
   document.head.appendChild(css);
@@ -103,6 +105,7 @@
     inp.type = "text"; inp.maxLength = 160; inp.value = S.next || ""; inp.placeholder = "e.g. show each step of my working";
     inp.oninput = function () { S.next = inp.value; set(KEY, S); if (inp.value.trim()) set("abity-next", { text: inp.value.trim(), from: KEY }); };
     label.appendChild(inp); box.appendChild(row); box.appendChild(label);
+    if (kind !== "prep") box.appendChild(el("p", "why", "Your teacher sees these two answers when you hand in."));
     return box;
   }
 

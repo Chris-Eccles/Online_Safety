@@ -371,7 +371,14 @@ function csvCell(v: unknown) {
 }
 
 type Pending = { results: R[]; score: number; aiFailed: boolean; moderation?: boolean; started: number | null; firstAt: string; away: number;
-  assist: boolean; fu: FU | null; diff?: Diff | null; resub?: boolean; review?: { code: string; title: string; results: R[] } | null };
+  assist: boolean; fu: FU | null; diff?: Diff | null; refl?: Refl | null; resub?: boolean; review?: { code: string; title: string; results: R[] } | null };
+
+// The pupil's own reflection (confidence 0 to 2 and a "next time I will" line). Shown to the teacher, never marked or sent to the AI.
+type Refl = { confidence: string | null; next_time: string };
+const cleanRefl = (x: any): Refl | null => {
+  const confidence = ["Not yet", "Getting there", "Confident"][x?.confidence as number] ?? null, next_time = clip(x?.next, 160).trim();
+  return confidence || next_time ? { confidence, next_time } : null;
+};
 
 const publicResults = (results: R[]) => results.map(r => ({ id: r.id, num: r.num, marks: r.marks, awarded: r.awarded, feedback: r.feedback, by: r.by }));
 
@@ -440,6 +447,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
     left_page_count: p.away, accessibility_tools_used: p.assist, pastes_total: pastes,
     score, percent: pct, needs_checking: needs, needs_moderation: toModerate.length > 0, sections: bySection,
     summary: card,
+    reflection: p.refl || null,
     marking: { method: "One AI marker (Gemma 4 26B); anything it couldn't mark is flagged for the teacher", models: MARKERS.map(short),
       neurons_this_request: Math.round(hw._usage?.neurons || 0), ai_limit_reached: !!hw._aiOff },
     questions: results.map(r => ({ number: r.num, id: r.id, section: r.section, type: r.type, question: r.question, max_marks: r.marks,
@@ -491,6 +499,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
       <td style="vertical-align:top;width:50%;padding-right:10px"><b style="color:#15803d">Strengths</b>${li(card.strengths)}</td>
       <td style="vertical-align:top;width:50%"><b style="color:#b45309">To work on</b>${li(card.weaknesses)}</td></tr></table>
     <p style="margin:10px 0"><b>Next step:</b> ${esc(card.next_step)}</p>
+    ${p.refl ? `<div style="margin:0 0 10px;padding:8px 12px;background:#EDF2F8;border-radius:8px"><b>In their words</b><br>Confidence: ${p.refl.confidence || "not chosen"}${p.refl.next_time ? `<br>Next time I will: ${esc(p.refl.next_time)}` : ""}</div>` : ""}
     <table style="width:100%;font-size:13px;margin:6px 0 12px">${secRows}</table>
     <p style="margin:0 0 12px;font-size:13px;color:#475569">Paste tries (blocked unless assistive tools on): ${pastes} · Assistive tools: ${p.assist ? "used" : "not used"} · Marked by one AI marker (Gemma 4)</p>
     ${objs ? `<div style="margin:0 0 12px"><b>Lesson objectives</b><ul style="margin:4px 0 0;padding-left:18px">${objs.map(o =>
@@ -621,6 +630,7 @@ async function handle(req: Request, box: any): Promise<Response> {
     const answer = clip(b.answer, MAX_ANSWER);
     if (!answer.trim()) return reply(req, { error: "Answer the follow-up task first." }, 400);
     try {
+      p.refl = cleanRefl(b.meta?.reflection) || p.refl;
       const m = await markFollowUp(hw, p.fu, answer);
       const fuDone = { ...m, answer, pastes: Math.max(0, Math.min(999, Number(b.meta?.pastes) || 0)), seconds: Math.max(0, Math.min(86400, Math.round(Number(b.meta?.seconds) || 0))) };
       const out = await finalise(hw, name, group, p, fuDone);
@@ -671,7 +681,7 @@ async function handle(req: Request, box: any): Promise<Response> {
       }
     } catch (e) { console.error("review failed", e); }
     const p: Pending = { results, score, aiFailed, moderation, review, resub, started: Date.parse(meta.started) || null, firstAt: new Date().toISOString(),
-      away: Math.max(0, Math.min(9999, Number(meta.away) || 0)), assist: !!meta.assist, fu: null, diff: cleanDiff(meta.diff) };
+      away: Math.max(0, Math.min(9999, Number(meta.away) || 0)), assist: !!meta.assist, fu: null, diff: cleanDiff(meta.diff), refl: cleanRefl(meta.reflection) };
     p.fu = await planFollowUp(hw, results, hw.data?.stretch === true);
     if (!p.fu) return reply(req, await finalise(hw, name, group, p, null));
     const rvPublic = review ? publicResults(review.results) : null;
