@@ -26,6 +26,7 @@ No site or group passwords. Everything is switched on per group in admin (`/admi
 | `api.js` | Calls the database and keeps this device's sign-in (name stays on the device) |
 | `site.css`, `ks3/fonts.css`, `fonts/`, `brand/` | Look, self-hosted fonts and MGS logos |
 | `fx.js` | Motion effects (press, switches, rolling scores, drag to reorder, drop-downs, hand-in tick, pulse or shake on marking). Loaded by `a11y.js` and `admin.html`; off when reduced motion is on |
+| `learn.js` | Recall questions, worked answers and end-of-work reflection on worksheets, preps and homework. Unmarked and kept on the device. Add an entry here for each new lesson |
 | `privacy.html` | Privacy notice |
 
 ## GCSE worksheets (trial, Dec 2026)
