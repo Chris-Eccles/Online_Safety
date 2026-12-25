@@ -4,6 +4,7 @@
 # redundant ScreenNumber in Booking and trying to store a booking for several seats in one relation), June 2025 6.1/6.2
 # (composite key limitation; extra many-to-many link drawn), June 2024 8.1 (design assumption) and 8.5 (describe, not name).
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l03.mp4?v=1"
 SPEC = "AQA 7517 4.10.1 to 4.10.3"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 3"
 MINUTES = 9

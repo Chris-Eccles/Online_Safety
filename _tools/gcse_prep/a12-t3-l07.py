@@ -7,6 +7,7 @@
 # if one is wrong.
 from labcheck import fp_is
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l07.mp4?v=1"
 SPEC = "AQA 7517 4.5.4.4 Numbers with a fractional part (floating point)"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 7"
 MINUTES = 10

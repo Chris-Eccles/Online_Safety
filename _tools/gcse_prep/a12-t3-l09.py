@@ -8,6 +8,7 @@
 from fractions import Fraction as Fr
 from labcheck import fp_is, fp_closest, fp_extremes
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l09.mp4?v=1"
 SPEC = "AQA 7517 4.5.4.5 Rounding errors; 4.5.4.7 Range and precision"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 9"
 MINUTES = 10

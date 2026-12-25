@@ -8,6 +8,7 @@
 from fractions import Fraction as Fr
 from labcheck import fp_is, fp_closest
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l10.mp4?v=1"
 SPEC = "AQA 7517 4.5.4.6 Absolute and relative errors; 4.5.4.9 Underflow and overflow"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 10"
 MINUTES = 10

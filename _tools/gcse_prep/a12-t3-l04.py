@@ -6,6 +6,7 @@
 # logically equivalent with fewer logical operators). Interleaving (SoW): logic gates and truth tables from Term 1.
 # Notation: ¬ for NOT in anything the AI marker reads (an overbar would be lost when the HTML is stripped); · for AND.
 COURSE = "alevel"
+VIDEO = "/gcse/video/a12-t3-l04.mp4?v=1"
 SPEC = "AQA 7517 4.6.5.1 Using Boolean algebra"
 LESSON = "Year 12 · Paper 2 · Term 3 · Lesson 4"
 MINUTES = 9
