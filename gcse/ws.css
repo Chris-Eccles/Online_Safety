@@ -235,3 +235,19 @@ main[style*="hidden"]::before{content:"";visibility:visible;display:block;height
 html.a11y-still .prog .bar.full,html.a11y-still main::before{animation:none}
 
 .carryon{display:block;margin:0 0 16px}
+
+/* four pages, one per stage */
+.pager{margin:0 0 16px;scroll-margin-top:12px;text-align:right}
+.pager ol{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pager li button{width:100%;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 .8rem Nunito,sans-serif;color:var(--muted);background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 2px;cursor:pointer}
+.pager li span{width:24px;height:24px;border-radius:99px;background:#e2e8f0;display:grid;place-items:center}
+.pager li button.done span{background:#0B7566;color:#fff}
+.pager li button[aria-current]{border-color:var(--teal);color:var(--teal);box-shadow:0 2px 8px rgba(30,58,95,.15)}
+.pager li button[aria-current] span{background:var(--teal);color:#fff}
+.pager li button.done[aria-current] span{background:#0B7566}
+.pager .onepage{background:none;border:0;color:var(--teal);font:700 .85rem Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0}
+.page-foot{display:flex;justify-content:space-between;gap:10px;margin:18px 0}
+main:not(.paged) .page-foot{display:none}
+main.notlast #summary,main.notlast #handin,main.notlast #lrn-reflect{display:none}
+.todo:empty{display:none}
+.todo{margin:14px 0}.todo p{margin:0 0 8px}.todo button{margin:0 8px 8px 0}

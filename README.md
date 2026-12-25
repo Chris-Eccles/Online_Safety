@@ -35,7 +35,7 @@ One worksheet per lesson at `/gcse/ws/<lesson id>` (lesson ids from `sow/`), bui
 with `python3 _tools/build_gcse_ws.py [lesson id ...]`. The build checks every question (types, mark schemes, binary
 conversions worked out) and stops if anything is wrong. Engine: `gcse/ws.js` and `gcse/ws.css`, ported from the Env Sci
 worksheets: Check / Challenge / Apply / Create, coloured stripes by question kind, quick questions checked in the page,
-one AI check per written or code answer (`ai-mark`, route `/gcse/mark`), Python code questions in the CodeBox editor,
+four pages (one per stage) with a show-all-on-one-page choice, one AI check per written or code answer (`ai-mark`, route `/gcse/mark`), Python code questions in the CodeBox editor,
 copy and paste off, answers saved in the browser only. Still to wire up: the open/closed lock from admin and hand-in.
 ## GCSE prep pages (Dec 2026)
 
