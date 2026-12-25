@@ -1,4 +1,5 @@
 /* abity.co.uk motion: squishy buttons and switches, sliding choices, rolling scores, drag to reorder,
+   a pulse or shake on marking,
    smooth drop-downs and a drawn tick on hand-in. Loaded by a11y.js (and by admin.html).
    Everything is skipped when the device or the accessibility panel asks for reduced motion. */
 (function () {
@@ -167,11 +168,31 @@
     setTimeout(function () { items.forEach(function (x, i) { slide(x, tops[i]); }); }, 0);
   }, true);
 
+  /* 7. Marking: a right answer pops with a green pulse, a wrong one gives a gentle shake. No sound.
+     Only answers marked after the student has tapped or typed, so saved work stays still on reload. */
+  var RIGHT = "button.right,.opt.right,.row.right,select.right,.match button.done,.feedback.ok,.fb:not(.no):not(.part):not(.none):not(.hidden)";
+  var WRONG = "button.wrong,.opt.wrong,.row.wrong,select.wrong,.mcq.got-wrong,.feedback.bad,.fb.no,.fb.none";
+  var seen = new Set(), touched = false;
+  ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { if (!touched) { scan(); touched = true; } }, true); });
+  function mark(el, right) {
+    var box = el.closest("[id],[data-mcq]") || document.body;
+    var key = [right, box.id || box.getAttribute("data-mcq"), el.tagName, [].indexOf.call(box.getElementsByTagName(el.tagName), el), el.textContent.slice(0, 80)].join("|");
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (!touched || still()) return;
+    // when the student is wrong, the shown correct option doesn't celebrate
+    if (right && el.matches(".opt") && el.parentNode.querySelector(".opt.wrong")) return;
+    if (right) el.animate([{ scale: "1", boxShadow: "0 0 0 0 rgba(22,163,74,.55)" }, { scale: "1.035", offset: .35 }, { scale: "1", boxShadow: "0 0 0 12px rgba(22,163,74,0)" }], { duration: 550, easing: "ease-out" });
+    else el.animate([0, -7, 6, -4, 2, 0].map(function (x) { return { translate: x + "px 0" }; }), { duration: 400, easing: "ease-in-out" });
+  }
+
   function scan() {
     grips();
     [].forEach.call(document.querySelectorAll(ROLL), roll);
+    [].forEach.call(document.querySelectorAll(RIGHT), function (el) { mark(el, true); });
+    [].forEach.call(document.querySelectorAll(WRONG), function (el) { mark(el, false); });
     [].forEach.call(document.querySelectorAll("#handin h2,#submit-box .eyebrow"), tick);
   }
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, characterData: true });
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
   scan();
 })();

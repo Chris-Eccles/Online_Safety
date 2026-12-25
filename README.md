@@ -25,7 +25,7 @@ No site or group passwords. Everything is switched on per group in admin (`/admi
 | `admin.html` | Lessons tab (KS3 workbook switches; GCSE prep and worksheet switches), Homework tab (set homework, copy links, upload), Settings (teachers, group teachers and courses, class links, admin password) |
 | `api.js` | Calls the database and keeps this device's sign-in (name stays on the device) |
 | `site.css`, `ks3/fonts.css`, `fonts/`, `brand/` | Look, self-hosted fonts and MGS logos |
-| `fx.js` | Motion effects (press, switches, rolling scores, drag to reorder, drop-downs, hand-in tick). Loaded by `a11y.js` and `admin.html`; off when reduced motion is on |
+| `fx.js` | Motion effects (press, switches, rolling scores, drag to reorder, drop-downs, hand-in tick, pulse or shake on marking). Loaded by `a11y.js` and `admin.html`; off when reduced motion is on |
 | `privacy.html` | Privacy notice |
 
 ## GCSE worksheets (trial, Dec 2026)
