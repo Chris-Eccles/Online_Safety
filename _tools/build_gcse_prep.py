@@ -86,7 +86,7 @@ def build(lid):
 <body>
 <header class="top">
   <div class="top-inner">
-    <div class="brand"><a href="/group" style="font-weight:800;color:var(--teal);text-decoration:none;font-size:.85rem">← My work</a><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>{html.escape(M.PAGE['title'])}</b><a class="wsbtn shut" id="wsbtn" hidden>📝 Worksheet</a><a class="wsbtn shut" id="boardbtn" aria-disabled="true" title="Your teacher opens the class board in the lesson">📺 Class board</a></span><small>{html.escape(M.LESSON)} · Prep</small></div>
+    <div class="brand"><a href="/group" style="font-weight:800;color:var(--teal);text-decoration:none;font-size:.85rem">← My work</a><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>{html.escape(M.PAGE['title'])}</b><a class="wsbtn shut" id="wsbtn" hidden><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/></svg><span>Worksheet</span></a><a class="wsbtn shut" id="boardbtn" aria-disabled="true" title="Your teacher opens the class board in the lesson"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM9 20h6M12 16v4"/></svg><span>Class board</span></a></span><small>{html.escape(M.LESSON)} · Prep</small></div>
     <div class="xpwrap"><div class="xprow"><span class="rank" id="rank">{html.escape(M.PAGE['ranks'][0])}</span><span id="xptext">0 XP</span></div><div class="xpbar"><i id="xpbar"></i></div></div>
   </div>
   <nav class="chips" id="chips"></nav>

@@ -65,3 +65,13 @@ body.has-rail .pager{height:0;overflow:hidden;visibility:hidden;margin:0}
 @media (prefers-reduced-motion:reduce){#rail,#rtog svg{transition:none}}
 html.a11y-still #rail{transition:none}
 @media print{#rail,#rail-sheet,#rail-toast,.rbar{display:none!important}body.has-rail,body.has-rail.rail-open{padding:0}}
+/* prep pages: the rail carries the mission tabs, worksheet and board, so the header keeps only the title and XP */
+body.prep-rail nav.chips,body.prep-rail header.top .brand>a,body.prep-rail #wsbtn,body.prep-rail #boardbtn{display:none!important}
+body.prep-rail header.top .brand small{display:block}
+body.prep-rail header.top .xprow{color:var(--ink)}
+.prep-rail .rit[hidden]{display:none!important}
+@media (max-width:700px),(max-height:500px) and (max-width:960px){
+  body.prep-rail #rail-sheet{max-height:60vh;overflow-y:auto}
+}
+body.prep-rail header.top .xprow,body.prep-rail header.top .xprow *{color:var(--ink)!important}
+body.prep-rail header.top .xprow .rank{color:var(--teal)!important}
