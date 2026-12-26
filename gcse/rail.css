@@ -1,0 +1,68 @@
+/* Worksheet sidebar: a rail on the left of wide screens, a bar along the bottom of phones. theme.js darkens it. */
+body.has-rail{padding-left:96px}
+body.has-rail.rail-open{padding-left:252px}
+body.has-rail header.top{position:static;background:transparent;color:var(--ink);border:0;backdrop-filter:none}
+body.has-rail header.top .brand b{font-size:1.5rem;color:var(--ink)!important}
+body.has-rail header.top .brand small{color:var(--muted)!important}
+body.has-rail header.top .brand>a,body.has-rail header.top .prog,body.has-rail #theme-btn,body.has-rail #fl-btn,body.has-rail #ask-btn,body.has-rail #a11y-btn{display:none!important}
+/* the old page tabs stay in the page (the rail presses them) but take no room */
+body.has-rail .pager{height:0;overflow:hidden;visibility:hidden;margin:0}
+#rail{position:fixed;left:14px;top:14px;bottom:14px;width:68px;z-index:9991;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 10px 30px rgba(40,25,100,.14);display:flex;flex-direction:column;gap:2px;padding:12px 8px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:width .25s}
+.rail-open #rail{width:224px}
+body.has-rail{transition:padding-left .25s}
+#rail svg,#rail-sheet svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rhead{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;margin-bottom:4px}
+.rail-open .rhead{flex-direction:row;justify-content:space-between;padding:0 2px}
+.rring{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p,0)*1%),#E3E0F2 0);display:grid;place-items:center;flex:none}
+.rring span{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 .75rem Nunito,sans-serif;color:var(--ink)}
+#rtog{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+#rtog svg{width:16px;height:16px;transition:transform .25s}
+.rail-open #rtog svg{transform:rotate(180deg)}
+.rcap{margin:2px 0;font:800 .68rem Nunito,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center}
+.rail-open .rcap{text-align:left;padding-left:10px}
+.rit{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 6px;border:0;border-radius:14px;background:none;color:#4B4766;font:700 .92rem Nunito,sans-serif;cursor:pointer;white-space:nowrap;flex:none;text-align:left;text-decoration:none}
+.rit:hover{background:var(--tealbg)}
+.rit:active{transform:scale(.96)}
+.ric{width:38px;height:34px;display:grid;place-items:center;flex:none}
+.ric b{width:26px;height:26px;border-radius:50%;background:#E3E0F2;display:grid;place-items:center;font-size:.8rem}
+#rail .rlb{display:none}
+.rail-open #rail .rlb{display:inline}
+.rit.on{background:var(--tealbg);color:var(--teal)}
+.rit.on .ric b{background:var(--teal);color:#fff}
+.rit.done .ric b{background:#0B7566;color:#fff}
+#rail .rit.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:4px;background:var(--teal)}
+.rit.dot::after{content:"";position:absolute;left:34px;top:5px;width:10px;height:10px;border-radius:50%;background:#DC2626}
+.rit.hand{background:var(--teal);color:#fff;margin-top:4px}
+#rail hr{width:80%;border:0;border-top:1px solid var(--line);margin:4px auto}
+.rgrow{flex:1}
+.rtools{display:flex;flex-direction:column;gap:2px;flex:none}
+.rphone,#rail-sheet,.rbar{display:none}
+#rail-toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1B1830;color:#F2F0FA;border-radius:10px;padding:10px 16px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10000;width:max-content;max-width:90vw}
+#rail-toast.show{opacity:1}
+@media (max-height:720px) and (min-width:701px){
+  .rit{min-height:33px}
+  .ric{height:30px}
+  .rcap{display:none}
+  #rail{gap:0;top:8px;bottom:8px;padding:8px}
+}
+@media (max-width:700px),(max-height:500px) and (max-width:960px){
+  body.has-rail,body.has-rail.rail-open,body.has-rail:has(#fl-btn,#ask-btn){padding:0 0 96px}
+  body.has-rail:has(#fl-btn,#ask-btn)::after{display:none}
+  body.has-rail .totop{bottom:96px}
+  body.has-rail #nocp{bottom:104px}
+  #rail,.rail-open #rail{left:8px;right:8px;top:auto;bottom:8px;width:auto;flex-direction:row;align-items:center;border-radius:24px;padding:6px;overflow:visible}
+  .rhead,.rcap,.rdesk,.rgrow,#rail hr{display:none!important}
+  #rail .rit{flex:1;min-width:0;flex-direction:column;gap:2px;min-height:54px;padding:4px 0;justify-content:center;font-size:.7rem}
+  #rail .rlb,.rail-open #rail .rlb{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #rail .ric{height:28px}
+  #rail .rit.on::before{left:30%;right:30%;top:0;bottom:auto;width:auto;height:3px}
+  .rit.dot::after{left:58%}
+  #rail .rphone{display:flex}
+  #rail-sheet:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;position:fixed;left:8px;right:8px;bottom:88px;z-index:9992;background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 10px 30px rgba(40,25,100,.2)}
+  #rail-sheet .rit.hand{grid-column:1/-1;justify-content:center}
+  .rbar{display:block;position:fixed;left:0;right:0;top:0;height:5px;background:#E3E0F2;z-index:9991}
+  .rbar i{display:block;height:100%;width:0;background:var(--teal)}
+}
+@media (prefers-reduced-motion:reduce){#rail,body.has-rail,#rtog svg{transition:none}}
+html.a11y-still #rail,html.a11y-still body.has-rail{transition:none}
+@media print{#rail,#rail-sheet,#rail-toast,.rbar{display:none!important}body.has-rail,body.has-rail.rail-open{padding:0}}
