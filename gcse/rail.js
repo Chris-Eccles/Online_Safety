@@ -31,8 +31,24 @@
   // Open to start with on desktops; the student's own choice is remembered
   var open; try { open = localStorage.getItem("abity-rail"); } catch (e) {}
   setOpen(open ? open === "1" : window.innerWidth >= 1100);
+  // The page takes its new width in one step, then glides there. Animating the padding re-wrapped the text on every frame.
+  function glide(change) {
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("a11y-still");
+    var parts = [].slice.call(document.querySelectorAll("body > header, body > main, body > footer, body > p"));
+    var mid = function (el) { var r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+    // keep whatever the student is reading at the same height on screen
+    var anchor = window.scrollY > 0 && [].filter.call(document.querySelectorAll("main > *, main .page > *"), function (el) { var r = el.getBoundingClientRect(); return r.height && r.top >= 0; })[0];
+    var top = anchor && anchor.getBoundingClientRect().top, from = parts.map(mid);
+    change();
+    if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
+    if (still) return;
+    parts.forEach(function (el, i) {
+      var dx = from[i] - mid(el);
+      if (dx && el.animate) el.animate([{ transform: "translateX(" + dx + "px)" }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+  }
   function setOpen(o) {
-    document.body.classList.toggle("rail-open", o);
+    glide(function () { document.body.classList.toggle("rail-open", o); });
     var t = $("#rtog"); t.setAttribute("aria-expanded", o); t.setAttribute("aria-label", o ? "Close the sidebar" : "Open the sidebar");
     window.dispatchEvent(new Event("resize"));
   }

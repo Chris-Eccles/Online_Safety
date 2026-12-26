@@ -7,9 +7,8 @@ body.has-rail header.top .brand small{color:var(--muted)!important}
 body.has-rail header.top .brand>a,body.has-rail header.top .prog,body.has-rail #theme-btn,body.has-rail #fl-btn,body.has-rail #ask-btn,body.has-rail #a11y-btn{display:none!important}
 /* the old page tabs stay in the page (the rail presses them) but take no room */
 body.has-rail .pager{height:0;overflow:hidden;visibility:hidden;margin:0}
-#rail{position:fixed;left:14px;top:14px;bottom:14px;width:68px;z-index:9991;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 10px 30px rgba(40,25,100,.14);display:flex;flex-direction:column;gap:2px;padding:12px 8px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:width .25s}
+#rail{position:fixed;left:14px;top:14px;bottom:14px;width:68px;z-index:9991;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 10px 30px rgba(40,25,100,.14);display:flex;flex-direction:column;gap:2px;padding:12px 8px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:width .28s cubic-bezier(.2,.8,.2,1)}
 .rail-open #rail{width:224px}
-body.has-rail{transition:padding-left .25s}
 #rail svg,#rail-sheet svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .rhead{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;margin-bottom:4px}
 .rail-open .rhead{flex-direction:row;justify-content:space-between;padding:0 2px}
@@ -63,6 +62,6 @@ body.has-rail{transition:padding-left .25s}
   .rbar{display:block;position:fixed;left:0;right:0;top:0;height:5px;background:#E3E0F2;z-index:9991}
   .rbar i{display:block;height:100%;width:0;background:var(--teal)}
 }
-@media (prefers-reduced-motion:reduce){#rail,body.has-rail,#rtog svg{transition:none}}
-html.a11y-still #rail,html.a11y-still body.has-rail{transition:none}
+@media (prefers-reduced-motion:reduce){#rail,#rtog svg{transition:none}}
+html.a11y-still #rail{transition:none}
 @media print{#rail,#rail-sheet,#rail-toast,.rbar{display:none!important}body.has-rail,body.has-rail.rail-open{padding:0}}
