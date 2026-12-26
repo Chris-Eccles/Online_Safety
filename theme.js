@@ -1,6 +1,8 @@
 // Lavender (light, the colours in the CSS) and Carbon (dark). The choice stays on this device.
 // Carbon is worked out from the page's own colours, so new pages and widgets follow without extra CSS.
 (function () {
+  var MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>',
+    SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>';
   var KEY = "abity-theme", dark = false, obs, btn;
   try { dark = localStorage.getItem(KEY) === "dark"; } catch (e) {}
 
@@ -102,7 +104,7 @@
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
     sheets(); tree(document.documentElement);
-    if (btn) { btn.textContent = dark ? "☀️" : "🌙"; btn.setAttribute("aria-label", dark ? "Switch to light colours" : "Switch to dark colours"); }
+    if (btn) { btn.innerHTML = dark ? SUN : MOON; btn.setAttribute("aria-label", dark ? "Switch to light colours" : "Switch to dark colours"); }
   }
   function watch() {
     obs = new MutationObserver(function (list) {

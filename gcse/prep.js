@@ -727,7 +727,7 @@ function wsButton(){
         B=gateBtn('boardbtn','/board','Join the class board','Your teacher opens the class board in the lesson'),all=[W,B].filter(Boolean);
   if(!all.length)return;
   all.forEach(x=>x.shut());
-  if(isTeacher()){all.forEach(x=>{x.open('Teacher preview: students see this grey until you open it');x.b.textContent=x.b.textContent.replace(/^(\S+) /,'$1 Preview: ')});return}
+  if(isTeacher()){all.forEach(x=>{x.open('Teacher preview: students see this grey until you open it');const t=x.b.querySelector('span');if(t)t.textContent='Preview: '+t.textContent});return}
   document.addEventListener('click',e=>{const a=e.target.closest('.wsbtn.shut');if(a){e.preventDefault();toast(a.title)}});
   const tok=window.Abity&&Abity.token();if(!tok){all.forEach(x=>x.shut('Open this prep from your class link first'));return}
   const chk=()=>Abity.rpc('site_course',{p_token:tok}).then(c=>{if(!c||!c.ok)return;
@@ -737,6 +737,9 @@ function wsButton(){
 
 updateXP();go(S.mission||1);
 wsButton();
+/* the sidebar goes in once its styles have arrived; if either fails, the old tabs and buttons stay as they were */
+(function(){var c=document.createElement('link');c.rel='stylesheet';c.href='/gcse/rail.css';
+  c.onload=function(){var r=document.createElement('script');r.src='/gcse/prep-rail.js';document.body.appendChild(r)};document.head.appendChild(c)})();
 
 /* ---- Prep progress emails: at 10%, 75% and 100% of the XP the teacher gets an email with the student's name, class and
    progress (sent by the prep-done function, once per milestone per device). The name is asked for at the start. ---- */
@@ -782,7 +785,7 @@ drawNameBar();milestone();
 
 /* Every prep ends with the way back to the class page */
 (function(){const d=document.createElement('p');d.style.cssText='text-align:center;margin:28px 16px';
-  d.innerHTML='<a href="/group" style="display:inline-block;background:#1B1830;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 26px">← Back to this week</a>';
+  d.innerHTML='<a href="/group" style="display:inline-block;color:var(--muted,#64748b);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 14px">← Back to this week</a>';
   (document.querySelector('main')||document.body).appendChild(d);})();
 
 /* Cognitive load: on a phone the sticky header shrinks once you start reading (css: .top.compact). */

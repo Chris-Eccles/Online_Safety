@@ -196,3 +196,4 @@
 
 /* Lavender */
 body.bd-student{background:#F2F0FA}
+.bd-login{max-width:440px;margin:8vh auto 0;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:28px}

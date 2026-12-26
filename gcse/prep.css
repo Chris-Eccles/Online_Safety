@@ -294,3 +294,4 @@ table.spec td.mono,table.spec th.mono{font-family:"JetBrains Mono"}
 body{background:#F2F0FA}
 header.top{background:#1B1830;color:#F2F0FA}header.top .brand>a,header.top .brand b,header.top .brand small,header.top .xprow,header.top .xprow *,header.top .prog{color:#F2F0FA!important}
 #boardbtn:not(.shut){background:#6A4AF0;border-color:#6A4AF0;color:#fff}
+.li{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

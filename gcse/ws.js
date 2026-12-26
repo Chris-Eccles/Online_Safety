@@ -825,7 +825,7 @@
   }
   function backToWeek() {
     var d = document.createElement("p"); d.style.cssText = "text-align:center;margin:28px 16px";
-    d.innerHTML = '<a href="/group" style="display:inline-block;background:#6A4AF0;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 26px">← Back to this week</a>';
+    d.innerHTML = '<a href="/group" style="display:inline-block;color:var(--muted,#64748b);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 14px">← Back to this week</a>';
     (document.querySelector("main") || document.body).appendChild(d);
   }
 
