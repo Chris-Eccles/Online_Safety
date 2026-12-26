@@ -622,14 +622,14 @@
   // One "Ask the teacher" button, next to Finish later. The question it is about defaults to the one the student is on.
   function askButton() {
     var css = document.createElement("style");
-    css.textContent = "#ask-btn{position:fixed;bottom:22px;z-index:9997;border:2px solid var(--navy,#1E3A5F);border-radius:999px;padding:10px 18px;background:#fff;color:var(--navy,#1E3A5F);font:700 .95rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}" +
+    css.textContent = "#ask-btn{position:fixed;bottom:22px;z-index:9997;border:2px solid var(--navy,#6A4AF0);border-radius:999px;padding:10px 18px;background:#fff;color:var(--navy,#6A4AF0);font:700 .95rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}" +
       "#ask-btn.has::after{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#DC2626;margin-left:8px;vertical-align:middle}" +
       "#ask-btn:focus-visible,#ask-box button:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}" +
       "#ask-box{position:fixed;right:18px;bottom:84px;z-index:9999;width:380px;max-width:calc(100vw - 32px);max-height:70vh;overflow:auto;background:#fff;color:#1F2937;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:1rem system-ui,sans-serif}" +
       "#ask-box h2{font-size:1.15rem;margin:0 0 8px}#ask-box label{font-weight:700;font-size:.95rem}#ask-box select{margin:0 0 10px 6px;font:inherit;padding:4px 6px;border-radius:8px}" +
       "#ask-box textarea{width:100%;box-sizing:border-box;min-height:70px}#ask-box .row{display:flex;gap:8px;margin-top:10px}" +
-      "#ask-box .row button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--navy,#1E3A5F);font-weight:700;cursor:pointer;background:#fff;color:var(--navy,#1E3A5F)}" +
-      "#ask-box .row button.go{background:var(--navy,#1E3A5F);color:#fff}#ask-n{min-height:1.2em;font-size:.9rem;margin-top:8px;color:#475569}#ask-list{display:grid;gap:6px;margin-top:10px}";
+      "#ask-box .row button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--navy,#6A4AF0);font-weight:700;cursor:pointer;background:#fff;color:var(--navy,#6A4AF0)}" +
+      "#ask-box .row button.go{background:var(--navy,#6A4AF0);color:#fff}#ask-n{min-height:1.2em;font-size:.9rem;margin-top:8px;color:#475569}#ask-list{display:grid;gap:6px;margin-top:10px}";
     document.head.appendChild(css);
     var btn = document.createElement("button"); btn.id = "ask-btn"; btn.type = "button"; btn.textContent = "✋ Ask the teacher";
     document.body.appendChild(btn);
@@ -798,7 +798,7 @@
     if (!at || !window.Abity || !Abity.token()) return;
     var box = document.createElement("div"); box.style.margin = "10px 0 0";
     box.innerHTML = '<button type="button" id="rs-btn" style="border:2px solid #0B7566;background:#fff;color:#0B7566;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">↩ Resume with my code</button>' +
-      '<div id="rs-form" hidden style="margin-top:8px"><label for="rs-code"><b>Type the code you picked</b></label> <input id="rs-code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" style="padding:8px;border:2px solid #CBD5E1;border-radius:10px"> <button type="button" id="rs-go" style="border:0;background:#0B7566;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer">Resume</button>' +
+      '<div id="rs-form" hidden style="margin-top:8px"><label for="rs-code"><b>Type the code you picked</b></label> <input id="rs-code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" style="padding:8px;border:2px solid #CFCAEA;border-radius:10px"> <button type="button" id="rs-go" style="border:0;background:#0B7566;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer">Resume</button>' +
       '<p style="margin:6px 0 0;font-size:.9rem">This replaces the answers saved on this device for this worksheet.</p><p id="rs-msg" role="status" style="color:#B91C1C;margin:4px 0 0"></p></div>';
     at.appendChild(box);
     $("rs-btn").onclick = function () { var f = $("rs-form"); f.hidden = !f.hidden; if (!f.hidden) $("rs-code").focus(); };
@@ -821,7 +821,7 @@
   }
   function backToWeek() {
     var d = document.createElement("p"); d.style.cssText = "text-align:center;margin:28px 16px";
-    d.innerHTML = '<a href="/group" style="display:inline-block;background:#27307A;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 26px">← Back to this week</a>';
+    d.innerHTML = '<a href="/group" style="display:inline-block;background:#6A4AF0;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 26px">← Back to this week</a>';
     (document.querySelector("main") || document.body).appendChild(d);
   }
 
@@ -829,13 +829,13 @@
   // 14 days. On another device signed in to the same group, Resume on the class page loads them back.
   function finishLater() {
     var css = document.createElement("style");
-    css.textContent = "#fl-btn{position:fixed;right:84px;bottom:22px;z-index:9997;border:0;border-radius:999px;padding:12px 18px;background:var(--navy,#1E3A5F);color:#fff;font:700 .95rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}" +
+    css.textContent = "#fl-btn{position:fixed;right:84px;bottom:22px;z-index:9997;border:0;border-radius:999px;padding:12px 18px;background:var(--navy,#6A4AF0);color:#fff;font:700 .95rem system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}" +
       "#fl-btn:focus-visible,#fl-box button:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}" +
       "#fl-back{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9998}" +
       "#fl-box{position:fixed;right:18px;bottom:84px;z-index:9999;width:360px;max-width:calc(100vw - 32px);background:#fff;color:#1F2937;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:1rem system-ui,sans-serif}" +
-      "#fl-box h2{font-size:1.15rem;margin:0 0 6px}#fl-box p{margin:0 0 10px}#fl-box input{width:100%;box-sizing:border-box;padding:10px;border:2px solid #CBD5E1;border-radius:10px;font:1.1rem ui-monospace,monospace;letter-spacing:.08em}" +
-      "#fl-box .row{display:flex;gap:8px;margin-top:12px}#fl-box .row button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--navy,#1E3A5F);font-weight:700;cursor:pointer;background:#fff;color:var(--navy,#1E3A5F)}" +
-      "#fl-box .row button.go{background:var(--navy,#1E3A5F);color:#fff}#fl-box .msg{min-height:1.2em;color:#B91C1C;font-size:.9rem;margin-top:8px}";
+      "#fl-box h2{font-size:1.15rem;margin:0 0 6px}#fl-box p{margin:0 0 10px}#fl-box input{width:100%;box-sizing:border-box;padding:10px;border:2px solid #CFCAEA;border-radius:10px;font:1.1rem ui-monospace,monospace;letter-spacing:.08em}" +
+      "#fl-box .row{display:flex;gap:8px;margin-top:12px}#fl-box .row button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--navy,#6A4AF0);font-weight:700;cursor:pointer;background:#fff;color:var(--navy,#6A4AF0)}" +
+      "#fl-box .row button.go{background:var(--navy,#6A4AF0);color:#fff}#fl-box .msg{min-height:1.2em;color:#B91C1C;font-size:.9rem;margin-top:8px}";
     document.head.appendChild(css);
     var btn = document.createElement("button");
     btn.id = "fl-btn"; btn.type = "button"; btn.textContent = "💾 Finish later";

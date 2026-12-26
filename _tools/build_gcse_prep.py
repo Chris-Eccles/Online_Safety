@@ -76,11 +76,12 @@ def build(lid):
 <html lang="en-GB">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#1E3A5F">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#6A4AF0">
 <title>{html.escape(M.PAGE['title'])}: Prep</title>
 <link rel="stylesheet" href="/gcse/prep.css">
-<style>body{{background:linear-gradient(180deg,{M.PAGE.get('tint', '#E8EEF6')} 0,#fff 380px)}}</style>
+<style>body{{background:linear-gradient(180deg,{M.PAGE.get('tint', '#EBE7FD')} 0,#fff 380px)}}</style>
 <script src="/a11y.js" defer></script>
+<script src="/theme.js"></script>
 </head>
 <body>
 <header class="top">

@@ -9,15 +9,15 @@
 @font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(/fonts/nunito-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format("woff2")}
 :root{
-  --navy:#1E3A5F;--navy-dark:#152B47;--navy-soft:#EDF2F8;
-  --brass:#3B6FA8;--brass-soft:#fffbeb;
-  --ink:#0f172a;--muted:#475569;--bg:#ffffff;--card:#FFFFFF;--line:#e2e8f0;--field:#cbd5e1;
-  --ok:#15803d;--ok-soft:#f0fdf4;--bad:#dc2626;--bad-soft:#fef2f2;--lock:#64748b;--lock-soft:#f1f5f9;
+  --navy:#6A4AF0;--navy-dark:#4E32C4;--navy-soft:#EBE7FD;
+  --brass:#7B5CFF;--brass-soft:#fffbeb;
+  --ink:#1B1830;--muted:#475569;--bg:#F2F0FA;--card:#FFFFFF;--line:#E3E0F2;--field:#CFCAEA;
+  --ok:#15803d;--ok-soft:#f0fdf4;--bad:#dc2626;--bad-soft:#fef2f2;--lock:#64748b;--lock-soft:#EEECF8;
   --amber:#d97706;--amber-soft:#fffbeb;
   --head:Fredoka,Nunito,sans-serif;--body:Nunito,system-ui,sans-serif;--r:14px;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:var(--body);font-size:17px;line-height:1.55;color:var(--ink);background:linear-gradient(180deg,#E8EEF6 0,#fff 420px) no-repeat,#fff;min-height:100vh;display:flex;flex-direction:column}
+body{margin:0;font-family:var(--body);font-size:17px;line-height:1.55;color:var(--ink);background:linear-gradient(180deg,#EBE7FD 0,#fff 420px) no-repeat,#fff;min-height:100vh;display:flex;flex-direction:column}
 button,input,select{font:inherit}
 h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.2;margin:0}
 a{color:var(--navy);font-weight:700}
@@ -120,9 +120,9 @@ footer a{color:var(--muted);font-weight:600}
 /* Resume a worksheet saved with Finish later (class page) */
 .ws-resume{justify-self:end;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;min-height:40px}
 .ws-resume:focus-visible,.ws-rgo:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
-.ws-rform{background:var(--navy-soft,#EDF2F8);border-radius:12px;padding:12px 14px}
+.ws-rform{background:var(--navy-soft,#EBE7FD);border-radius:12px;padding:12px 14px}
 .ws-rrow{display:flex;gap:8px;margin:6px 0}
-.ws-rrow input{flex:1;padding:9px;border:2px solid #CBD5E1;border-radius:10px;font:1.05rem ui-monospace,monospace;letter-spacing:.08em}
+.ws-rrow input{flex:1;padding:9px;border:2px solid #CFCAEA;border-radius:10px;font:1.05rem ui-monospace,monospace;letter-spacing:.08em}
 .ws-rgo{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
 .ws-rmsg{margin:6px 0 0;color:#B91C1C;font-size:.92rem;min-height:1em}
 
@@ -151,7 +151,7 @@ footer a{color:var(--muted);font-weight:600}
 .drop-t{flex:1;min-width:0}
 .drop-t b{display:block;font-family:var(--head);font-weight:600;font-size:1.12rem;line-height:1.25}
 .drop-t small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
-.now-tag{font:800 12px var(--body);background:#fbbf24;color:#0f172a;border-radius:999px;padding:2px 9px;margin-left:4px;vertical-align:2px}
+.now-tag{font:800 12px var(--body);background:#fbbf24;color:#1B1830;border-radius:999px;padding:2px 9px;margin-left:4px;vertical-align:2px}
 .drop-c{flex:none;font-size:14px;font-weight:700;color:var(--muted)}
 .drop-c.ok{color:var(--ok)}
 .drop-in{padding:4px 16px 12px}
@@ -190,3 +190,9 @@ a.les-b.main:hover{background:var(--navy-dark);color:#fff}
 .ltile .les-b{flex:1}
 .drop.shut .drop-n{background:var(--lock-soft);color:var(--lock)}
 .drop.shut .drop-t,.drop.shut .drop-c{color:var(--lock)}
+
+/* Lavender: flat page colour and a midnight header */
+body{background:#F2F0FA}
+header.bar{background:#1B1830;color:#F2F0FA}
+header.bar .logo,header.bar .who,header.bar .who-bar{color:#F7F6FD}
+header.bar button{color:#F7F6FD}
