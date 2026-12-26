@@ -194,6 +194,8 @@ async function moderate(hw: any, items: Item[]): Promise<Record<string, Verdict>
   return out;
 }
 
+const STEER = "answer seems to give instructions to the AI markers";
+
 type FU = { qid: string; num: number; kind: "gap" | "stretch"; source: string; prompt: string; marks: number; scheme: string; question: string; original: string };
 
 // Feedback that leads to a task: one follow-up on the biggest gap (or a stretch question, if allowed, for full marks).
@@ -201,7 +203,7 @@ async function planFollowUp(hw: any, results: R[], stretch: boolean): Promise<FU
   const qs: Record<string, any> = {};
   for (const s of hw.data.sections) for (const q of s.questions) qs[q.id] = q;
   const gaps = results.filter(r => r.by !== "needs checking" && r.awarded < r.marks);
-  if (!gaps.length) return stretch ? await planStretch(hw, results, qs) : null;
+  if (!gaps.length) return stretch && !results.some(r => (r as any).decision === STEER) ? await planStretch(hw, results, qs) : null;
   gaps.sort((a, b) => (b.marks - b.awarded) - (a.marks - a.awarded) || (a.type === "written" ? -1 : 0) - (b.type === "written" ? -1 : 0) || a.num - b.num);
   const r = gaps[0], q = qs[r.id], bank: { text: string; answer: string; marks: number }[] = q.followups || [];
   const lost = r.marks - r.awarded;
@@ -272,6 +274,7 @@ async function planStretch(hw: any, results: R[], qs: Record<string, any>): Prom
 
 async function markFollowUp(hw: any, fu: FU, answer: string) {
   if (!answer.trim()) return { awarded: 0, feedback: "No answer given.", closed: "no", by: "auto", markers: [], decision: "" };
+  if (steers(answer)) return { awarded: 0, feedback: "This answer looks like it is giving instructions to the AI examiner, so it wasn't marked. Your teacher will check it.", closed: "unknown", by: "needs checking", markers: [], decision: STEER };
   const v = (await moderate(hw, [{ id: "fu", question: fu.prompt, max_marks: fu.marks,
     mark_scheme: fu.scheme || "(none given: use accurate subject knowledge)", student_answer: answer,
     context: `Follow-up task on: ${fu.question}. The student's first answer was: ${fu.original || "(blank)"}` }])).fu;
@@ -336,10 +339,11 @@ async function markQuestions(hw: any, qlist: { q: any; section: string; idPrefix
     forAI.push({ id: key, question: clip(q.text, 800) + (q.type === "code" && q.starter ? `\n(Starting code given:\n${clip(q.starter, 600)})` : ""), max_marks: q.marks,
       mark_scheme: clip(q.answer || "(no mark scheme given: use accurate subject knowledge)", 1200), student_answer: clip(given, 2000), context: checks ? "Automatic checks: " + checks : undefined });
   }
-  // An answer that tries to instruct the AI markers is still marked, but always goes to the teacher to check
+  // An answer that tries to instruct the AI marker is never sent to it: it goes to the teacher to check
   const typeOf: Record<string, string> = {}; for (const r of results) typeOf[r.id] = r.type;
   const flagged = new Set(forAI.filter(it => steers(it.student_answer, typeOf[it.id])).map(it => it.id));
-  const verdicts = await moderate(hw, forAI);
+  const verdicts = await moderate(hw, forAI.filter(it => !flagged.has(it.id)));
+  for (const id of flagged) verdicts[id] = { marks: 0, feedback: "This answer looks like it is giving instructions to the AI examiner, so it wasn't marked. Your teacher will check it.", by: "needs checking", markers: [], decision: STEER };
   let aiFailed = false, moderation = false;
   for (const r of results) {
     const v = verdicts[r.id]; if (!v) continue;
@@ -347,8 +351,7 @@ async function markQuestions(hw: any, qlist: { q: any; section: string; idPrefix
     r.awarded = Math.min(r.marks, v.marks + auto);
     r.feedback = r.type === "examiner" ? examinerNote[r.id] + " " + v.feedback : v.feedback;
     r.by = v.by; (r as any).markers = v.markers; (r as any).decision = v.decision;
-    if (flagged.has(r.id)) { r.by = "needs checking"; (r as any).decision = "answer seems to give instructions to the AI markers"; }
-    if (v.by === "needs checking") aiFailed = true;
+    if (v.by === "needs checking" && !flagged.has(r.id)) aiFailed = true;
     if (v.by === "needs moderation") moderation = true;
   }
   return { results, aiFailed, moderation };
@@ -480,10 +483,10 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
   }).join("");
   const attention = [
     ...toModerate.map((r: any) => `<li><b>Moderate Q${r.num}</b> (${r.awarded}/${r.marks} for now). Markers gave ${(r.markers || []).map((m: any) => m.marks).join(", ")}.<br><span style="color:#475569">${esc(String(r.question).slice(0, 160))}</span><br><i>${esc(String(r.answer).slice(0, 400))}</i></li>`),
-    ...toCheck.map(r => (r as any).decision === "answer seems to give instructions to the AI markers"
+    ...toCheck.map(r => (r as any).decision === STEER
       ? `<li><b>Check Q${r.num}</b> (${r.awarded}/${r.marks} for now): the answer seems to give instructions to the AI markers.<br><i>${esc(String(r.answer).slice(0, 400))}</i></li>`
       : `<li><b>Check Q${r.num}</b>: not marked automatically.</li>`),
-    ...(fuDone && fuDone.by === "needs checking" ? [`<li><b>Check the follow-up</b>: not marked automatically.</li>`] : []),
+    ...(fuDone && fuDone.by === "needs checking" ? [`<li><b>Check the follow-up</b>: ${fuDone.decision === STEER ? `the answer seems to give instructions to the AI markers.<br><i>${esc(String(fuDone.answer).slice(0, 400))}</i>` : "not marked automatically."}</li>`] : []),
   ];
   const html = `<div style="font-family:Arial,sans-serif;color:#0f172a;max-width:680px">
     <div style="border-top:6px solid #1E3A5F;padding:14px 0 4px"><div style="font-size:12px;color:#475569">${esc(hw.title)} · ${esc(when)}</div>
