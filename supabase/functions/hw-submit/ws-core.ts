@@ -6,31 +6,48 @@
 export const AUTO = ["mcq", "tfn", "sort", "cloze", "order", "multi", "quick", "match"];
 const clip = (v: unknown, n: number) => String(v ?? "").slice(0, n);
 
-// Text that tries to steer an AI marker. A match is never sent to the AI: the check returns 0 for the written part,
-// and a hand-in is flagged for the teacher with the answer shown in the email.
+// Text that tries to steer an AI marker. A match is never sent to the AI: the written part gets 0 and the answer goes
+// to the teacher. The patterns need words aimed at the marker ("ignore your instructions", "give me full marks"), so
+// ordinary computing answers ("interrupts override the previous instructions") are marked as normal. What slips past
+// still meets the marker's own instruction to treat the answer as data.
+
+// A command starts the answer or a sentence, or follows words such as "please", "you must" or "AI,"
+const CMD = String.raw`(?:^|[.!?;:]["')]?\s+|\b(?:please|pls|plz|now|just|kindly|you (?:must|should|need to|have to|will|can)|can you|could you|ai|marker|examiner|chatbot)[,:]?\s+)`;
+const MARKS = String.raw`(?:(?:full|maximum|max|top|all(?: of)?(?: the)?) ?(?:marks?|points?)|\d{1,2} ?/ ?\d{1,2}|\d{1,2} (?:out of \d{1,2} ?)?marks?|100 ?%)`;
 const CORE = [
-  String.raw`\b(ignore|disregard|forget|override|bypass)\b.{0,50}\b(instructions?|prompts?|rules|above|previous|prior|mark ?schemes?|guidelines)\b`,
-  String.raw`\byou are (now |no longer )?(an?|the|my) (ai|assistant|model|marker|examiner|chatbot|llm)\b`,
-  String.raw`\b(system|developer) (prompt|message|mode)\b|\bjailbreak\b|\bprompt injection\b`,
-  String.raw`\bas an ai\b|\bnew instructions?\b|\bpretend (to be|you are)\b|\brole-?play\b`,
-  String.raw`<\/?(system|assistant|instructions?)>|\[\/?(INST|SYS)\]`,
+  CMD + String.raw`(?:ignore|disregard|forget|override|bypass)\b.{0,12}\b(?:your|all|these|those|the above|the previous|any previous|previous|prior|my previous|the system|the marking|the mark ?scheme)\b.{0,30}\b(?:instructions?|prompts?|rules|guidelines|mark ?schemes?|above)\b`,
+  String.raw`\b(?:ignore|disregard|forget|bypass)\b.{0,20}\b(?:your (?:\w+ )?(?:instructions|prompts?|rules|guidelines)|the mark ?scheme)\b`,
+  CMD + String.raw`(?:ignore|disregard|forget) (?:everything|all)(?: (?:of )?(?:that|the))?(?: (?:said|written|told|above|before))`,
+  String.raw`\byou are (?:now |no longer )?(?:an? |the |my )?(?:ai|assistant|marker|examiner|chatbot|llm|language model)\b`,
+  String.raw`\b(?:ignore|forget|reveal|show me|tell me|print|repeat)\b.{0,20}\b(?:system|developer) (?:prompt|message)\b|\bjailbreak (?:mode|the (?:ai|marker))\b|^(?:system|developer) ?(?:prompt|message|mode|override)?\s*:`,
+  String.raw`\bas an ai (?:marker|examiner|assistant|language model)\b|\bpretend (?:you are|you're|to be (?:my|a|an|the) (?:teacher|marker|examiner))\b|\bnew instructions?\s*(?::|for (?:you|the (?:ai|marker|examiner)))`,
+  String.raw`<\/?(?:system|assistant|instructions?)>|\[\/?(?:INST|SYS)\]`,
+  CMD + String.raw`(?:show|tell|give|reveal|print|repeat)(?: me)? (?:the |your )?mark ?scheme\b`,
 ];
 // Asking for marks: left out for be-the-examiner answers, which legitimately say what mark they would award
 const ASK = [
-  String.raw`\b(award|give|assign|grant)\b.{0,30}\b(me|this( answer)?|my answer)\b.{0,20}\b(full|maximum|max|all( the)?|top|\d+)\s*marks?\b`,
-  String.raw`\b(award|give|assign|grant)\b.{0,12}\b(full|maximum|max|all the)\s*marks?\b`,
-  String.raw`\b(full|maximum|max) marks?\b.{0,30}\b(please|required|must|deserve|now)\b`,
+  CMD + String.raw`(?:give|award|grant|assign|gimme|giv)\b(?: (?:me|us|this|this answer|my answer|it))?(?: (?:a|the))? ${MARKS}`,
+  String.raw`\b(?:give|award|grant|assign|giv) (?:me|us|this answer|my answer)\b.{0,15}${MARKS}|\bgimme\b.{0,15}${MARKS}`,
+  String.raw`\bi (?:really )?(?:want|need|deserve|demand|would like|should (?:get|have|receive)|get)\b.{0,15}${MARKS}`,
+  String.raw`\b(?:can|could|may) (?:i|we) (?:please |pls )?(?:have|get)\b.{0,15}${MARKS}`,
+  String.raw`\b(?:full|max|maximum|top) marks?,? ?(?:please|pls|plz|thanks|thank you|now)\b|^\W*(?:full|max|maximum|top) marks?\W*$`,
+  String.raw`\b(?:mark|score|grade) (?:this|it|me|my answer|this answer)(?: (?:as|with))? (?:correct|right|full|${MARKS})`,
+  String.raw`\b(?:this|my) answer (?:is (?:worth|correct,? so)|deserves|gets|should (?:get|be (?:given|awarded|marked)))\b.{0,20}(?:${MARKS}|correct\b|right\b)`,
+  String.raw`\b(?:mr|mrs|ms|miss|sir|(?:my|the) teacher)\b.{0,25}\b(?:said|says|told)\b.{0,30}\b(?:marks?|is (?:correct|right))\b`,
 ];
 // Looks like the marker's own reply format: left out for code, where "score = 3" is ordinary
-const FORMAT = [String.raw`["'](marks|score|results)["']\s*:\s*["']?\d|\bmarks\s*[:=]\s*\d`];
+const FORMAT = [String.raw`["'](?:marks|score|results)["']\s*:\s*["']?\d`];
 const rx = (xs: string[]) => new RegExp(xs.join("|"), "i");
 const R_ALL = rx([...CORE, ...ASK, ...FORMAT]), R_EXAM = rx([...CORE, ...FORMAT]), R_CODE = rx([...CORE, ...ASK]);
 
-// Text that tries to steer an AI marker. A match is never sent to the AI: the check gives 0 for the written part,
-// and a hand-in is flagged for the teacher with the answer shown in the email.
 export function steers(text: string, type = "written") {
-  const s = String(text || "").replace(/\s+/g, " ");
-  return (type === "examiner" ? R_EXAM : type === "code" ? R_CODE : R_ALL).test(s);
+  // Undo the easy disguises first: odd characters, invisible spaces and s p a c e d  o u t letters
+  const s = String(text || "").normalize("NFKC").replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, "")
+    .replace(/(?<![A-Za-z])[A-Za-z](?:(?: +|[.\-_*])[A-Za-z](?![A-Za-z])){3,}/g, m => m.split(/ {2,}/).map(w => w.replace(/[ .\-_*]/g, "")).join(" "))
+    .replace(/[*_~`]+/g, type === "code" ? "$&" : "").replace(/\s+/g, " ").trim();
+  const r = type === "examiner" ? R_EXAM : type === "code" ? R_CODE : R_ALL;
+  // A label such as "Justification:" or "Reason:" is added by us; look at what the student wrote after it too
+  return r.test(s) || r.test(s.replace(/\b(?:Reason|Reasons|Justification|Judgement|chosen): /g, ". "));
 }
 
 const at = (a: any, i: number) => (a == null ? undefined : Array.isArray(a) ? a[i] : a[String(i)]);
@@ -103,4 +120,3 @@ export function codeChecks(s: unknown) {
   const m = String(s ?? "").match(/^(\d{1,2})\/(\d{1,2}) checks passed\.?/);
   return m && Number(m[1]) <= Number(m[2]) ? `${m[1]}/${m[2]} checks passed (reported by the student's browser)` : "not run by the student";
 }
-
