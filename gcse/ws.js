@@ -791,6 +791,10 @@
   resumeHere();
   backToWeek();
   if (DIFF) askButton();
+  // the sidebar goes in once its styles have arrived; if either fails, the old tabs and buttons stay as they were
+  var rcss = document.createElement("link"); rcss.rel = "stylesheet"; rcss.href = "/gcse/rail.css";
+  rcss.onload = function () { var r = document.createElement("script"); r.src = "/gcse/rail.js"; document.body.appendChild(r); };
+  document.head.appendChild(rcss);
 
   // Carry on from a code saved with Finish later, on any device signed in to the same class
   function resumeHere() {
