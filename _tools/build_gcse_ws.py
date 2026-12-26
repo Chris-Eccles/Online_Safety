@@ -118,8 +118,9 @@ def build(lid):
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>{html.escape(M.TITLE)}: Worksheet</title>
 <link rel="stylesheet" href="/gcse/ws.css">
-<style>body{{--tint:#E8EEF6}}</style>
+<style>body{{--tint:#EBE7FD}}</style>
 <script src="/a11y.js" defer></script>
+<script src="/theme.js"></script>
 </head>
 <body>
 <header class="top"><div class="in">

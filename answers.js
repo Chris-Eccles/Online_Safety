@@ -100,7 +100,7 @@
   function hex(glyph, on, size) {
     var g = String(glyph || ""), fs = g.length > 3 ? 13 : g.length > 2 ? 16 : 22;
     return '<svg class="hex" width="' + size + '" height="' + size + '" viewBox="0 0 60 60" aria-hidden="true">' +
-      '<polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="' + (on ? "#1E3A5F" : "#e2e8f0") + '" stroke="' + (on ? "#3B6FA8" : "#cbd5e1") + '" stroke-width="3"/>' +
+      '<polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="' + (on ? "#6A4AF0" : "#E3E0F2") + '" stroke="' + (on ? "#7B5CFF" : "#CFCAEA") + '" stroke-width="3"/>' +
       '<text x="30" y="31" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="' + fs + '" fill="' + (on ? "#fff" : "#94a3b8") + '">' +
       g.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }) + '</text></svg>';
   }

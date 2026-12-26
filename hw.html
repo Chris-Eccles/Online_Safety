@@ -54,7 +54,7 @@
 .marking h2{font-family:var(--head);font-weight:600;color:var(--navy);margin:0 0 6px;font-size:1.6rem}
 .marking .mstage{margin:0 0 16px;min-height:2.8em;color:var(--ink);font-weight:600}
 .marking .mtrack{height:14px;background:var(--lock-soft);border-radius:999px;overflow:hidden}
-.marking .mtrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),#3B6FA8);border-radius:999px;transition:width .5s linear}
+.marking .mtrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),#7B5CFF);border-radius:999px;transition:width .5s linear}
 .marking .mtime{display:flex;justify-content:space-between;margin:8px 0 0;font-size:14px;color:var(--muted);font-weight:700}
 .marking .mnote{margin:14px 0 0;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.marking .mtrack i{transition:none}}
@@ -64,9 +64,10 @@ legend{padding:0}
 /* Copy and paste are off: question text can't be selected; answers can. The accessibility panel's assistive tools mode turns this off. */
 html:not(.a11y-assist) main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html:not(.a11y-assist) main input,html:not(.a11y-assist) main textarea,html:not(.a11y-assist) main select{-webkit-user-select:text;user-select:text}
-#nocp{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E3A5F;color:#fff;padding:10px 18px;border-radius:8px;font:600 .95rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s}
+#nocp{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#6A4AF0;color:#fff;padding:10px 18px;border-radius:8px;font:600 .95rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s}
 #nocp.on{opacity:1}
 </style>
+<script src="/theme.js"></script>
 </head>
 <body>
 <header class="bar"><div class="bar-in">

@@ -15,9 +15,9 @@
     "button.sw::after{transition:transform .35s " + SPRING + ",width .15s}" +
     "button.sw:not(:disabled):active::after{width:29px}button.sw[aria-checked=true]:not(:disabled):active::after{transform:translateX(15px)}" +
     // accessibility panel tick boxes drawn as switches
-    "#a11y-panel .toggle input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:50px;height:28px;margin:0;border-radius:999px;background:#cbd5e1;cursor:pointer;transition:background .2s}" +
+    "#a11y-panel .toggle input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:50px;height:28px;margin:0;border-radius:999px;background:#CFCAEA;cursor:pointer;transition:background .2s}" +
     "#a11y-panel .toggle input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .35s " + SPRING + ",width .15s}" +
-    "#a11y-panel .toggle input[type=checkbox]:checked{background:var(--navy,#1E3A5F)}#a11y-panel .toggle input[type=checkbox]:checked::after{transform:translateX(22px)}" +
+    "#a11y-panel .toggle input[type=checkbox]:checked{background:var(--navy,#6A4AF0)}#a11y-panel .toggle input[type=checkbox]:checked::after{transform:translateX(22px)}" +
     "#a11y-panel .toggle input[type=checkbox]:active::after{width:29px}#a11y-panel .toggle input[type=checkbox]:checked:active::after{transform:translateX(15px)}" +
     ".fx-grip{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;padding:4px 6px;color:#94a3b8;font-size:20px;line-height:1}" +
     ".fx-lift{position:relative;z-index:5;cursor:grabbing;box-shadow:0 10px 24px rgba(15,23,42,.22)}" +
@@ -61,7 +61,7 @@
       mid.width = Math.max(a.right, z.right) - mid.left; mid.height = Math.max(a.bottom, z.bottom) - mid.top;
       if (Math.abs(a.top - z.top) < 2) { mid.top += a.height * .12; mid.height = a.height * .76; }
       blob.setAttribute("aria-hidden", "true");
-      blob.style.cssText = "position:fixed;z-index:9990;pointer-events:none;border-radius:10px;background:var(--navy,#1E3A5F);opacity:.4";
+      blob.style.cssText = "position:fixed;z-index:9990;pointer-events:none;border-radius:10px;background:var(--navy,#6A4AF0);opacity:.4";
       document.body.appendChild(blob);
       blob.animate([box(a), box(mid), box(z)], { duration: 320, easing: OUT, fill: "forwards" }).onfinish = function () {
         blob.animate([{ opacity: .4 }, { opacity: 0 }], { duration: 140 }).onfinish = function () { blob.remove(); };

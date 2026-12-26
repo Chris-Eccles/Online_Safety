@@ -47,7 +47,7 @@
   const css = document.createElement("style");
   css.textContent = `
   #a11y-btn{position:fixed;right:18px;bottom:18px;z-index:9998;width:54px;height:54px;border-radius:50%;
-    border:none;background:var(--navy,#1E3A5F);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);
+    border:none;background:var(--navy,#6A4AF0);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);
     touch-action:manipulation;display:flex;align-items:center;justify-content:center}
   #a11y-btn:focus-visible{outline:3px solid #FBBF24;outline-offset:3px}
   #a11y-back{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9998}
@@ -62,19 +62,19 @@
   #a11y-panel .row{display:flex;gap:8px}
   #a11y-panel button.opt{flex:1;padding:9px 6px;border:2px solid #E5E7EB;border-radius:10px;background:#fff;color:#1F2937;
     cursor:pointer;font:600 15px system-ui,sans-serif;touch-action:manipulation}
-  #a11y-panel button.opt:hover{border-color:var(--navy,#1E3A5F)}
-  #a11y-panel button.opt[aria-pressed=true]{border-color:var(--navy,#1E3A5F);background:var(--navy-soft,#EDF2F8)}
+  #a11y-panel button.opt:hover{border-color:var(--navy,#6A4AF0)}
+  #a11y-panel button.opt[aria-pressed=true]{border-color:var(--navy,#6A4AF0);background:var(--navy-soft,#EBE7FD)}
   #a11y-panel .fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #a11y-panel .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   #a11y-panel .sw{border:2px solid #D1D5DB;border-radius:10px;height:46px;cursor:pointer;font:600 11px system-ui,sans-serif;
     display:flex;align-items:flex-end;justify-content:center;padding:3px;touch-action:manipulation}
-  #a11y-panel .sw[aria-pressed=true]{outline:3px solid var(--navy,#1E3A5F);outline-offset:2px}
+  #a11y-panel .sw[aria-pressed=true]{outline:3px solid var(--navy,#6A4AF0);outline-offset:2px}
   #a11y-panel .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  #a11y-panel .toggle input{width:22px;height:22px;accent-color:var(--navy,#1E3A5F)}
+  #a11y-panel .toggle input{width:22px;height:22px;accent-color:var(--navy,#6A4AF0)}
   #a11y-panel .foot{display:flex;gap:8px;margin-top:6px}
   #a11y-panel .foot button{flex:1;padding:11px;border-radius:10px;border:none;cursor:pointer;font:600 15px system-ui,sans-serif}
   #a11y-panel .reset{background:#F3F4F6;color:#1F2937}
-  #a11y-panel .close{background:var(--navy,#1E3A5F);color:#fff}
+  #a11y-panel .close{background:var(--navy,#6A4AF0);color:#fff}
   .a11y-hidden{display:none!important}
   @media (max-width:520px){#a11y-panel{right:16px;left:16px;width:auto}}
   @media (max-width:899px){body.has-apanel #a11y-btn{bottom:78px}body.has-apanel #a11y-panel{bottom:144px}body.has-apanel .totop{bottom:80px}}
