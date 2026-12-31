@@ -67,6 +67,7 @@ main{max-width:1100px}
 .pw-btn{min-width:46px;text-align:center}.pw-btn.off,.small-btn.off{opacity:.4;cursor:default}
 .live-btn{min-width:46px;justify-content:center;background:#2457C5;color:#fff;border-color:#2457C5}.live-btn:hover{background:#1b46a3;color:#fff;border-color:#1b46a3}
 .live-btn.off,.live-btn.off:hover{background:#fff;color:var(--ink);border-color:var(--field)}
+.pair{display:flex;align-items:center;gap:6px}
 .lbl{font-size:12px;font-weight:800;color:var(--muted);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 /* Narrow lesson lists (phones, or a paper column squeezed beside the other): title on top, the controls in an even row underneath */
 .llist{container-type:inline-size}
@@ -75,6 +76,7 @@ main{max-width:1100px}
   .row .t{flex:1 1 100%}
   .row .ctl{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px}
   .row .ctl .lbl{min-width:0}
+  .row .ctl .lbl.board{grid-column:span 2}.row .ctl .pair .small-btn{width:auto;flex:1}
   .row .ctl .small-btn{width:100%;min-width:0;justify-content:center;padding:6px 4px;font-size:13px}
   .row .ctl .pill{grid-column:1 / -1;justify-self:start}
 }
@@ -248,7 +250,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   var KS3_HW = [{ id: "typing", title: "Touch typing trainer", sub: "Home row up to full sentences, with speed and accuracy", href: "/ks3/typing" }];
   var COURSE = { ks3: "Key Stage 3", gcse3: "GCSE three-year", gcse2: "GCSE two-year", alevel: "A Level" };
 
-  var PW = null, D = null, HWL = null, SOW = {}, TAB = "lessons", WHO = "", DECKS = null;
+  var PW = null, D = null, HWL = null, SOW = {}, TAB = "lessons", WHO = "", DECKS = null, BOARDS = {};
   // This laptop's staff key (from the first log-in) stands in for the password, here and on the class board
   try { sessionStorage.removeItem("abity-as-student"); } catch (e) {}
   try { PW = localStorage.getItem("abity-staff") || sessionStorage.getItem("abity-admin"); WHO = localStorage.getItem("abity-admin-who") || ""; } catch (e) {}
@@ -274,8 +276,59 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   }
   function load() {
     // Board decks are looked up once so each lesson row knows whether it has a deck (titles end "(Y12 P2 T3 L10)")
-    if (!DECKS) call("board_list").then(function (b) { if (b && b.ok) { DECKS = {}; b.decks.forEach(function (d) { var m = /\(Y(\d+)(?: P\d)? T(\d+) L(\d+)\)\s*$/.exec(d.title || ""); if (m) DECKS[+m[1] + "-" + +m[2] + "-" + +m[3]] = d.title; }); if (D) draw(); } }).catch(function () {});
+    boardsLoad().catch(function () {});
     return call("list").then(function (r) { D = r; draw(); });
+  }
+  // Board decks (newest first, so the first match wins) and which classes have a board running
+  function boardsLoad() {
+    return call("board_list").then(function (b) {
+      if (!b || !b.ok) return;
+      var first = !DECKS;
+      DECKS = {};
+      b.decks.forEach(function (d) { var m = /\(Y(\d+)(?: P\d)? T(\d+) L(\d+)\)\s*$/.exec(d.title || ""), k = m && +m[1] + "-" + +m[2] + "-" + +m[3]; if (k && !DECKS[k]) DECKS[k] = { id: d.id, title: d.title }; });
+      BOARDS = {};
+      b.live.forEach(function (l) { BOARDS[l.group_id] = l; });
+      if (first && D) draw(); else paintBoards();
+    });
+  }
+  function boardOn(gid, lesson) { var d = deckOf(lesson); return !!(d && BOARDS[gid] && BOARDS[gid].deck_id === d.id); }
+  function boardHref(gid) { return BOARDS[gid] ? "/board/teach#t=" + BOARDS[gid].teach_key : "/board/teach?g=" + gid; }
+  function paintBoards() {
+    document.querySelectorAll("[data-board]").forEach(function (b) { var p = b.dataset.board.split("|"); b.setAttribute("aria-checked", String(boardOn(p[0], p[1]))); });
+    document.querySelectorAll("[data-boardlink]").forEach(function (a) { var g = a.dataset.boardlink; a.href = boardHref(g); a.textContent = BOARDS[g] ? "Running board ↗" : "Class board ↗"; });
+  }
+  // A board switched on or started in another tab shows here on the way back
+  window.addEventListener("focus", function () { if (D && PW) boardsLoad().catch(function () {}); });
+  // Closing a board emails the summary first, then deletes its answers and names
+  function boardClose(key) {
+    return fetch("https://gnxgefgjsgtqgclyvblh.supabase.co/functions/v1/board-summary", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error("mail"); }); })
+      .catch(function () { if (!confirm("The summary email couldn't be sent. Close the board without it?")) throw new Error("kept"); })
+      .then(function () { return Abity.rpc("site_board_teach", { p_key: key, p_action: "end", p_args: {} }); });
+  }
+  function boardToggle(el) {
+    var p = el.dataset.board.split("|"), gid = p[0], deck = deckOf(p[1]), name = gName(gById(gid));
+    var on = el.getAttribute("aria-checked") !== "true", done = "";
+    el.disabled = true;
+    boardsLoad().then(function () {
+      var live = BOARDS[gid];
+      if (!on) {
+        if (!live || live.deck_id !== deck.id) return;
+        if (!confirm("Close the board for " + name + "? The summary is emailed to you, then its answers and names are deleted.")) return;
+        el.setAttribute("aria-checked", "false");
+        done = "Board closed for " + name;
+        return boardClose(live.teach_key);
+      }
+      if (live && live.deck_id === deck.id) return;
+      if (live && !confirm(name + " already has a board running. Close it (its summary is emailed to you) and open this one?")) return;
+      el.setAttribute("aria-checked", "true");
+      done = "Board open for " + name;
+      return (live ? boardClose(live.teach_key) : Promise.resolve()).then(function () {
+        return call("board_start", { group_id: gid, deck_id: deck.id });
+      }).then(function (x) { if (!x || !x.ok) throw new Error("start"); });
+    }).then(function () { if (done) toast(done); }).catch(function (er) { done = ""; if (!er || er.message !== "kept") fail(er); })
+      .then(function () { return boardsLoad().catch(function () {}); })
+      .then(function () { el.disabled = false; paintBoards(); });
   }
   function deckOf(id) { var m = /(\d+)-t(\d+)-l(\d+)$/.exec(id); return DECKS && m ? DECKS[+m[1] + "-" + +m[2] + "-" + +m[3]] : null; }
   function hwLoad() { return call("hw_list").then(function (r) { HWL = r; if (TAB === "homework") draw(); }); }
@@ -304,8 +357,8 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
     return '<button type="button" class="sw" role="switch" aria-checked="' + !!on + '" aria-label="' + esc(label) + '" ' + data + (disabled ? " disabled" : "") + '></button>';
   }
   function liveBtn(gid, id, on) {
-    return on ? '<a class="small-btn live-btn" data-live="' + esc(gid + "|" + id) + '" href="/gcse/live?g=' + esc(gid) + '&p=' + esc(id) + '" target="_blank" rel="noopener" title="Teacher live window: who is stuck, questions and objectives">Live</a>'
-              : '<span class="small-btn live-btn off" data-live="' + esc(gid + "|" + id) + '" title="Switch the worksheet on to open the live window">Live</span>';
+    return on ? '<a class="small-btn live-btn" data-live="' + esc(gid + "|" + id) + '" href="/gcse/live?g=' + esc(gid) + '&p=' + esc(id) + '" target="_blank" rel="noopener" title="Teacher live window: who is stuck, questions and objectives">Open ↗</a>'
+              : '<span class="small-btn live-btn off" data-live="' + esc(gid + "|" + id) + '" title="Switch the worksheet on to open the live window">Open ↗</span>';
   }
   // Swap a row's Live button in place when its worksheet switch changes
   function setLive(gid, id, on) {
@@ -417,7 +470,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
   function ks4Panel(g) {
     var st = OPEN[TAB][g.course === "alevel" ? "ks5" : "ks4"], Y = sowYear(g), hw = TAB === "homework";
     var isOpen = function (t) { return st.group === g.id && st.term === t; };
-    var extra = hw ? "" : '<a class="small-btn" href="/board/teach" target="_blank" rel="noopener">Class board ↗</a>';
+    var extra = hw ? "" : '<a class="small-btn" data-boardlink="' + esc(g.id) + '" href="' + esc(boardHref(g.id)) + '" target="_blank" rel="noopener">' + (BOARDS[g.id] ? "Running board ↗" : "Class board ↗") + '</a>';
     var html = '<div class="gp">' + groupHead(g, extra);
     if (!SOW[g.course]) return html + '<p class="none">Loading the scheme of work…</p></div>';
     if (!Y) return html + '<p class="none">The ' + COURSE[g.course] + ' scheme of work has no Year ' + g.year + ' lessons on the site yet. You can change this class on the Classes tab.</p></div>';
@@ -443,8 +496,9 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
         (bp || bw ? '<span class="lbl">Prep' + sw(p, 'data-mark="' + g.id + '|prep|' + l.id + '"', gName(g) + " prep " + l.focus, !bp) + '</span>' +
                     '<span class="lbl">Worksheet' + sw(w, 'data-mark="' + g.id + '|ws|' + l.id + '"', gName(g) + " worksheet " + l.focus, !bw) + '</span>' +
                     (bw ? '<span class="lbl">Live' + liveBtn(g.id, l.id, w) + '</span>' : "") +
-                    '<span class="lbl">Board' + (deckOf(l.id) ? '<a class="small-btn pw-btn" href="/board/teach?g=' + esc(g.id) + '&lesson=' + esc(l.id) + '" target="_blank" rel="noopener" title="Start the class board for this lesson: ' + esc(deckOf(l.id)) + '">Board</a>'
-                                                       : '<span class="small-btn pw-btn off" title="No board deck for this lesson yet">Board</span>') + '</span>' +
+                    '<span class="lbl board">Board<span class="pair">' + sw(boardOn(g.id, l.id), 'data-board="' + g.id + '|' + l.id + '"', gName(g) + " board " + l.focus, !deckOf(l.id)) +
+                      (deckOf(l.id) ? '<a class="small-btn pw-btn" href="/board/teach?g=' + esc(g.id) + '&lesson=' + esc(l.id) + '" target="_blank" rel="noopener" title="Go to this class\'s board for this lesson (starts it if it is off): ' + esc(deckOf(l.id).title) + '">Open ↗</a>'
+                                    : '<span class="small-btn pw-btn off" title="No board deck for this lesson yet">Open ↗</span>') + '</span></span>' +
                     '<span class="lbl">Print' + (bq ? '<a class="small-btn pw-btn" href="/gcse/pw/' + esc(l.id) + '" target="_blank" rel="noopener" title="Prep work notes sheet: open and print">PW</a>'
                                                 : '<span class="small-btn pw-btn off" title="Prep work notes sheet not made yet">PW</span>') + '</span>'
                   : '<span class="pill">Not built yet</span>') + '</div></div>';
@@ -782,6 +836,7 @@ textarea{width:100%;font-family:ui-monospace,monospace;font-size:14px;padding:12
       }).catch(function (er) { el.setAttribute("aria-checked", String(!on)); el.disabled = false; fail(er); });
       return;
     }
+    if ((el = e.target.closest("[data-board]"))) { boardToggle(el); return; }
     if ((el = e.target.closest("[data-mark]"))) {
       var m = el.dataset.mark.split("|"), on2 = el.getAttribute("aria-checked") !== "true";
       el.setAttribute("aria-checked", String(on2)); el.disabled = true;
