@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
     <p style="color:#64748b;font-size:12px;margin-top:16px">Sent when the board ended. The website has now deleted every answer and name from this board.</p></div>`;
   const send = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Abity Board <board@abity.co.uk>", to: [S.email], subject: `Board · ${S.deck}: ${cls} ${date}${S.demo ? " · demo" : ""}`, html, attachments }),
+    body: JSON.stringify({ from: "Abity Board <board@abity.co.uk>", to: [S.email], subject: `${cls} live · ${S.deck}: ${date}${S.demo ? " · demo" : ""}`, html, attachments }),
   });
   if (!send.ok) { console.error("email", send.status, (await send.text()).slice(0, 300)); return reply(req, { error: "The summary email couldn't be sent." }, 502); }
   return reply(req, { ok: true, sent: true });
