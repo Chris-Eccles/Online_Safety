@@ -411,8 +411,9 @@ async function summarise(hw: any, p: Pending, fuDone: any) {
   } catch (e) { console.error("summary failed", String(e).slice(0, 200)); return fallback(); }
 }
 
-// Worksheets and homework come from different addresses and every subject starts with its kind, so Outlook rules can sort them
+// Every subject starts with the class and then work, home, prep or live, so the inbox sorts by class
 const kindOf = (hw: any) => hw.data?.kind === "ws" ? "Worksheet" : "Homework";
+const tagOf = (hw: any) => hw.data?.kind === "ws" ? "work" : "home";
 const fromOf = (hw: any) => hw.data?.kind === "ws" ? "Abity Worksheets <worksheets@abity.co.uk>" : "Abity Homework <homework@abity.co.uk>";
 // "12A P2" for an A Level paper group (stored as A2), "9M" otherwise
 const classOf = (hw: any, group: string) => /^[A-Z][12]$/.test(group) && hw.year >= 12 ? `${hw.year}${group[0]} P${group[1]}` : `${hw.year}${group}`;
@@ -514,7 +515,7 @@ async function finalise(hw: any, name: string, group: string, p: Pending, fuDone
 
   const base = `${now.toISOString().slice(0, 10)}_${hw.year}${group}_${slug(name)}_${slug(hw.title)}`;
   await sendEmail(hw.email,
-    `${kindOf(hw)} · ${hw.title}: ${name} (${classOf(hw, group)}) ${score}/${hw.data.totalMarks}${fu ? ` · ${fu.kind === "stretch" ? "stretch" : "follow-up"} ${fuDone.awarded}/${fu.marks}` : ""}${p.resub ? " · resubmitted" : ""}${toModerate.length ? " · moderate" : needs ? " · check" : ""}`,
+    `${classOf(hw, group)} ${tagOf(hw)} · ${hw.title}: ${name} ${score}/${hw.data.totalMarks}${fu ? ` · ${fu.kind === "stretch" ? "stretch" : "follow-up"} ${fuDone.awarded}/${fu.marks}` : ""}${p.resub ? " · resubmitted" : ""}${toModerate.length ? " · moderate" : needs ? " · check" : ""}`,
     html, [
       { filename: base + ".csv", content: encodeBase64(new TextEncoder().encode(csv)) },
       { filename: base + ".json", content: encodeBase64(new TextEncoder().encode(JSON.stringify(record, null, 2))) },
@@ -614,7 +615,7 @@ async function handle(req: Request, box: any): Promise<Response> {
     const { data: fresh } = await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: true });
     if (fresh) { await db.rpc("site_hw_receipt", { p_hw: hw.id, p_hash: hash, p_add: false }); return reply(req, { error: "Hand in first, then you can query a mark." }, 400); }
     try {
-      await sendEmail(hw.email, `Mark query · ${kindOf(hw)} · ${hw.title}: ${name} (${classOf(hw, group)}) Q${qn}`,
+      await sendEmail(hw.email, `${classOf(hw, group)} ${tagOf(hw)} · Mark query · ${hw.title}: ${name} Q${qn}`,
         `<div style="font-family:Arial,sans-serif;max-width:600px"><h3 style="color:#1E3A5F;margin:0 0 6px">Mark query · Q${esc(qn)}</h3>
         <p style="margin:0 0 10px"><b>${esc(name)}</b> · ${hw.year}${esc(group)} · ${esc(hw.title)}</p>
         <blockquote style="margin:0;padding:10px 14px;background:#EDF2F8;border-left:4px solid #1E3A5F;white-space:pre-wrap">${esc(note)}</blockquote>

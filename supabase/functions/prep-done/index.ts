@@ -43,7 +43,7 @@ async function wsObjective(req: Request, b: any) {
   const cls = classOf(Number(n.year), String(n.group));
   const when = new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const col = (s: string) => s === "met" ? "#15803d" : s === "met with help" ? "#b45309" : "#b91c1c";
-  const subject = `Worksheet · ${title || slug}: ${name} (${cls}) met objective ${k} after the lesson${n.demo ? " · demo" : ""}`;
+  const subject = `${cls} work · ${title || slug}: ${name} met objective ${k} after the lesson${n.demo ? " · demo" : ""}`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px">
     <h3 style="color:#1E3A5F;margin:0 0 6px">Objective ${k} met after the lesson</h3>
     <p style="margin:0 0 10px"><b>${esc(name)}</b> · ${esc(cls)} · ${esc(title || slug)} · ${esc(when)}</p>
@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
   const quiz = b.quiz && Number.isFinite(Number(b.quiz.score)) ? `${Math.floor(Number(b.quiz.score))}/${Math.floor(Number(b.quiz.of) || 0)}` : "";
   const cls = classOf(Number(n.year), String(n.group));
   const when = new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const subject = `Prep · ${title || page}: ${name} (${cls}) ${level === 100 ? "complete" : level === 75 ? "75%" : "started"}${n.demo ? " · demo" : ""}`;
+  const subject = `${cls} prep · ${title || page}: ${name} ${level === 100 ? "complete" : level === 75 ? "75%" : "started"}${n.demo ? " · demo" : ""}`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px">
     <h3 style="color:#1E3A5F;margin:0 0 6px">${level === 100 ? "Prep complete" : level === 75 ? "Prep 75% done" : "Prep started (10%)"}</h3>
     <p style="margin:0 0 10px"><b>${esc(name)}</b> · ${esc(cls)} · ${esc(title || page)}</p>
