@@ -240,7 +240,10 @@ body.course .board-hero.live .dot{background:#FFD447}
             : '<div class="lesson locked"><b>' + label + '</b><small>' + esc(sub) + '</small><span class="sr">Not open yet</span></div>';
         }).join("") + '</div>';
     });
-    $("terms").innerHTML = draw(st, Y, now, cur ? '<a class="next-up" href="' + esc(cur.href) + '"><span><span class="eyebrow">Term ' + cur.term + ' project</span><b>' + esc(cur.title) + '</b></span><span class="go">Carry on →</span></a>' : "");
+    // Homework switched on in admin (Year 7 has one touch typing switch for the year)
+    var typing = st.typing || [], set = st.year === 7 ? typing.indexOf("typing-t1") >= 0 : typing.length > 0;
+    var hwTile = set ? '<h2 class="yr-h">Homework</h2><ul class="todo">' + item("hw", "Touch typing trainer", "Home row up to full sentences", "/ks3/typing", false, "Start") + '</ul>' : "";
+    $("terms").innerHTML = hwTile + draw(st, Y, now, cur ? '<a class="next-up" href="' + esc(cur.href) + '"><span><span class="eyebrow">Term ' + cur.term + ' project</span><b>' + esc(cur.title) + '</b></span><span class="go">Carry on →</span></a>' : "");
   }).catch(function () {
     $("title").textContent = "Can't connect";
     $("lede").textContent = "We can't reach the website's server. Check your internet connection, then refresh the page.";
