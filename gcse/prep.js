@@ -636,7 +636,7 @@ function buildTableLab(L,k){const el=document.getElementById('lab'+k),T=L.table,
   document.getElementById('tl'+k+'k').onclick=()=>{if(!sel.length)return msg('Choose at least one attribute first.','bad');const d=unique(sel);
     if(d){dups=d;draw();msg(names(sel)+' is not a key: the two red rows have the same value'+(sel.length>1?'s':'')+' for it.','bad');labWin(L,k,'notkey',c=>same(c.cols.map(x=>T.cols.indexOf(x)),sel));return}
     const smaller=sel.filter(i=>!unique(sel.filter(x=>x!==i)));
-    if(sel.length>1&&smaller.length<sel.length){const drop=sel.find(i=>!unique(sel.filter(x=>x!==i)));msg(names(sel)+' is unique in this data, but it isn\'t minimal: it still works without '+esc(T.cols[drop])+'. A key has no spare attributes.','bad');return}
+    if(smaller.length){const drop=smaller[0];msg(names(sel)+' is unique in this data, but it isn\'t minimal: it still works without '+esc(T.cols[drop])+'. A key has no spare attributes.','bad');return}
     msg(names(sel)+' identifies every row and has no spare attributes, so it works as '+(sel.length>1?'a composite key':'a key')+' for this data.','ok');labWin(L,k,'key',c=>same(c.cols.map(x=>T.cols.indexOf(x)),sel))};
   document.getElementById('tl'+k+'d').onclick=()=>{if(!sel.length)return msg('Choose the attribute(s) on the left of the arrow first.','bad');
     deps=T.cols.map((_,i)=>i).filter(i=>!sel.includes(i)&&determines(sel,i));draw();
